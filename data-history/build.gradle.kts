@@ -16,10 +16,15 @@ android {
     }
 }
 
+// Exported schemas are committed so future migrations can be checked against them.
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
+}
+
 dependencies {
     implementation(libs.room.runtime)
     implementation(libs.room.ktx)
     ksp(libs.room.compiler)
-    implementation(libs.coroutines.core)
+    api(libs.coroutines.core)
     testImplementation(libs.junit)
 }
