@@ -36,6 +36,8 @@ fun NetworkRow(
     lastMeasurement: String?,
     betterCandidateHint: Boolean,
     onClick: () -> Unit,
+    /** Stability status, shown for the connected network. */
+    stability: Note? = null,
 ) {
     val c = LocalWbColors.current
     val group = network.group
@@ -67,6 +69,9 @@ fun NetworkRow(
                 if (group.isConnected) Pill(stringResource(R.string.connected), strong = true)
             }
             Text(networkSubtitle(network), style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
+            if (stability != null) {
+                Text(stability.text, style = MaterialTheme.typography.bodySmall, color = stability.color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
             val note = when {
                 betterCandidateHint -> stringResource(R.string.better_candidate_short)
                 lastMeasurement != null -> lastMeasurement

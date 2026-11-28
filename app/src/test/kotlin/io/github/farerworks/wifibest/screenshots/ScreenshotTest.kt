@@ -59,7 +59,8 @@ class ScreenshotTest {
 
     @Test fun detailBest() = captureRoboImage(path("3_detail_best")) { Detail(SampleScan.result.networks.first()) }
 
-    @Test fun detailConnected() = captureRoboImage(path("4_detail_connected")) {
+    @Test @Config(qualifiers = "ko-w400dp-h1500dp-xxhdpi")
+    fun detailConnected() = captureRoboImage(path("4_detail_connected")) {
         Detail(SampleScan.result.networks.first { it.group.isConnected })
     }
 
@@ -86,7 +87,11 @@ class ScreenshotTest {
         WifiBestTheme(dark = false, dynamicColor = false) {
             Surface(color = io.github.farerworks.wifibest.ui.theme.LocalWbColors.current.card) {
                 androidx.compose.foundation.layout.Box(Modifier.padding(top = 24.dp)) {
-                    DetailContent(network) { DetailActions(network, state, onConnect = {}, onMeasure = {}) }
+                    DetailContent(
+                        network,
+                        actions = { DetailActions(network, state, onConnect = {}, onMeasure = {}) },
+                        extra = { io.github.farerworks.wifibest.ui.StabilitySection(state) },
+                    )
                 }
             }
         }

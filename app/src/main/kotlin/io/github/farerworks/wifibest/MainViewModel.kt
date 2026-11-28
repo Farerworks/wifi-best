@@ -6,6 +6,8 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.farerworks.wifibest.history.HistoryRepository
 import io.github.farerworks.wifibest.history.Measurement
+import io.github.farerworks.wifibest.measure.ConnectionMonitor
+import io.github.farerworks.wifibest.measure.MonitorState
 import io.github.farerworks.wifibest.measure.SpeedResult
 import io.github.farerworks.wifibest.measure.SpeedTester
 import io.github.farerworks.wifibest.scan.Permissions
@@ -13,7 +15,10 @@ import io.github.farerworks.wifibest.scoring.ScoredNetwork
 import io.github.farerworks.wifibest.scan.ScanThrottleTracker
 import io.github.farerworks.wifibest.scan.WifiScanner
 import io.github.farerworks.wifibest.scoring.NetworkScorer
+import io.github.farerworks.wifibest.scoring.AccessPoint
 import io.github.farerworks.wifibest.scoring.ScoringResult
+import io.github.farerworks.wifibest.scoring.StabilityCalculator
+import io.github.farerworks.wifibest.scoring.StabilityStats
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -42,6 +47,10 @@ data class MainUiState(
     val measuring: Boolean = false,
     /** Result of the speed test run in this session, keyed like [lastMeasurements]. */
     val sessionResult: Pair<String, SpeedResult>? = null,
+    /** Live record of the connected Wi-Fi. */
+    val monitor: MonitorState = MonitorState(),
+    /** Stability of the connected Wi-Fi so far; [StabilityStats.isReliable] is false for the first 30 s. */
+    val stability: StabilityStats? = null,
 )
 
 class MainViewModel(app: Application) : AndroidViewModel(app) {
@@ -50,16 +59,27 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val throttle = ScanThrottleTracker(clock = SystemClock::elapsedRealtime)
     private val history = HistoryRepository(app)
     private val speedTester = SpeedTester(app)
+    private val monitor = ConnectionMonitor(app)
 
     private val _state = MutableStateFlow(MainUiState())
     val state: StateFlow<MainUiState> = _state.asStateFlow()
 
     private var newestSeenElapsedMs: Long? = null
     private var listenJob: Job? = null
+    private var lastAccessPoints: List<AccessPoint> = emptyList()
 
     init {
         viewModelScope.launch {
             history.latestBySsid().collect { latest -> _state.update { it.copy(lastMeasurements = latest) } }
+        }
+        viewModelScope.launch {
+            monitor.state.collect { m ->
+                val stats = m.key?.let {
+                    StabilityCalculator.calculate(m.samples, m.dropTimesMs.size, SystemClock.elapsedRealtime())
+                }
+                _state.update { it.copy(monitor = m, stability = stats) }
+                rescore()
+            }
         }
         viewModelScope.launch {
             while (isActive) {
@@ -67,6 +87,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 delay(1_000)
             }
         }
+    }
+
+    /** The connection monitor runs only while the app is on screen, to save battery. */
+    fun setForeground(foreground: Boolean) {
+        if (foreground && _state.value.permissionsGranted) monitor.start(viewModelScope) else monitor.stop()
+    }
+
+    override fun onCleared() {
+        monitor.stop()
     }
 
     /** Call from onResume: permissions or location may have changed in Settings. */
@@ -83,6 +112,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
         throttle.enabled = scanner.isSystemThrottleEnabled != false
         if (granted) {
+            monitor.start(viewModelScope)
             startListening()
             loadSnapshot()
             if (_state.value.result.isNullOrEmpty() && throttle.canScanNow()) requestScan()
@@ -135,8 +165,17 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private fun loadSnapshot() {
         val snapshot = scanner.snapshot()
         newestSeenElapsedMs = snapshot.newestSeenElapsedMs
-        _state.update { it.copy(result = scorer.score(snapshot.accessPoints)) }
+        lastAccessPoints = snapshot.accessPoints
+        rescore()
         tick()
+    }
+
+    /** Scores the last scan again, with the connected network's stability as it stands now. */
+    private fun rescore() {
+        if (lastAccessPoints.isEmpty() && _state.value.result == null) return
+        val s = _state.value
+        val stability = s.stability?.let { stats -> s.monitor.key?.let { mapOf(it to stats) } }.orEmpty()
+        _state.update { it.copy(result = scorer.score(lastAccessPoints, stability)) }
     }
 
     private fun tick() {

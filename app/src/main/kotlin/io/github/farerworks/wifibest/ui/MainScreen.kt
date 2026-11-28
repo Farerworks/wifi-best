@@ -52,6 +52,8 @@ fun MainScreen(
     permissionDenied: Boolean,
     lastMeasurementFor: @Composable (ScoredNetwork) -> String? = { null },
     detailActions: @Composable (ScoredNetwork) -> Unit = {},
+    /** Shown in the detail sheet after the score breakdown, e.g. the stability section. */
+    detailExtra: @Composable (ScoredNetwork) -> Unit = {},
 ) {
     val c = LocalWbColors.current
     var selectedKey by remember { mutableStateOf<String?>(null) }
@@ -103,6 +105,7 @@ fun MainScreen(
                         best = best,
                         result = result,
                         lastMeasurement = lastMeasurementFor(best),
+                        stability = stabilityNote(best, state),
                         onOpen = { selectedKey = best.group.key },
                         onSwitch = actions::openWifiPanel,
                     )
@@ -118,6 +121,7 @@ fun MainScreen(
                                 lastMeasurement = lastMeasurementFor(network),
                                 betterCandidateHint = network.group.isConnected && result?.betterCandidateExists == true,
                                 onClick = { selectedKey = network.group.key },
+                                stability = stabilityNote(network, state),
                             )
                         }
                     }
@@ -128,7 +132,7 @@ fun MainScreen(
 
         val selected = result?.networks?.firstOrNull { it.group.key == selectedKey }
         if (selected != null) {
-            DetailSheet(selected, onDismiss = { selectedKey = null }) { detailActions(selected) }
+            DetailSheet(selected, onDismiss = { selectedKey = null }, extra = { detailExtra(selected) }) { detailActions(selected) }
         }
     }
 }
@@ -168,6 +172,7 @@ private fun BestCard(
     best: ScoredNetwork,
     result: ScoringResult,
     lastMeasurement: String?,
+    stability: Note?,
     onOpen: () -> Unit,
     onSwitch: () -> Unit,
 ) {
@@ -195,6 +200,9 @@ private fun BestCard(
                 Text(networkSubtitle(best), style = MaterialTheme.typography.bodyMedium, color = c.textSecondary)
             }
             ScoreText(best.score, big = true)
+        }
+        if (stability != null) {
+            Text(stability.text, style = MaterialTheme.typography.bodySmall, color = stability.color, modifier = Modifier.padding(top = 4.dp))
         }
         val note = lastMeasurement ?: best.penalties.firstOrNull()?.let { penaltyText().describe(it) }
         if (note != null) {

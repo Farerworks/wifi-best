@@ -75,4 +75,20 @@
     <string name="ago_minutes">%1$d분 전</string>
     <string name="ago_hours">%1$d시간 전</string>
     <string name="ago_days">%1$d일 전</string>
+
+    <!-- Stability -->
+    <string name="stability_title">연결 안정성</string>
+    <string name="stability_checking">연결 안정성 확인 중… %1$d초 남음</string>
+    <string name="stability_ok">최근 %1$d분간 끊김 없이 안정적</string>
+    <string name="stability_window">앱을 켜 둔 최근 %1$d분 기준</string>
+    <string name="stability_chart_response">공유기 응답 시간 (빨간색: 응답 없음·끊김)</string>
+    <string name="stability_chart_signal">신호 세기</string>
+    <string name="stability_drops">끊김</string>
+    <string name="times">%1$d번</string>
+    <string name="stability_lost">응답 없음</string>
+    <string name="stability_jitter">응답 속도 차이</string>
+    <string name="stability_jitter_sub">작을수록 고르게 빨라요</string>
+    <string name="stability_signal_swing">신호 흔들림</string>
+    <string name="stability_how">2초마다 공유기에 작은 연결을 보내 확인해요. 외부 서버로는 아무것도 보내지 않아요.</string>
+    <string name="stability_how_no_router">이 공유기는 확인 연결에 응답하지 않아서 신호와 끊김만 재요.</string>
 </resources>

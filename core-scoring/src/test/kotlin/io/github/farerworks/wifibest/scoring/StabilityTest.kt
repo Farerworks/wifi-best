@@ -56,6 +56,13 @@ class StabilityTest {
         assertEquals(0.0, s.lossRate, 1e-9)
     }
 
+    @Test fun `unprobed samples never count as lost`() {
+        val signalOnly = List(30) { i -> ProbeSample(now - i * 2_000L, null, -50, probed = false) }
+        val s = StabilityCalculator.calculate(signalOnly, 0, now)
+        assertEquals(0.0, s.lossRate, 1e-9)
+        assertEquals(100.0, s.score, 1e-9)
+    }
+
     @Test fun `too few samples are not reliable`() {
         assertFalse(StabilityCalculator.calculate(samples(10), 0, now).isReliable)
     }

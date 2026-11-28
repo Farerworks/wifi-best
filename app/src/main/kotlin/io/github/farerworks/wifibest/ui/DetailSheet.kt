@@ -22,7 +22,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.farerworks.wifibest.R
 import io.github.farerworks.wifibest.scoring.ScoredNetwork
-import io.github.farerworks.wifibest.scoring.ScoringWeights
 import io.github.farerworks.wifibest.ui.theme.LocalWbColors
 import kotlin.math.roundToInt
 
@@ -31,6 +30,7 @@ import kotlin.math.roundToInt
 fun DetailSheet(
     network: ScoredNetwork,
     onDismiss: () -> Unit,
+    extra: @Composable () -> Unit = {},
     actions: @Composable () -> Unit = {},
 ) {
     @Suppress("DEPRECATION") // The replacement is not in every Material 3 version this builds with.
@@ -41,16 +41,16 @@ fun DetailSheet(
         containerColor = LocalWbColors.current.card,
         shape = MaterialTheme.shapes.extraLarge,
     ) {
-        DetailContent(network, actions)
+        DetailContent(network, actions, extra)
     }
 }
 
 /** The sheet's body; internal so screenshot tests can render it without the sheet animation. */
 @Composable
-internal fun DetailContent(network: ScoredNetwork, actions: @Composable () -> Unit) {
+internal fun DetailContent(network: ScoredNetwork, actions: @Composable () -> Unit, extra: @Composable () -> Unit = {}) {
     val c = LocalWbColors.current
     val b = network.breakdown
-    val w = ScoringWeights.DEFAULT
+    val w = b.weights
     val group = network.group
     Column(
         Modifier
@@ -82,6 +82,13 @@ internal fun DetailContent(network: ScoredNetwork, actions: @Composable () -> Un
         SubScoreRow(stringResource(R.string.detail_band), b.bandScore, w.band)
         SubScoreRow(stringResource(R.string.detail_congestion), b.congestionScore, w.congestion)
         SubScoreRow(stringResource(R.string.detail_security), b.securityScore, w.security)
+        b.stabilityScore?.let { SubScoreRow(stringResource(R.string.stability_title), it, w.stability) }
+
+        val extraShown = network.group.isConnected
+        if (extraShown) {
+            Divider()
+            extra()
+        }
 
         Divider()
         Heading(stringResource(R.string.detail_reasons))

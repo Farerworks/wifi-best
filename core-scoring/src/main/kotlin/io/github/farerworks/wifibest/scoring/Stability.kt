@@ -8,8 +8,10 @@ import kotlin.math.sqrt
  *
  * [rttMs] is the time to reach the router, or null when the check got no answer in time.
  * [rssiDbm] is the signal at that moment, or null when the phone was not connected.
+ * [probed] is false when no response check was attempted (no router found to check, or a router
+ * that ignores the check); such samples count for signal only, never as lost.
  */
-data class ProbeSample(val timeMs: Long, val rttMs: Int?, val rssiDbm: Int?)
+data class ProbeSample(val timeMs: Long, val rttMs: Int?, val rssiDbm: Int?, val probed: Boolean = true)
 
 /** How steady a connection has been over a recent window, with the numbers behind the score. */
 data class StabilityStats(
@@ -70,8 +72,9 @@ object StabilityCalculator {
         windowMs: Long = WINDOW_MS,
     ): StabilityStats {
         val recent = samples.filter { nowMs - it.timeMs in 0..windowMs }.sortedBy { it.timeMs }
-        val answered = recent.mapNotNull { it.rttMs }
-        val lossRate = if (recent.isEmpty()) 0.0 else (recent.size - answered.size).toDouble() / recent.size
+        val probed = recent.filter { it.probed }
+        val answered = probed.mapNotNull { it.rttMs }
+        val lossRate = if (probed.isEmpty()) 0.0 else (probed.size - answered.size).toDouble() / probed.size
         val jitter = if (answered.size < 2) 0.0 else answered.zipWithNext { a, b -> abs(b - a).toDouble() }.average()
         val rssi = recent.mapNotNull { it.rssiDbm }
         val rssiStd = if (rssi.size < 2) 0.0 else {

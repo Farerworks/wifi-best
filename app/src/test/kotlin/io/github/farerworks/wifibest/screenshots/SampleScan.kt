@@ -2,10 +2,13 @@ package io.github.farerworks.wifibest.screenshots
 
 import io.github.farerworks.wifibest.MainUiState
 import io.github.farerworks.wifibest.history.Measurement
+import io.github.farerworks.wifibest.measure.MonitorState
 import io.github.farerworks.wifibest.measure.SpeedResult
 import io.github.farerworks.wifibest.scoring.AccessPoint
 import io.github.farerworks.wifibest.scoring.ChannelMath
 import io.github.farerworks.wifibest.scoring.NetworkScorer
+import io.github.farerworks.wifibest.scoring.ProbeSample
+import io.github.farerworks.wifibest.scoring.StabilityCalculator
 import io.github.farerworks.wifibest.scoring.Security
 
 /**
@@ -48,7 +51,35 @@ object SampleScan {
         ap("Lab-Enterprise", -75, 5260, Security.WPA2_ENTERPRISE),
     )
 
-    val result = NetworkScorer().score(accessPoints)
+    /**
+     * Five minutes on the connected "MoonCafe": fast most of the time, but it drops twice, with a
+     * few unanswered checks and the signal sagging around each drop. This is the case the stability
+     * score exists for.
+     */
+    private const val NOW = 10_000_000L
+    private val dropTimes = listOf(NOW - 200_000L, NOW - 64_000L)
+
+    val monitor: MonitorState = run {
+        val rnd = java.util.Random(7)
+        val samples = (0 until 150).map { i ->
+            val t = NOW - (149 - i) * 2_000L
+            val nearDrop = dropTimes.any { kotlin.math.abs(t - it) <= 4_000 }
+            val sag = dropTimes.any { kotlin.math.abs(t - it) <= 12_000 }
+            when {
+                nearDrop -> ProbeSample(t, null, null)
+                else -> ProbeSample(
+                    timeMs = t,
+                    rttMs = if (rnd.nextInt(25) == 0) 60 + rnd.nextInt(80) else 3 + rnd.nextInt(8),
+                    rssiDbm = if (sag) -68 - rnd.nextInt(8) else -44 - rnd.nextInt(5),
+                )
+            }
+        }
+        MonitorState(key = "MoonCafe", samples = samples, dropTimesMs = dropTimes)
+    }
+
+    val stability = StabilityCalculator.calculate(monitor.samples, monitor.dropTimesMs.size, NOW)
+
+    val result = NetworkScorer().score(accessPoints, mapOf("MoonCafe" to stability))
 
     private const val DAY = 24 * 60 * 60 * 1000L
 
@@ -63,5 +94,7 @@ object SampleScan {
             "MoonCafe" to Measurement("MoonCafe", "a4:2b:b0:13:23:33", now - 2 * 60 * 60 * 1000, 21.4, 34),
         ),
         sessionResult = "MoonCafe" to SpeedResult(downloadMbps = 22.8, pingMs = 31),
+        monitor = monitor,
+        stability = stability,
     )
 }

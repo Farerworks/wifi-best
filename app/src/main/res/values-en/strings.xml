@@ -75,4 +75,20 @@
     <string name="ago_minutes">%1$d min ago</string>
     <string name="ago_hours">%1$d h ago</string>
     <string name="ago_days">%1$d days ago</string>
+
+    <!-- Stability -->
+    <string name="stability_title">Connection stability</string>
+    <string name="stability_checking">Checking stability… %1$d s left</string>
+    <string name="stability_ok">Steady, no drops in the last %1$d min</string>
+    <string name="stability_window">Over the last %1$d min with the app open</string>
+    <string name="stability_chart_response">Router response time (red: no answer or drop)</string>
+    <string name="stability_chart_signal">Signal strength</string>
+    <string name="stability_drops">Drops</string>
+    <string name="times">%1$d</string>
+    <string name="stability_lost">No answer</string>
+    <string name="stability_jitter">Response jitter</string>
+    <string name="stability_jitter_sub">Lower is steadier</string>
+    <string name="stability_signal_swing">Signal swing</string>
+    <string name="stability_how">Checked every 2 seconds with a tiny connection to your router. Nothing is sent to outside servers.</string>
+    <string name="stability_how_no_router">This router ignores the check, so only signal and drops are measured.</string>
 </resources>

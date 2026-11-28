@@ -18,6 +18,7 @@ import io.github.farerworks.wifibest.ui.DetailActions
 import io.github.farerworks.wifibest.ui.MainActions
 import io.github.farerworks.wifibest.ui.lastMeasurementText
 import io.github.farerworks.wifibest.ui.MainScreen
+import io.github.farerworks.wifibest.ui.StabilitySection
 import io.github.farerworks.wifibest.ui.theme.WifiBestTheme
 
 class MainActivity : ComponentActivity(), MainActions {
@@ -45,6 +46,7 @@ class MainActivity : ComponentActivity(), MainActions {
                     detailActions = { network ->
                         DetailActions(network, state, onConnect = ::openWifiPanel, onMeasure = viewModel::measure)
                     },
+                    detailExtra = { StabilitySection(state) },
                 )
             }
         }
@@ -53,6 +55,11 @@ class MainActivity : ComponentActivity(), MainActions {
     override fun onResume() {
         super.onResume()
         viewModel.refreshEnvironment()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        viewModel.setForeground(false)
     }
 
     override fun requestPermissions() = permissionLauncher.launch(Permissions.required)
