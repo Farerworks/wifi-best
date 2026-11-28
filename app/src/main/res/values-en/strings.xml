@@ -209,4 +209,38 @@ Please choose “Allow all the time” on the next screen. This app never reads 
     <string name="seat_save">Save</string>
     <string name="seat_delete">Remove name</string>
     <string name="recall_named_seat">%1$s</string>
+
+    <!-- Advanced -->
+    <string name="advanced_entry">More · channel graph · find a better seat</string>
+    <string name="advanced_title">More</string>
+    <string name="channel_graph_title">Channel graph</string>
+    <string name="channel_graph_empty">No Wi-Fi on this band.</string>
+    <string name="channel_graph_note">Each hill is one router. Taller means stronger; channels where many hills overlap are crowded. Blue is your current Wi-Fi.</string>
+    <string name="seat_finder_title">Find a better seat</string>
+    <string name="seat_finder_need_wifi">Connect to a Wi-Fi to see its signal live.</string>
+    <string name="seat_finder_best">Best recently: %1$d dBm</string>
+    <string name="seat_finder_note">Move around with your phone. Higher (closer to 0) is better. Updates every 2 seconds.</string>
+    <string name="meter_great">Excellent</string>
+    <string name="meter_good">Good</string>
+    <string name="meter_fair">Fair</string>
+    <string name="meter_poor">Weak</string>
+
+    <!-- Share -->
+    <string name="share_button">Share result</string>
+    <string name="share_title">📶 Wi-Fi ranking here</string>
+    <string name="share_title_seat">📶 Wi-Fi ranking at %1$s</string>
+    <string name="share_line">#%1$d %2$s · %3$d pts</string>
+    <string name="share_footer">Checked with Wi-Fi Best: %1$s</string>
+    <string name="about_other_apps">Other apps</string>
+
+    <!-- Intro -->
+    <string name="intro1_title">Pick Wi-Fi by score,\nnot by bars</string>
+    <string name="intro1_body">Signal, faster bands, channel crowding and security add up to a score from 0 to 100, with the reasons in plain words.</string>
+    <string name="intro2_title">Find Wi-Fi that\ndoes not drop</string>
+    <string name="intro2_body">The app watches whether your Wi-Fi keeps dropping and counts it in. It remembers each seat, so next time at the same place you see how it went.</string>
+    <string name="intro3_title">No location, no ads,\nno accounts</string>
+    <string name="intro3_body">Android protects the Wi-Fi list with the location permission, so the app asks for it. It never stores your location, and every record stays on the phone.</string>
+    <string name="intro_next">Next</string>
+    <string name="intro_start">Get started</string>
+    <string name="intro_skip">Skip</string>
 </resources>

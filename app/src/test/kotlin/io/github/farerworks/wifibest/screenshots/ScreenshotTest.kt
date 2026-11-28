@@ -41,6 +41,8 @@ class ScreenshotTest {
         override fun setNotify(on: Boolean) = Unit
         override fun openAbout() = Unit
         override fun nameSeat(name: String) = Unit
+        override fun share(text: String) = Unit
+        override fun openAdvanced() = Unit
     }
 
     private fun path(name: String) = "../docs/screenshots/$name.png"
@@ -103,6 +105,19 @@ class ScreenshotTest {
     fun about() = captureRoboImage(path("8_about")) {
         WifiBestTheme(dark = false, dynamicColor = false) {
             io.github.farerworks.wifibest.about.AboutScreen(SampleScan.state(), noAbout, onBack = {})
+        }
+    }
+
+    @Test @Config(qualifiers = "ko-w400dp-h1500dp-xxhdpi")
+    fun advanced() = captureRoboImage(path("9_advanced")) {
+        WifiBestTheme(dark = false, dynamicColor = false) {
+            io.github.farerworks.wifibest.advanced.AdvancedScreen(SampleScan.state(), onBack = {})
+        }
+    }
+
+    @Test fun intro() = captureRoboImage(path("10_intro")) {
+        WifiBestTheme(dark = false, dynamicColor = false) {
+            io.github.farerworks.wifibest.about.OnboardingScreen(onDone = {})
         }
     }
 

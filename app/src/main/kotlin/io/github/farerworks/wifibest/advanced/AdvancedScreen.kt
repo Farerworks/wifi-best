@@ -1,0 +1,235 @@
+package io.github.farerworks.wifibest.advanced
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import io.github.farerworks.wifibest.MainUiState
+import io.github.farerworks.wifibest.R
+import io.github.farerworks.wifibest.scoring.AccessPoint
+import io.github.farerworks.wifibest.scoring.Band
+import io.github.farerworks.wifibest.ui.BlueTextButton
+import io.github.farerworks.wifibest.ui.SectionTitle
+import io.github.farerworks.wifibest.ui.WbCard
+import io.github.farerworks.wifibest.ui.theme.LocalWbColors
+
+/** Tools for people who want more than the score: the channel picture and a live signal meter. */
+@Composable
+fun AdvancedScreen(state: MainUiState, onBack: () -> Unit) {
+    BackHandler(onBack = onBack)
+    val c = LocalWbColors.current
+    var band by remember { mutableStateOf(Band.GHZ_2_4) }
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(c.page)
+            .windowInsetsPadding(WindowInsets.safeDrawing),
+    ) {
+        Column(
+            Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            BlueTextButton("← " + stringResource(R.string.back), onBack)
+            Text(stringResource(R.string.advanced_title), style = MaterialTheme.typography.headlineSmall, color = c.textPrimary)
+
+            SeatFinder(state)
+
+            SectionTitle(stringResource(R.string.channel_graph_title))
+            WbCard(padding = 16.dp) {
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Band.entries.forEach { b ->
+                        val selected = b == band
+                        Text(
+                            b.label,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = if (selected) c.onAccent else c.textSecondary,
+                            modifier = Modifier
+                                .background(if (selected) c.accent else c.page, MaterialTheme.shapes.small)
+                                .clickable { band = b }
+                                .padding(horizontal = 12.dp, vertical = 6.dp),
+                        )
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
+                val aps = state.result?.networks?.flatMap { it.group.accessPoints }.orEmpty().filter { it.band == band }
+                if (aps.isEmpty()) {
+                    Text(stringResource(R.string.channel_graph_empty), style = MaterialTheme.typography.bodyMedium, color = c.textTertiary)
+                } else {
+                    ChannelGraph(aps, band)
+                }
+                Text(
+                    stringResource(R.string.channel_graph_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = c.textTertiary,
+                    modifier = Modifier.padding(top = 8.dp),
+                )
+            }
+        }
+    }
+}
+
+/** Channel range drawn for each band: 2.4 GHz 1-14, 5 GHz 36-165, 6 GHz 1-233. */
+private fun rangeOf(band: Band) = when (band) {
+    Band.GHZ_2_4 -> -2..16
+    Band.GHZ_5 -> 30..170
+    Band.GHZ_6 -> -2..236
+}
+
+/** Half a 20 MHz channel, in channel numbers (channels are 5 MHz apart on every band). */
+@Suppress("UNUSED_PARAMETER")
+private fun halfWidth(band: Band) = 2f
+
+/**
+ * Each access point drawn as a hill centred on its channel, height = signal. Overlapping hills
+ * on 2.4 GHz show interference at a glance; the connected one is drawn in the accent colour.
+ */
+@Composable
+private fun ChannelGraph(aps: List<AccessPoint>, band: Band) {
+    val c = LocalWbColors.current
+    val measurer = rememberTextMeasurer()
+    val range = rangeOf(band)
+    val palette = listOf(Color(0xFF8E9AAF), Color(0xFF9FB3C8), Color(0xFFA8B5A2), Color(0xFFC0A9BD), Color(0xFFB8A99A))
+    val labelStyle = TextStyle(fontSize = 9.sp, color = c.textSecondary)
+    Canvas(
+        Modifier
+            .fillMaxWidth()
+            .height(220.dp)
+            .background(c.page, MaterialTheme.shapes.small),
+    ) {
+        val bottom = size.height - 18.dp.toPx()
+        fun x(ch: Float) = size.width * (ch - range.first) / (range.last - range.first).toFloat()
+        fun y(rssi: Int) = bottom * (1f - ((rssi + 95).coerceIn(0, 65) / 65f))
+
+        // Axis labels: 1/6/11 on 2.4 GHz, a few anchors elsewhere.
+        val ticks = when (band) {
+            Band.GHZ_2_4 -> listOf(1, 6, 11, 14)
+            Band.GHZ_5 -> listOf(36, 52, 100, 149, 165)
+            Band.GHZ_6 -> listOf(1, 65, 129, 193, 233)
+        }
+        ticks.forEach { t ->
+            val layout = measurer.measure(t.toString(), labelStyle)
+            drawText(layout, topLeft = Offset(x(t.toFloat()) - layout.size.width / 2f, bottom + 4.dp.toPx()))
+        }
+
+        // Name only the connected network and the three strongest, so labels do not pile up.
+        val labelled = (aps.sortedByDescending { it.rssiDbm }.take(3) + aps.filter { it.isConnected }).map { it.bssid }.toSet()
+        aps.sortedBy { it.rssiDbm }.forEachIndexed { i, ap ->
+            val color = if (ap.isConnected) c.accent else palette[i % palette.size]
+            val left = x(ap.channel - halfWidth(band))
+            val right = x(ap.channel + halfWidth(band))
+            val top = y(ap.rssiDbm)
+            val path = Path().apply {
+                moveTo(left, bottom)
+                cubicTo(left + (right - left) * 0.15f, top, right - (right - left) * 0.15f, top, right, bottom)
+            }
+            drawPath(path, color.copy(alpha = 0.18f))
+            drawPath(path, color, style = Stroke(width = if (ap.isConnected) 4f else 2f))
+            if (ap.bssid !in labelled) return@forEachIndexed
+            val name = (ap.ssid ?: "?").take(12)
+            val layout = measurer.measure(name, labelStyle.copy(color = if (ap.isConnected) c.accent else c.textSecondary))
+            drawText(layout, topLeft = Offset((x(ap.channel.toFloat()) - layout.size.width / 2f).coerceIn(0f, size.width - layout.size.width), (top - layout.size.height - 2f).coerceAtLeast(0f)))
+        }
+    }
+}
+
+/**
+ * "Find a better seat": the connected network's signal, big and live (read every 2 seconds
+ * without scanning), with its recent trend. Walk around and watch the number.
+ */
+@Composable
+private fun SeatFinder(state: MainUiState) {
+    val c = LocalWbColors.current
+    SectionTitle(stringResource(R.string.seat_finder_title))
+    WbCard(padding = 20.dp) {
+        val samples = state.monitor.samples.filter { it.rssiDbm != null }
+        val now = samples.lastOrNull()?.rssiDbm
+        if (state.monitor.key == null || now == null) {
+            Text(stringResource(R.string.seat_finder_need_wifi), style = MaterialTheme.typography.bodyMedium, color = c.textSecondary)
+            return@WbCard
+        }
+        val best = samples.takeLast(60).maxOf { it.rssiDbm!! }
+        Text(state.monitor.key, style = MaterialTheme.typography.titleSmall, color = c.textSecondary)
+        Row(verticalAlignment = Alignment.Bottom) {
+            Text("$now", style = MaterialTheme.typography.displaySmall.copy(fontSize = 56.sp), color = meterColor(now))
+            Text(" dBm", style = MaterialTheme.typography.titleMedium, color = c.textSecondary, modifier = Modifier.padding(bottom = 10.dp))
+        }
+        Text(stringResource(meterWord(now)), style = MaterialTheme.typography.titleMedium, color = meterColor(now))
+        Text(stringResource(R.string.seat_finder_best, best), style = MaterialTheme.typography.bodySmall, color = c.textTertiary)
+        Spacer(Modifier.height(12.dp))
+        val recent = samples.takeLast(60)
+        Canvas(
+            Modifier
+                .fillMaxWidth()
+                .height(60.dp)
+                .background(c.page, MaterialTheme.shapes.small),
+        ) {
+            if (recent.size < 2) return@Canvas
+            fun y(r: Int) = size.height * (1f - ((r + 90).coerceIn(0, 60) / 60f))
+            val path = Path()
+            recent.forEachIndexed { i, s ->
+                val x = size.width * i / (recent.size - 1).toFloat()
+                if (i == 0) path.moveTo(x, y(s.rssiDbm!!)) else path.lineTo(x, y(s.rssiDbm!!))
+            }
+            drawPath(path, c.accent, style = Stroke(width = 4f))
+        }
+        Text(
+            stringResource(R.string.seat_finder_note),
+            style = MaterialTheme.typography.bodySmall,
+            color = c.textTertiary,
+            modifier = Modifier.padding(top = 8.dp),
+        )
+    }
+}
+
+@Composable
+private fun meterColor(rssi: Int): Color {
+    val c = LocalWbColors.current
+    return when {
+        rssi >= -55 -> c.good
+        rssi >= -70 -> c.fair
+        else -> c.poor
+    }
+}
+
+private fun meterWord(rssi: Int) = when {
+    rssi >= -55 -> R.string.meter_great
+    rssi >= -67 -> R.string.meter_good
+    rssi >= -75 -> R.string.meter_fair
+    else -> R.string.meter_poor
+}

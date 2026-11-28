@@ -102,6 +102,7 @@ fun AboutScreen(state: MainUiState, actions: AboutActions, onBack: () -> Unit) {
                     actions.sendEmail(context.getString(R.string.about_contact_subject), "")
                 }
                 LinkRow(stringResource(R.string.about_source), "GitHub") { actions.openUrl(AppInfo.SOURCE_URL) }
+                LinkRow(stringResource(R.string.about_other_apps), AppInfo.MAKER) { actions.openUrl(AppInfo.STUDIO_URL) }
                 AppInfo.DONATE_URL?.let { url ->
                     LinkRow(stringResource(R.string.about_donate), stringResource(R.string.about_donate_value)) { actions.openUrl(url) }
                 }
@@ -128,7 +129,7 @@ fun AboutScreen(state: MainUiState, actions: AboutActions, onBack: () -> Unit) {
             WbCard(padding = 20.dp) {
                 Text(stringResource(R.string.report_body), style = MaterialTheme.typography.bodyMedium, color = c.textSecondary)
                 Spacer(Modifier.height(12.dp))
-                val diagnostics = Diagnostics.build(state, version, Build.VERSION.RELEASE ?: "?", Build.VERSION.SDK_INT, "${Build.MANUFACTURER} ${Build.MODEL}")
+                val diagnostics = Diagnostics.build(state, version, Build.VERSION.RELEASE ?: "?", Build.VERSION.SDK_INT, "${Build.MANUFACTURER} ${Build.MODEL}", CrashRecorder.last(context))
                 SecondaryButton(stringResource(R.string.report_button), {
                     actions.sendEmail(
                         context.getString(R.string.report_subject, version),

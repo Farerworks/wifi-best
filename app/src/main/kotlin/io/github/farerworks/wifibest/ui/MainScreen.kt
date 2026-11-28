@@ -47,6 +47,8 @@ interface MainActions {
     fun setNotify(on: Boolean)
     fun openAbout()
     fun nameSeat(name: String)
+    fun share(text: String)
+    fun openAdvanced()
 }
 
 @Composable
@@ -105,6 +107,12 @@ fun MainScreen(
                         onSwitch = actions::openWifiPanel,
                     )
                 }
+                item {
+                    val text = shareText(result, state.currentSeat?.name)
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
+                        BlueTextButton("↗ " + stringResource(R.string.share_button), { actions.share(text) })
+                    }
+                }
             }
             if (result != null && result.showSeoulTip()) {
                 item { SeoulTip() }
@@ -150,6 +158,7 @@ fun MainScreen(
                     }
                 }
             }
+            item { SecondaryButton(stringResource(R.string.advanced_entry), actions::openAdvanced) }
             item { NotifyCard(state.notifyEnabled, state.notifyDenied, actions::setNotify, actions::openAppSettings) }
             item {
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -386,4 +395,21 @@ private fun SeatChip(name: String?, onSave: (String) -> Unit) {
             },
         )
     }
+}
+
+/**
+ * Text for sharing the ranking, e.g. to a chat: the top three with scores and a download link.
+ * Includes network names, which the user chooses to share; nothing else about the phone.
+ */
+@Composable
+fun shareText(result: ScoringResult, seatName: String?): String {
+    val lines = mutableListOf(
+        if (seatName != null) stringResource(R.string.share_title_seat, seatName) else stringResource(R.string.share_title),
+    )
+    result.networks.take(3).forEach { n ->
+        lines += stringResource(R.string.share_line, n.rank, networkName(n.group), n.score)
+    }
+    lines += ""
+    lines += stringResource(R.string.share_footer, io.github.farerworks.wifibest.about.AppInfo.DOWNLOAD_URL)
+    return lines.joinToString("\n")
 }

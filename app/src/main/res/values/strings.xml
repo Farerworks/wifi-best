@@ -209,4 +209,38 @@
     <string name="seat_save">저장</string>
     <string name="seat_delete">이름 지우기</string>
     <string name="recall_named_seat">%1$s</string>
+
+    <!-- Advanced -->
+    <string name="advanced_entry">자세히 보기 · 채널 그래프 · 좋은 자리 찾기</string>
+    <string name="advanced_title">자세히 보기</string>
+    <string name="channel_graph_title">채널 그래프</string>
+    <string name="channel_graph_empty">이 대역에 잡히는 와이파이가 없어요.</string>
+    <string name="channel_graph_note">언덕 하나가 공유기 하나예요. 높을수록 신호가 세고, 언덕이 많이 겹치는 채널일수록 붐벼요. 파란색이 지금 연결된 와이파이예요.</string>
+    <string name="seat_finder_title">좋은 자리 찾기</string>
+    <string name="seat_finder_need_wifi">와이파이에 연결하면 신호 세기를 실시간으로 보여줘요.</string>
+    <string name="seat_finder_best">최근 가장 좋았던 값: %1$d dBm</string>
+    <string name="seat_finder_note">폰을 들고 자리를 옮겨 보세요. 숫자가 클수록(0에 가까울수록) 신호가 좋아요. 2초마다 갱신돼요.</string>
+    <string name="meter_great">아주 좋아요</string>
+    <string name="meter_good">좋아요</string>
+    <string name="meter_fair">보통이에요</string>
+    <string name="meter_poor">약해요</string>
+
+    <!-- Share -->
+    <string name="share_button">결과 공유하기</string>
+    <string name="share_title">📶 지금 여기 와이파이 순위</string>
+    <string name="share_title_seat">📶 %1$s 와이파이 순위</string>
+    <string name="share_line">%1$d위 %2$s · %3$d점</string>
+    <string name="share_footer">베스트 와이파이로 확인했어요: %1$s</string>
+    <string name="about_other_apps">다른 앱</string>
+
+    <!-- Intro -->
+    <string name="intro1_title">와이파이,\n신호 말고 점수로 고르세요</string>
+    <string name="intro1_body">신호 세기, 속도가 빠른 대역, 채널이 붐비는 정도, 보안을 합쳐 0~100점으로 알려줘요. 왜 그 점수인지도 쉬운 말로 설명해요.</string>
+    <string name="intro2_title">안 끊기는 와이파이를\n찾아줘요</string>
+    <string name="intro2_body">연결된 와이파이가 자주 끊기는지 지켜보고 점수에 반영해요. 자리마다 기록을 기억해서, 다음에 같은 곳에 오면 지난번 결과를 보여줘요.</string>
+    <string name="intro3_title">위치도, 광고도,\n계정도 없어요</string>
+    <string name="intro3_body">안드로이드는 와이파이 목록을 위치 권한으로 보호해서 권한을 물어봐요. 이 앱은 위치를 저장하지 않고, 모든 기록은 폰 안에만 있어요.</string>
+    <string name="intro_next">다음</string>
+    <string name="intro_start">시작하기</string>
+    <string name="intro_skip">건너뛰기</string>
 </resources>

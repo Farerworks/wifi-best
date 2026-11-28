@@ -21,6 +21,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.farerworks.wifibest.about.AboutActions
 import io.github.farerworks.wifibest.about.AboutScreen
 import io.github.farerworks.wifibest.about.AppInfo
+import io.github.farerworks.wifibest.about.CrashRecorder
+import io.github.farerworks.wifibest.about.OnboardingScreen
+import io.github.farerworks.wifibest.about.OnboardingState
+import io.github.farerworks.wifibest.advanced.AdvancedScreen
 import io.github.farerworks.wifibest.notify.AppVisibility
 import io.github.farerworks.wifibest.notify.BackgroundPermissions
 import io.github.farerworks.wifibest.notify.NotifyScheduler
@@ -37,6 +41,8 @@ import io.github.farerworks.wifibest.ui.theme.WifiBestTheme
 
 class MainActivity : ComponentActivity(), MainActions, AboutActions {
     private val showAbout = mutableStateOf(false)
+    private val showAdvanced = mutableStateOf(false)
+    private val showIntro = mutableStateOf(false)
 
     private val viewModel: MainViewModel by viewModels()
     private val permissionDenied = mutableStateOf(false)
@@ -60,11 +66,24 @@ class MainActivity : ComponentActivity(), MainActions, AboutActions {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        CrashRecorder.install(this)
+        showIntro.value = !OnboardingState.done(this)
         enableEdgeToEdge()
         setContent {
             WifiBestTheme {
                 val state by viewModel.state.collectAsStateWithLifecycle()
                 val denied by permissionDenied
+                if (showIntro.value) {
+                    OnboardingScreen(onDone = {
+                        OnboardingState.markDone(this@MainActivity)
+                        showIntro.value = false
+                    })
+                    return@WifiBestTheme
+                }
+                if (showAdvanced.value) {
+                    AdvancedScreen(state, onBack = { showAdvanced.value = false })
+                    return@WifiBestTheme
+                }
                 if (showAbout.value) {
                     AboutScreen(state, this, onBack = { showAbout.value = false })
                     return@WifiBestTheme
@@ -193,6 +212,18 @@ class MainActivity : ComponentActivity(), MainActions, AboutActions {
     override fun scan() = viewModel.requestScan()
 
     override fun nameSeat(name: String) = viewModel.nameCurrentSeat(name)
+
+    override fun openAdvanced() {
+        showAdvanced.value = true
+    }
+
+    override fun share(text: String) {
+        val send = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, text)
+        }
+        runCatching { startActivity(Intent.createChooser(send, null)) }
+    }
 
     override fun openAbout() {
         showAbout.value = true

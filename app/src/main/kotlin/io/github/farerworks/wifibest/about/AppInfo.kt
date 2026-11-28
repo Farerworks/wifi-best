@@ -10,6 +10,12 @@ object AppInfo {
     const val SOURCE_URL = "https://github.com/Farerworks/wifi-best"
     const val ISSUES_URL = "$SOURCE_URL/issues"
 
+    /** The studio's page, listing its other apps. */
+    const val STUDIO_URL = "https://github.com/Farerworks"
+
+    /** Where people get the app; shared results link here. Change to the F-Droid page once listed. */
+    const val DOWNLOAD_URL = "$SOURCE_URL/releases"
+
     /** Donation page. Null hides the donation row until a page exists. */
     val DONATE_URL: String? = null
 }
@@ -34,7 +40,7 @@ object Licenses {
  * BSSIDs, no history; only counts, bands, scores and settings.
  */
 object Diagnostics {
-    fun build(state: MainUiState, appVersion: String, androidVersion: String, sdkInt: Int, device: String): String {
+    fun build(state: MainUiState, appVersion: String, androidVersion: String, sdkInt: Int, device: String, crash: String? = null): String {
         val result = state.result
         val connected = result?.connected
         val lines = mutableListOf(
@@ -51,6 +57,7 @@ object Diagnostics {
             "stability=" + (state.stability?.let { "score ${it.score.toInt()}, drops ${it.drops}, loss ${(it.lossRate * 100).toInt()}%, reliable ${it.isReliable}" } ?: "-"),
             "alerts=${state.notifyEnabled} placeRecords=${state.placeHistory.size}",
         )
+        if (crash != null) lines += "--- last crash ---\n$crash"
         return lines.joinToString("\n")
     }
 
