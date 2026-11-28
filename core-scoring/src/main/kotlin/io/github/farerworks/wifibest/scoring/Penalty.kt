@@ -1,0 +1,64 @@
+package io.github.farerworks.wifibest.scoring
+
+/**
+ * One reason a network lost points. Holds data only; [PenaltyText] turns it into words, so the
+ * same penalty can be shown in Korean or English.
+ *
+ * [pointsLost] is how many points of the final score this reason cost, used to show the most
+ * important reasons first.
+ */
+sealed interface Penalty {
+    val pointsLost: Double
+
+    data class WeakSignal(val rssiDbm: Int, override val pointsLost: Double) : Penalty
+
+    data class SlowBand(val band: Band, override val pointsLost: Double) : Penalty
+
+    data class ChannelCongestion(
+        val sameChannelCount: Int,
+        val adjacentChannelCount: Int,
+        override val pointsLost: Double,
+    ) : Penalty
+
+    data class NoEncryption(override val pointsLost: Double) : Penalty
+
+    data class LegacyEncryption(val security: Security, override val pointsLost: Double) : Penalty
+}
+
+/** Turns penalties into short user-facing text. */
+interface PenaltyText {
+    fun describe(penalty: Penalty): String
+
+    companion object {
+        val KOREAN: PenaltyText = KoreanPenaltyText
+        val ENGLISH: PenaltyText = EnglishPenaltyText
+    }
+}
+
+private object KoreanPenaltyText : PenaltyText {
+    override fun describe(penalty: Penalty): String = when (penalty) {
+        is Penalty.WeakSignal -> "신호 약함(${penalty.rssiDbm}dBm)"
+        is Penalty.SlowBand -> "${penalty.band.label} 대역(느리고 간섭 많음)"
+        is Penalty.ChannelCongestion -> buildString {
+            append("채널 혼잡(동일 채널 AP ${penalty.sameChannelCount}개")
+            if (penalty.adjacentChannelCount > 0) append(", 인접 채널 AP ${penalty.adjacentChannelCount}개")
+            append(")")
+        }
+        is Penalty.NoEncryption -> "암호화 없음(공개망)"
+        is Penalty.LegacyEncryption -> "구형 암호화(${penalty.security.name})"
+    }
+}
+
+private object EnglishPenaltyText : PenaltyText {
+    override fun describe(penalty: Penalty): String = when (penalty) {
+        is Penalty.WeakSignal -> "Weak signal (${penalty.rssiDbm} dBm)"
+        is Penalty.SlowBand -> "${penalty.band.label} band (slower, more interference)"
+        is Penalty.ChannelCongestion -> buildString {
+            append("Busy channel (${penalty.sameChannelCount} APs on the same channel")
+            if (penalty.adjacentChannelCount > 0) append(", ${penalty.adjacentChannelCount} on adjacent channels")
+            append(")")
+        }
+        is Penalty.NoEncryption -> "No encryption (open network)"
+        is Penalty.LegacyEncryption -> "Outdated encryption (${penalty.security.name})"
+    }
+}
