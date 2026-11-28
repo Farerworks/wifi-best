@@ -44,6 +44,7 @@ interface MainActions {
     fun openWifiPanel()
     fun openWifiSettings()
     fun scan()
+    fun setNotify(on: Boolean)
 }
 
 @Composable
@@ -144,6 +145,7 @@ fun MainScreen(
                     }
                 }
             }
+            item { NotifyCard(state.notifyEnabled, state.notifyDenied, actions::setNotify, actions::openAppSettings) }
             item { Spacer(Modifier.height(24.dp)) }
         }
 
@@ -276,6 +278,44 @@ private fun PermissionScreen(denied: Boolean, actions: MainActions) {
             PrimaryButton(stringResource(R.string.open_app_settings), actions::openAppSettings)
         } else {
             PrimaryButton(stringResource(R.string.perm_button), actions::requestPermissions)
+        }
+    }
+}
+
+/** Opt-in switch for alerts while the app is closed. */
+@Composable
+private fun NotifyCard(enabled: Boolean, denied: Boolean, onToggle: (Boolean) -> Unit, onOpenSettings: () -> Unit) {
+    val c = LocalWbColors.current
+    WbCard(padding = 20.dp) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                stringResource(R.string.notify_card_title),
+                style = MaterialTheme.typography.titleMedium,
+                color = c.textPrimary,
+                modifier = Modifier.weight(1f),
+            )
+            androidx.compose.material3.Switch(
+                checked = enabled,
+                onCheckedChange = onToggle,
+                colors = androidx.compose.material3.SwitchDefaults.colors(checkedTrackColor = c.accent),
+            )
+        }
+        Spacer(Modifier.height(6.dp))
+        Text(stringResource(R.string.notify_card_body), style = MaterialTheme.typography.bodyMedium, color = c.textSecondary)
+        Text(
+            stringResource(R.string.notify_card_permission),
+            style = MaterialTheme.typography.bodySmall,
+            color = c.textTertiary,
+            modifier = Modifier.padding(top = 6.dp),
+        )
+        if (denied) {
+            Text(
+                stringResource(R.string.notify_denied),
+                style = MaterialTheme.typography.bodySmall,
+                color = c.poor,
+                modifier = Modifier.padding(top = 6.dp),
+            )
+            BlueTextButton(stringResource(R.string.open_app_settings), onOpenSettings)
         }
     }
 }

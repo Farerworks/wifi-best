@@ -10,9 +10,17 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import android.Manifest
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.farerworks.wifibest.notify.AppVisibility
+import io.github.farerworks.wifibest.notify.BackgroundPermissions
+import io.github.farerworks.wifibest.notify.NotifyScheduler
 import io.github.farerworks.wifibest.scan.Permissions
 import io.github.farerworks.wifibest.ui.ComparisonSection
 import io.github.farerworks.wifibest.ui.DetailActions
@@ -25,6 +33,17 @@ import io.github.farerworks.wifibest.ui.theme.WifiBestTheme
 class MainActivity : ComponentActivity(), MainActions {
     private val viewModel: MainViewModel by viewModels()
     private val permissionDenied = mutableStateOf(false)
+
+    /** Shows the "choose Allow all the time" explanation before Android's own screen. */
+    private val showBackgroundExplain = mutableStateOf(false)
+    private var askedNotifications = false
+    private var askedBackground = false
+
+    private val notificationLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { continueEnablingAlerts() }
+
+    private val backgroundLocationLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { continueEnablingAlerts() }
 
     private val permissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
@@ -59,18 +78,79 @@ class MainActivity : ComponentActivity(), MainActions {
                         StabilitySection(state)
                     },
                 )
+                if (showBackgroundExplain.value) {
+                    AlertDialog(
+                        onDismissRequest = { showBackgroundExplain.value = false },
+                        title = { Text(stringResource(R.string.notify_explain_title)) },
+                        text = { Text(stringResource(R.string.notify_explain_body)) },
+                        confirmButton = {
+                            TextButton(onClick = {
+                                showBackgroundExplain.value = false
+                                askedBackground = true
+                                backgroundLocationLauncher.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+                            }) { Text(stringResource(R.string.notify_explain_continue)) }
+                        },
+                        dismissButton = {
+                            TextButton(onClick = { showBackgroundExplain.value = false }) {
+                                Text(stringResource(R.string.notify_explain_cancel))
+                            }
+                        },
+                    )
+                }
             }
         }
     }
 
     override fun onResume() {
         super.onResume()
+        AppVisibility.foreground = true
         viewModel.refreshEnvironment()
     }
 
     override fun onStop() {
         super.onStop()
+        AppVisibility.foreground = false
         viewModel.setForeground(false)
+    }
+
+    override fun setNotify(on: Boolean) {
+        if (!on) {
+            NotifyScheduler.disable(this)
+            viewModel.setNotifyDenied(false)
+            viewModel.refreshNotify()
+            return
+        }
+        askedNotifications = false
+        askedBackground = false
+        continueEnablingAlerts()
+    }
+
+    /**
+     * Walks through the permissions alerts need, one at a time: notifications (Android 13+),
+     * then location "Allow all the time" (Android 10+, after an explanation). Turns alerts on
+     * only when everything is granted; otherwise shows why they are still off.
+     */
+    private fun continueEnablingAlerts() {
+        if (!Permissions.allGranted(this)) {
+            viewModel.setNotifyDenied(true)
+            return
+        }
+        if (!BackgroundPermissions.notificationsGranted(this) && !askedNotifications && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            askedNotifications = true
+            notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            return
+        }
+        if (!BackgroundPermissions.backgroundLocationGranted(this) && !askedBackground) {
+            showBackgroundExplain.value = true
+            return
+        }
+        if (BackgroundPermissions.allGranted(this)) {
+            NotifyScheduler.enable(this)
+            viewModel.setNotifyDenied(false)
+        } else {
+            viewModel.setNotifyDenied(true)
+        }
+        viewModel.refreshNotify()
     }
 
     override fun requestPermissions() = permissionLauncher.launch(Permissions.required)

@@ -37,6 +37,7 @@ class ScreenshotTest {
         override fun openWifiPanel() = Unit
         override fun openWifiSettings() = Unit
         override fun scan() = Unit
+        override fun setNotify(on: Boolean) = Unit
     }
 
     private fun path(name: String) = "../docs/screenshots/$name.png"
@@ -65,7 +66,8 @@ class ScreenshotTest {
         Detail(SampleScan.result.networks.first { it.group.isConnected })
     }
 
-    @Test fun seoulTip() = captureRoboImage(path("7_seoul_sign_in")) { Main(SampleScan.seoulState(), dark = false) }
+    @Test @Config(qualifiers = "ko-w400dp-h1500dp-xxhdpi")
+    fun seoulTip() = captureRoboImage(path("7_seoul_sign_in")) { Main(SampleScan.seoulState(), dark = false) }
 
     @Test fun permission() = captureRoboImage(path("5_permission")) {
         Main(MainUiState(permissionsGranted = false), dark = false)

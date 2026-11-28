@@ -12,6 +12,9 @@ import io.github.farerworks.wifibest.measure.DataComparison
 import io.github.farerworks.wifibest.measure.MonitorState
 import io.github.farerworks.wifibest.measure.SpeedResult
 import io.github.farerworks.wifibest.measure.SpeedTester
+import io.github.farerworks.wifibest.notify.BackgroundPermissions
+import io.github.farerworks.wifibest.notify.NotifyScheduler
+import io.github.farerworks.wifibest.notify.NotifySettings
 import io.github.farerworks.wifibest.scan.Permissions
 import io.github.farerworks.wifibest.scoring.ScoredNetwork
 import io.github.farerworks.wifibest.scan.ScanThrottleTracker
@@ -56,6 +59,10 @@ data class MainUiState(
     val comparingWithData: Boolean = false,
     /** Wi-Fi vs mobile data result for the network with this key. */
     val dataComparison: Pair<String, DataComparison>? = null,
+    /** Background alerts are on and have every permission they need. */
+    val notifyEnabled: Boolean = false,
+    /** The user tried to turn alerts on but a permission was refused. */
+    val notifyDenied: Boolean = false,
 )
 
 class MainViewModel(app: Application) : AndroidViewModel(app) {
@@ -117,6 +124,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             )
         }
         throttle.enabled = scanner.isSystemThrottleEnabled != false
+        refreshNotify()
         if (granted) {
             monitor.start(viewModelScope)
             startListening()
@@ -157,6 +165,16 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             _state.update { it.copy(measuring = false, sessionResult = network.group.key to result) }
         }
     }
+
+    /** Re-reads whether background alerts are on; re-arms the Wi-Fi trigger if they are. */
+    fun refreshNotify() {
+        val app = getApplication<Application>()
+        val on = NotifySettings(app).enabled && BackgroundPermissions.allGranted(app)
+        if (on) NotifyScheduler.registerConnectTrigger(app)
+        _state.update { it.copy(notifyEnabled = on, notifyDenied = if (on) false else it.notifyDenied) }
+    }
+
+    fun setNotifyDenied(denied: Boolean) = _state.update { it.copy(notifyDenied = denied) }
 
     /** Tests the connected Wi-Fi against mobile data. Only on the user's request: it uses mobile data. */
     fun compareWithData(network: ScoredNetwork) {

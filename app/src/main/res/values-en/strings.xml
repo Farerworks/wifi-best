@@ -125,4 +125,23 @@
     <!-- Tips -->
     <string name="tip_seoul_title">Seoul Wi-Fi tip</string>
     <string name="tip_seoul_body">Use SEOUL_Secure instead of SEOUL. Sign in once with seoul as both ID and password, and it connects automatically from then on, with encryption.</string>
+
+    <!-- Background alerts -->
+    <string name="notif_channel">Better Wi-Fi alerts</string>
+    <string name="notif_better_title">A better Wi-Fi is nearby: %1$s</string>
+    <string name="notif_better_text">%1$d points; your current Wi-Fi has %2$d.</string>
+    <string name="notif_no_internet_title">Your Wi-Fi (%1$s) has no internet</string>
+    <string name="notif_sign_in_title">Your Wi-Fi (%1$s) needs a sign-in</string>
+    <string name="notif_bad_text_switch">Switch to %1$s or use mobile data.</string>
+    <string name="notif_bad_text_data">Pick another Wi-Fi or use mobile data.</string>
+    <string name="notify_card_title">Alert me even when the app is closed</string>
+    <string name="notify_card_body">Sends a notification when a better Wi-Fi is around or your Wi-Fi has no internet. Checks when you join a Wi-Fi and every 15 minutes.</string>
+    <string name="notify_card_permission">Needs location set to “Allow all the time”. No location is read or stored.</string>
+    <string name="notify_explain_title">Please choose “Allow all the time”</string>
+    <string name="notify_explain_body">Android only lets an app see the Wi-Fi list while closed if location is set to “Allow all the time”.
+
+Please choose “Allow all the time” on the next screen. This app never reads or stores your location; everything stays on the phone.</string>
+    <string name="notify_explain_continue">Continue</string>
+    <string name="notify_explain_cancel">Cancel</string>
+    <string name="notify_denied">Alerts need “Allow all the time” and the notification permission.</string>
 </resources>
