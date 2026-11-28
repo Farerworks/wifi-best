@@ -30,6 +30,10 @@ data class StabilityStats(
     val dropPenalty: Double,
     val jitterPenalty: Double,
     val signalPenalty: Double,
+    /** Taken from an earlier visit at a similar seat, not measured right now. */
+    val fromHistory: Boolean = false,
+    /** For [fromHistory] stats: when that visit was recorded (epoch ms). */
+    val recordedAtMs: Long? = null,
 ) {
     /** Too few checks to say anything yet. */
     val isReliable: Boolean get() = sampleCount >= StabilityCalculator.MIN_SAMPLES
@@ -82,24 +86,42 @@ object StabilityCalculator {
             sqrt(rssi.sumOf { (it - mean) * (it - mean) } / rssi.size)
         }
 
+        return fromSummary(recent.size, windowMs, lossRate, jitter, rssiStd, drops)
+    }
+
+    /**
+     * Builds stats from the stored numbers of an earlier visit, with the same formula, so a past
+     * record scores exactly as it did when it was measured.
+     */
+    fun fromSummary(
+        sampleCount: Int,
+        windowMs: Long,
+        lossRate: Double,
+        jitterMs: Double,
+        rssiStdDb: Double,
+        drops: Int,
+        fromHistory: Boolean = false,
+        recordedAtMs: Long? = null,
+    ): StabilityStats {
         val dropPenalty = (drops * DROP_COST).coerceAtMost(DROP_CAP)
         val lossPenalty = (lossRate * 100 * LOSS_COST_PER_PERCENT).coerceAtMost(LOSS_CAP)
-        val jitterPenalty = ((jitter - JITTER_FREE_MS) * JITTER_COST_PER_MS).coerceIn(0.0, JITTER_CAP)
-        val signalPenalty = ((rssiStd - SIGNAL_FREE_DB) * SIGNAL_COST_PER_DB).coerceIn(0.0, SIGNAL_CAP)
+        val jitterPenalty = ((jitterMs - JITTER_FREE_MS) * JITTER_COST_PER_MS).coerceIn(0.0, JITTER_CAP)
+        val signalPenalty = ((rssiStdDb - SIGNAL_FREE_DB) * SIGNAL_COST_PER_DB).coerceIn(0.0, SIGNAL_CAP)
         val score = (100.0 - dropPenalty - lossPenalty - jitterPenalty - signalPenalty).coerceIn(0.0, 100.0)
-
         return StabilityStats(
-            sampleCount = recent.size,
+            sampleCount = sampleCount,
             windowMs = windowMs,
             lossRate = lossRate,
-            jitterMs = jitter,
-            rssiStdDb = rssiStd,
+            jitterMs = jitterMs,
+            rssiStdDb = rssiStdDb,
             drops = drops,
             score = score,
             lossPenalty = lossPenalty,
             dropPenalty = dropPenalty,
             jitterPenalty = jitterPenalty,
             signalPenalty = signalPenalty,
+            fromHistory = fromHistory,
+            recordedAtMs = recordedAtMs,
         )
     }
 }
