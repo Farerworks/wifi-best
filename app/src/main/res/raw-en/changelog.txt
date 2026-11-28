@@ -1,3 +1,10 @@
+0.9.0
+- More: channel graph and a live signal meter to find a better seat
+- Share the result
+- Three-page intro on first launch
+- Problem reports include the last crash
+- Signed by Farerworks Studio, privacy policy
+
 0.8.0
 - Quick Settings tile: see "Now 68 · best 81" from the pull-down panel
 - Name a seat: records made near it show that name, such as "by the window"

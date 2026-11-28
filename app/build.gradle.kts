@@ -1,8 +1,18 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.roborazzi)
 }
+
+/*
+ * Release signing. The key and its password live outside the repository, in
+ * ~/farerworks-signing/wifibest.properties (or the file named by WIFIBEST_SIGNING). Without that
+ * file, release builds are unsigned, which is what F-Droid expects: it builds and signs itself.
+ */
+val signingFile = file(System.getenv("WIFIBEST_SIGNING") ?: "${System.getProperty("user.home")}/farerworks-signing/wifibest.properties")
+val signingProps = Properties().apply { if (signingFile.exists()) signingFile.inputStream().use { load(it) } }
 
 android {
     namespace = "io.github.farerworks.wifibest"
@@ -13,13 +23,25 @@ android {
         applicationId = "io.github.farerworks.wifibest"
         minSdk = 26
         targetSdk = 37
-        versionCode = 9
-        versionName = "0.8.0"
+        versionCode = 10
+        versionName = "0.9.0"
+    }
+
+    signingConfigs {
+        if (signingFile.exists()) {
+            create("release") {
+                storeFile = file(signingProps.getProperty("storeFile"))
+                storePassword = signingProps.getProperty("storePassword")
+                keyAlias = signingProps.getProperty("keyAlias")
+                keyPassword = signingProps.getProperty("keyPassword")
+            }
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.findByName("release")
         }
     }
     compileOptions {

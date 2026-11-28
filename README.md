@@ -114,6 +114,8 @@ docs/           SCAN_THROTTLING.md: 안드로이드 스캔 제한과 대응 방�
 
 ## 개인정보 / Privacy
 
+전문: [docs/privacy.md](docs/privacy.md)
+
 - **위치(GPS) 데이터를 수집하거나 저장하지 않습니다.** 위치 권한은 안드로이드가 와이파이 목록과
   연결된 AP 정보를 그 권한으로 보호하기 때문에만 요청합니다. "항상 허용"은 알림 기능을 켤 때만 묻습니다.
 - 측정 기록(SSID, BSSID, 시각, 속도, 응답 시간)은 폰 안의 데이터베이스에만 있습니다.
@@ -136,6 +138,8 @@ docs/           SCAN_THROTTLING.md: 안드로이드 스캔 제한과 대응 방�
 ```
 
 `local.properties`에 `sdk.dir`을 지정하거나 `ANDROID_HOME` 환경 변수를 설정하세요.
+
+**정식 서명**: `./gradlew assembleRelease`는 `~/farerworks-signing/wifibest.properties`(또는 환경 변수 `WIFIBEST_SIGNING`이 가리키는 파일)가 있으면 Farerworks Studio 키로 서명합니다. 이 파일과 키는 저장소에 넣지 않습니다. 없으면 서명하지 않은 APK가 나오며, F-Droid는 이 상태에서 직접 빌드하고 서명합니다.
 
 ## F-Droid
 

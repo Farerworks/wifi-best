@@ -1,5 +1,12 @@
 # 변경 기록 / Changelog
 
+## 0.9.0
+- 자세히 보기: 채널 그래프, 좋은 자리 찾기(실시간 신호 측정기)
+- 결과 공유하기
+- 처음 실행할 때 3장짜리 안내
+- 앱이 꺼졌을 때 오류 정보를 문제 신고에 함께 담기
+- Farerworks Studio 정식 서명, 개인정보 처리방침
+
 ## 0.8.0
 - 빠른 설정 버튼: 화면 위에서 내려 여는 패널에서 "지금 68점 · 1위 81점"을 바로 확인
 - 자리에 이름 붙이기: "창가"처럼 이름을 붙이면 기록에 그 이름으로 보여줘요
@@ -33,6 +40,13 @@
 - 첫 버전: 와이파이 점수와 순위, 감점 이유, 속도 측정
 
 ---
+
+## 0.9.0
+- More: channel graph and a live signal meter to find a better seat
+- Share the result
+- Three-page intro on first launch
+- Problem reports include the last crash
+- Signed by Farerworks Studio, privacy policy
 
 ## 0.8.0
 - Quick Settings tile: see "Now 68 · best 81" from the pull-down panel
