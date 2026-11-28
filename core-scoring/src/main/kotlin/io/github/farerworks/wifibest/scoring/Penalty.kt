@@ -23,6 +23,18 @@ sealed interface Penalty {
     data class NoEncryption(override val pointsLost: Double) : Penalty
 
     data class LegacyEncryption(val security: Security, override val pointsLost: Double) : Penalty
+
+    /** The connection dropped [count] times in the last [minutes] minutes. */
+    data class FrequentDrops(val count: Int, val minutes: Int, override val pointsLost: Double) : Penalty
+
+    /** [percent] of checks to the router got no answer. */
+    data class LostChecks(val percent: Int, override val pointsLost: Double) : Penalty
+
+    /** Response time jumped by [jitterMs] on average between checks. */
+    data class UnsteadyResponse(val jitterMs: Int, override val pointsLost: Double) : Penalty
+
+    /** The signal swung by about [stdDb] dB. */
+    data class SwingingSignal(val stdDb: Int, override val pointsLost: Double) : Penalty
 }
 
 /** Turns penalties into short user-facing text. */
@@ -46,6 +58,10 @@ private object KoreanPenaltyText : PenaltyText {
         }
         is Penalty.NoEncryption -> "암호화 없음(공개망)"
         is Penalty.LegacyEncryption -> "구형 암호화(${penalty.security.name})"
+        is Penalty.FrequentDrops -> "끊김(최근 ${penalty.minutes}분간 ${penalty.count}번)"
+        is Penalty.LostChecks -> "응답 없음(${penalty.percent}%)"
+        is Penalty.UnsteadyResponse -> "응답 속도 들쭉날쭉(평균 ${penalty.jitterMs}ms 차이)"
+        is Penalty.SwingingSignal -> "신호 흔들림(±${penalty.stdDb}dB)"
     }
 }
 
@@ -60,5 +76,9 @@ private object EnglishPenaltyText : PenaltyText {
         }
         is Penalty.NoEncryption -> "No encryption (open network)"
         is Penalty.LegacyEncryption -> "Outdated encryption (${penalty.security.name})"
+        is Penalty.FrequentDrops -> "Dropped ${penalty.count} times in ${penalty.minutes} min"
+        is Penalty.LostChecks -> "No response (${penalty.percent}%)"
+        is Penalty.UnsteadyResponse -> "Unsteady response (±${penalty.jitterMs} ms)"
+        is Penalty.SwingingSignal -> "Signal swings (±${penalty.stdDb} dB)"
     }
 }
