@@ -8,6 +8,7 @@ import android.net.NetworkCapabilities
 import android.net.NetworkRequest
 import android.net.wifi.WifiManager
 import android.os.SystemClock
+import io.github.farerworks.wifibest.scoring.InternetStatus
 import io.github.farerworks.wifibest.scoring.ProbeSample
 import io.github.farerworks.wifibest.scoring.StabilityCalculator
 import kotlinx.coroutines.CoroutineScope
@@ -33,6 +34,11 @@ data class MonitorState(
     val dropTimesMs: List<Long> = emptyList(),
     /** False when no router answers the check, so only signal and drops are measured. */
     val responseCheckAvailable: Boolean = true,
+    /**
+     * Android's own verdict on whether this Wi-Fi reaches the internet. Null while Android is
+     * still checking, which takes a few seconds after connecting.
+     */
+    val internet: InternetStatus? = null,
 )
 
 /**
@@ -48,6 +54,10 @@ data class MonitorState(
  * different network starts a fresh record. Some routers silently ignore connections; if the first
  * checks never get an answer while the connection works, response checks are turned off and only
  * signal and drops are counted, so such routers are not marked unstable.
+ *
+ * Internet reachability comes from Android itself, which tests every new network: a network it
+ * validated works, one it flags as a captive portal needs a sign-in page, and one it has not
+ * validated [VALIDATION_GRACE_MS] after connecting is treated as having no internet.
  */
 class ConnectionMonitor(context: Context) {
     private val wifi = context.applicationContext.getSystemService(WifiManager::class.java)
@@ -63,15 +73,24 @@ class ConnectionMonitor(context: Context) {
     private var callbackRegistered = false
     private var silentChecks = 0
     private var answeredOnce = false
+    @Volatile private var wifiCaps: NetworkCapabilities? = null
+    @Volatile private var availableSinceMs = 0L
 
     private val callback = object : ConnectivityManager.NetworkCallback() {
         override fun onAvailable(network: Network) {
             wifiNetwork = network
+            wifiCaps = null
+            availableSinceMs = SystemClock.elapsedRealtime()
+        }
+
+        override fun onCapabilitiesChanged(network: Network, caps: NetworkCapabilities) {
+            if (network == wifiNetwork) wifiCaps = caps
         }
 
         override fun onLost(network: Network) = synchronized(lock) {
             if (network == wifiNetwork) {
                 wifiNetwork = null
+                wifiCaps = null
                 val s = _state.value
                 if (s.key != null) _state.value = s.copy(dropTimesMs = s.dropTimesMs + SystemClock.elapsedRealtime())
             }
@@ -151,6 +170,17 @@ class ConnectionMonitor(context: Context) {
             }
         }
         _state.value = s.withSample(ProbeSample(now, rtt, info.rssi, probed = probeOn && s.responseCheckAvailable), now)
+            .copy(internet = internetStatus(now))
+    }
+
+    private fun internetStatus(now: Long): InternetStatus? {
+        val caps = wifiCaps
+        return when {
+            caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_CAPTIVE_PORTAL) == true -> InternetStatus.SIGN_IN_REQUIRED
+            caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true -> InternetStatus.OK
+            now - availableSinceMs >= VALIDATION_GRACE_MS -> InternetStatus.NO_INTERNET
+            else -> null
+        }
     }
 
     private fun MonitorState.withSample(sample: ProbeSample, now: Long) = copy(
@@ -193,6 +223,7 @@ class ConnectionMonitor(context: Context) {
         private val PORTS = intArrayOf(53, 80)
         private const val SILENT_LIMIT = 5
         private const val OUTAGE_GIVE_UP_MS = 60_000L
+        const val VALIDATION_GRACE_MS = 10_000L
 
         /** Same key the scorer uses: SSID, or BSSID for a hidden network. */
         fun keyOf(rawSsid: String?, bssid: String?): String? {

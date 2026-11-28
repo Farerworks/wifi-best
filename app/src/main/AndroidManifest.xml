@@ -7,6 +7,8 @@
     <!-- Needed to call WifiManager.startScan(). -->
     <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Bring up mobile data briefly to compare it with Wi-Fi, only when the user asks. -->
+    <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
     <!-- Scan results on Android 8-12, and the connected network's BSSID on every version.
          The app never reads or stores a location. -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />

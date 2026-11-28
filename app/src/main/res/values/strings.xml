@@ -100,4 +100,29 @@
     <string name="compare_current_better_inline">지금 와이파이가 나은 점: %1$s</string>
     <string name="points_gained">+%1$d점</string>
     <string name="compare_note">항목별 점수는 차이의 크기를 보여주는 대략적인 값이에요. 지금 와이파이는 안정성까지 넣어 채점해서, 더해도 총점 차이와 딱 맞지 않을 수 있어요.</string>
+
+    <!-- Bad connection -->
+    <string name="bad_title">지금 와이파이(%1$s) 상태가 좋지 않아요</string>
+    <string name="bad_no_internet">와이파이에는 연결됐지만 인터넷이 안 돼요.</string>
+    <string name="bad_sign_in">로그인 페이지를 거쳐야 인터넷이 돼요. 공공와이파이에서 자주 그래요.</string>
+    <string name="bad_unsteady">최근 5분간 %1$d번 끊겼고, 응답 없음이 %2$d%%예요.</string>
+    <string name="hero_switch_short">더 좋은 와이파이로 바꾸기</string>
+    <string name="compare_data_button">모바일 데이터와 비교하기</string>
+    <string name="comparing_data">비교 중… (10초쯤)</string>
+    <string name="compare_data_note">와이파이와 모바일 데이터로 같은 파일을 받아 비교해요. 모바일 데이터를 최대 5MB 써요.</string>
+    <string name="side_wifi">와이파이</string>
+    <string name="side_data">모바일 데이터</string>
+    <string name="latency_short">응답 %1$dms</string>
+    <string name="verdict_data">지금은 모바일 데이터가 더 빨라요</string>
+    <string name="verdict_wifi">와이파이가 더 빨라요. 그대로 쓰세요</string>
+    <string name="verdict_similar">둘이 비슷해요</string>
+    <string name="verdict_no_data">모바일 데이터를 쓸 수 없어서 비교하지 못했어요 (꺼져 있거나 신호 없음)</string>
+    <string name="verdict_both_failed">둘 다 인터넷에 연결되지 않았어요</string>
+    <string name="avoid_title">%1$s에 다시 자동으로 붙지 않게 하려면</string>
+    <string name="avoid_steps">와이파이 설정에서 %1$s 옆의 톱니바퀴를 누르고 “자동으로 다시 연결”을 끄세요. 다시 쓸 일이 없으면 “삭제”해도 돼요. 앱이 대신 바꿀 수는 없어요.</string>
+    <string name="open_wifi_settings_full">와이파이 설정 열기</string>
+
+    <!-- Tips -->
+    <string name="tip_seoul_title">서울시 와이파이 팁</string>
+    <string name="tip_seoul_body">SEOUL 대신 SEOUL_Secure에 연결하세요. 아이디와 비밀번호에 모두 seoul을 넣고 한 번만 접속하면, 다음부터는 로그인 없이 자동으로 연결되고 암호화도 돼요.</string>
 </resources>

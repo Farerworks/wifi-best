@@ -22,6 +22,10 @@ object SpeedTestConfig {
     const val LATENCY_SAMPLES = 5
     const val MAX_DOWNLOAD_MS = 8_000L
     const val TIMEOUT_MS = 10_000
+
+    /** Smaller test for the Wi-Fi vs mobile data comparison: at most 5 MB or 4 s per network. */
+    const val COMPARE_DOWNLOAD_URL = "https://speed.cloudflare.com/__down?bytes=5000000"
+    const val COMPARE_MAX_MS = 4_000L
 }
 
 data class SpeedResult(val downloadMbps: Double?, val pingMs: Int?)
@@ -42,8 +46,13 @@ class SpeedTester(context: Context) {
 
     suspend fun run(): SpeedResult = withContext(Dispatchers.IO) {
         val network = wifiNetwork() ?: return@withContext SpeedResult(null, null)
+        measure(network, SpeedTestConfig.DOWNLOAD_URL, SpeedTestConfig.MAX_DOWNLOAD_MS)
+    }
+
+    /** Latency and download over [network], downloading from [downloadUrl] for at most [maxMs]. */
+    suspend fun measure(network: Network, downloadUrl: String, maxMs: Long): SpeedResult = withContext(Dispatchers.IO) {
         val ping = runCatching { latency(network) }.getOrNull()
-        val download = runCatching { download(network) }.getOrNull()
+        val download = runCatching { download(network, downloadUrl, maxMs) }.getOrNull()
         SpeedResult(download, ping)
     }
 
@@ -67,9 +76,9 @@ class SpeedTester(context: Context) {
         }
     }
 
-    /** Downloads for up to [SpeedTestConfig.MAX_DOWNLOAD_MS] and returns megabits per second. */
-    private fun download(network: Network): Double {
-        val conn = open(network, URL(SpeedTestConfig.DOWNLOAD_URL))
+    /** Downloads for up to [maxMs] and returns megabits per second. */
+    private fun download(network: Network, url: String, maxMs: Long): Double {
+        val conn = open(network, URL(url))
         try {
             conn.inputStream.use { input ->
                 val buffer = ByteArray(64 * 1024)
@@ -79,7 +88,7 @@ class SpeedTester(context: Context) {
                     val n = input.read(buffer)
                     if (n < 0) break
                     bytes += n
-                    if (SystemClock.elapsedRealtime() - start >= SpeedTestConfig.MAX_DOWNLOAD_MS) break
+                    if (SystemClock.elapsedRealtime() - start >= maxMs) break
                 }
                 val seconds = (SystemClock.elapsedRealtime() - start).coerceAtLeast(1) / 1000.0
                 if (bytes == 0L) throw IOException("No data received")

@@ -35,6 +35,7 @@ class ScreenshotTest {
         override fun openAppSettings() = Unit
         override fun openLocationSettings() = Unit
         override fun openWifiPanel() = Unit
+        override fun openWifiSettings() = Unit
         override fun scan() = Unit
     }
 
@@ -59,10 +60,12 @@ class ScreenshotTest {
 
     @Test fun detailBest() = captureRoboImage(path("3_detail_best")) { Detail(SampleScan.result.networks.first()) }
 
-    @Test @Config(qualifiers = "ko-w400dp-h1800dp-xxhdpi")
+    @Test @Config(qualifiers = "ko-w400dp-h2300dp-xxhdpi")
     fun detailConnected() = captureRoboImage(path("4_detail_connected")) {
         Detail(SampleScan.result.networks.first { it.group.isConnected })
     }
+
+    @Test fun seoulTip() = captureRoboImage(path("7_seoul_sign_in")) { Main(SampleScan.seoulState(), dark = false) }
 
     @Test fun permission() = captureRoboImage(path("5_permission")) {
         Main(MainUiState(permissionsGranted = false), dark = false)
@@ -89,7 +92,7 @@ class ScreenshotTest {
                 androidx.compose.foundation.layout.Box(Modifier.padding(top = 24.dp)) {
                     DetailContent(
                         network,
-                        actions = { DetailActions(network, state, onConnect = {}, onMeasure = {}) },
+                        actions = { DetailActions(network, state, onConnect = {}, onMeasure = {}, onCompareData = {}, onOpenWifiSettings = {}) },
                         extra = {
                             io.github.farerworks.wifibest.ui.ComparisonSection(state.result, network)
                             io.github.farerworks.wifibest.ui.StabilitySection(state)

@@ -100,4 +100,29 @@
     <string name="compare_current_better_inline">Your current Wi-Fi is better at: %1$s</string>
     <string name="points_gained">+%1$d</string>
     <string name="compare_note">Per-item points show roughly how much each difference matters. Your current Wi-Fi is also scored on stability, so they may not add up exactly to the total gap.</string>
+
+    <!-- Bad connection -->
+    <string name="bad_title">Your current Wi-Fi (%1$s) is not doing well</string>
+    <string name="bad_no_internet">Connected to Wi-Fi, but there is no internet.</string>
+    <string name="bad_sign_in">A sign-in page is needed before the internet works. Common on public Wi-Fi.</string>
+    <string name="bad_unsteady">It dropped %1$d times in 5 minutes, and %2$d%% of checks got no answer.</string>
+    <string name="hero_switch_short">Switch to a better Wi-Fi</string>
+    <string name="compare_data_button">Compare with mobile data</string>
+    <string name="comparing_data">Comparing… (about 10 s)</string>
+    <string name="compare_data_note">Downloads the same file over Wi-Fi and mobile data. Uses up to 5 MB of mobile data.</string>
+    <string name="side_wifi">Wi-Fi</string>
+    <string name="side_data">Mobile data</string>
+    <string name="latency_short">latency %1$d ms</string>
+    <string name="verdict_data">Mobile data is faster right now</string>
+    <string name="verdict_wifi">Wi-Fi is faster. Stay on it</string>
+    <string name="verdict_similar">About the same</string>
+    <string name="verdict_no_data">Could not compare: mobile data is off or has no signal</string>
+    <string name="verdict_both_failed">Neither reached the internet</string>
+    <string name="avoid_title">To stop joining %1$s automatically</string>
+    <string name="avoid_steps">In Wi-Fi settings, tap the gear next to %1$s and turn off auto-reconnect. Or tap Forget if you will not use it again. Apps cannot change this for you.</string>
+    <string name="open_wifi_settings_full">Open Wi-Fi settings</string>
+
+    <!-- Tips -->
+    <string name="tip_seoul_title">Seoul Wi-Fi tip</string>
+    <string name="tip_seoul_body">Use SEOUL_Secure instead of SEOUL. Sign in once with seoul as both ID and password, and it connects automatically from then on, with encryption.</string>
 </resources>

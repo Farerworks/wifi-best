@@ -7,6 +7,8 @@ import androidx.lifecycle.viewModelScope
 import io.github.farerworks.wifibest.history.HistoryRepository
 import io.github.farerworks.wifibest.history.Measurement
 import io.github.farerworks.wifibest.measure.ConnectionMonitor
+import io.github.farerworks.wifibest.measure.DataComparer
+import io.github.farerworks.wifibest.measure.DataComparison
 import io.github.farerworks.wifibest.measure.MonitorState
 import io.github.farerworks.wifibest.measure.SpeedResult
 import io.github.farerworks.wifibest.measure.SpeedTester
@@ -51,6 +53,9 @@ data class MainUiState(
     val monitor: MonitorState = MonitorState(),
     /** Stability of the connected Wi-Fi so far; [StabilityStats.isReliable] is false for the first 30 s. */
     val stability: StabilityStats? = null,
+    val comparingWithData: Boolean = false,
+    /** Wi-Fi vs mobile data result for the network with this key. */
+    val dataComparison: Pair<String, DataComparison>? = null,
 )
 
 class MainViewModel(app: Application) : AndroidViewModel(app) {
@@ -60,6 +65,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val history = HistoryRepository(app)
     private val speedTester = SpeedTester(app)
     private val monitor = ConnectionMonitor(app)
+    private val dataComparer = DataComparer(app, speedTester)
 
     private val _state = MutableStateFlow(MainUiState())
     val state: StateFlow<MainUiState> = _state.asStateFlow()
@@ -152,6 +158,16 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** Tests the connected Wi-Fi against mobile data. Only on the user's request: it uses mobile data. */
+    fun compareWithData(network: ScoredNetwork) {
+        if (!network.group.isConnected || _state.value.comparingWithData) return
+        _state.update { it.copy(comparingWithData = true, dataComparison = null) }
+        viewModelScope.launch {
+            val result = dataComparer.run()
+            _state.update { it.copy(comparingWithData = false, dataComparison = network.group.key to result) }
+        }
+    }
+
     private fun startListening() {
         if (listenJob != null) return
         listenJob = viewModelScope.launch {
@@ -174,8 +190,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private fun rescore() {
         if (lastAccessPoints.isEmpty() && _state.value.result == null) return
         val s = _state.value
-        val stability = s.stability?.let { stats -> s.monitor.key?.let { mapOf(it to stats) } }.orEmpty()
-        _state.update { it.copy(result = scorer.score(lastAccessPoints, stability)) }
+        val key = s.monitor.key
+        val stability = s.stability?.let { stats -> key?.let { mapOf(it to stats) } }.orEmpty()
+        val internet = s.monitor.internet?.let { status -> key?.let { mapOf(it to status) } }.orEmpty()
+        _state.update { it.copy(result = scorer.score(lastAccessPoints, stability, internet)) }
     }
 
     private fun tick() {

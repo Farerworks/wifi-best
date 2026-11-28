@@ -2,6 +2,8 @@ package io.github.farerworks.wifibest.screenshots
 
 import io.github.farerworks.wifibest.MainUiState
 import io.github.farerworks.wifibest.history.Measurement
+import io.github.farerworks.wifibest.measure.DataComparison
+import io.github.farerworks.wifibest.measure.DataVerdict
 import io.github.farerworks.wifibest.measure.MonitorState
 import io.github.farerworks.wifibest.measure.SpeedResult
 import io.github.farerworks.wifibest.scoring.AccessPoint
@@ -74,7 +76,7 @@ object SampleScan {
                 )
             }
         }
-        MonitorState(key = "MoonCafe", samples = samples, dropTimesMs = dropTimes)
+        MonitorState(key = "MoonCafe", samples = samples, dropTimesMs = dropTimes, internet = io.github.farerworks.wifibest.scoring.InternetStatus.OK)
     }
 
     val stability = StabilityCalculator.calculate(monitor.samples, monitor.dropTimesMs.size, NOW)
@@ -96,5 +98,27 @@ object SampleScan {
         sessionResult = "MoonCafe" to SpeedResult(downloadMbps = 22.8, pingMs = 31),
         monitor = monitor,
         stability = stability,
+        dataComparison = "MoonCafe" to DataComparison(
+            wifi = SpeedResult(downloadMbps = 3.1, pingMs = 48),
+            data = SpeedResult(downloadMbps = 41.5, pingMs = 32),
+            verdict = DataVerdict.DATA_BETTER,
+        ),
     )
+
+    /** A Seoul street: the city's open network and its secure twin, plus a shop. */
+    fun seoulState(): MainUiState {
+        val aps = listOf(
+            ap("SEOUL", -58, 5180, Security.OPEN, connected = true),
+            ap("SEOUL_Secure", -59, 5180, Security.WPA2_ENTERPRISE),
+            ap("Bakery_WiFi", -70, 2437, Security.WPA2),
+        )
+        return MainUiState(
+            permissionsGranted = true,
+            result = NetworkScorer().score(aps, internet = mapOf("SEOUL" to io.github.farerworks.wifibest.scoring.InternetStatus.SIGN_IN_REQUIRED)),
+            resultsAgeMs = 5_000,
+            systemThrottleEnabled = true,
+            scansLeft = 4,
+            monitor = MonitorState(key = "SEOUL", internet = io.github.farerworks.wifibest.scoring.InternetStatus.SIGN_IN_REQUIRED),
+        )
+    }
 }

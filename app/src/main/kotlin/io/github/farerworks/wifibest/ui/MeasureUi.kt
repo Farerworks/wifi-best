@@ -84,6 +84,8 @@ fun DetailActions(
     state: MainUiState,
     onConnect: () -> Unit,
     onMeasure: (ScoredNetwork) -> Unit,
+    onCompareData: (ScoredNetwork) -> Unit = {},
+    onOpenWifiSettings: () -> Unit = {},
 ) {
     val c = LocalWbColors.current
     Column {
@@ -102,6 +104,8 @@ fun DetailActions(
                 enabled = !state.measuring,
             )
             Note(stringResource(R.string.measure_note))
+            Spacer(Modifier.height(12.dp))
+            DataCompareBlock(network, state, onCompareData, onOpenWifiSettings)
         } else {
             PrimaryButton(stringResource(R.string.hero_switch), onConnect)
             Note(stringResource(R.string.connect_note))

@@ -45,7 +45,14 @@ class MainActivity : ComponentActivity(), MainActions {
                     permissionDenied = denied,
                     lastMeasurementFor = { lastMeasurementText(state.lastMeasurements[it.group.key]) },
                     detailActions = { network ->
-                        DetailActions(network, state, onConnect = ::openWifiPanel, onMeasure = viewModel::measure)
+                        DetailActions(
+                            network,
+                            state,
+                            onConnect = ::openWifiPanel,
+                            onMeasure = viewModel::measure,
+                            onCompareData = viewModel::compareWithData,
+                            onOpenWifiSettings = ::openWifiSettings,
+                        )
                     },
                     detailExtra = { network ->
                         ComparisonSection(state.result, network)
@@ -86,6 +93,8 @@ class MainActivity : ComponentActivity(), MainActions {
         }
         startActivity(intent)
     }
+
+    override fun openWifiSettings() = startActivity(Intent(Settings.ACTION_WIFI_SETTINGS))
 
     override fun scan() = viewModel.requestScan()
 }

@@ -42,6 +42,7 @@ interface MainActions {
     fun openAppSettings()
     fun openLocationSettings()
     fun openWifiPanel()
+    fun openWifiSettings()
     fun scan()
 }
 
@@ -71,6 +72,8 @@ fun MainScreen(
         val result = state.result
         val best = result?.networks?.firstOrNull()
         val others = result?.networks?.drop(1).orEmpty()
+        val connected = result?.connected
+        val badReason = badConnectionReason(state)
 
         LazyColumn(
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
@@ -85,6 +88,20 @@ fun MainScreen(
                 item {
                     Notice(stringResource(R.string.location_off), stringResource(R.string.open_location_settings), actions::openLocationSettings)
                 }
+            }
+            if (connected != null && badReason != null) {
+                item {
+                    BadConnectionNotice(
+                        reason = badReason,
+                        connectedName = networkName(connected.group),
+                        hasBetter = result.betterCandidateExists,
+                        onCompare = { selectedKey = connected.group.key },
+                        onSwitch = actions::openWifiPanel,
+                    )
+                }
+            }
+            if (result != null && result.showSeoulTip()) {
+                item { SeoulTip() }
             }
             if (result != null && result.networks.isEmpty()) {
                 item {
