@@ -99,6 +99,8 @@ object SampleScan {
         monitor = monitor,
         stability = stability,
         seatRecall = seatRecall(now),
+        currentSeat = io.github.farerworks.wifibest.history.SeatLabel(1, "창가", io.github.farerworks.wifibest.scoring.Fingerprint.of(accessPoints).encode()),
+        canNameSeat = true,
         placeHistory = seatRecall(now).values.toList(),
         dataComparison = "MoonCafe" to DataComparison(
             wifi = SpeedResult(downloadMbps = 3.1, pingMs = 48),
@@ -117,6 +119,7 @@ object SampleScan {
                     io.github.farerworks.wifibest.history.StabilitySummary(150, 300_000, 0.0, 6.0, 2.5, 0),
                 ),
                 similarSeat = true,
+                seatName = "창가",
             ),
         )
     }

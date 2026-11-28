@@ -132,7 +132,8 @@ fun recallText(recall: io.github.farerworks.wifibest.measure.SeatRecall?, nowMs:
     recall ?: return null
     val r = recall.record
     val parts = mutableListOf(
-        stringResource(if (recall.similarSeat) R.string.recall_similar_seat else R.string.recall_same_place),
+        recall.seatName?.let { stringResource(R.string.recall_named_seat, it) }
+            ?: stringResource(if (recall.similarSeat) R.string.recall_similar_seat else R.string.recall_same_place),
     )
     r.downloadMbps?.let { parts += "${MeasurementText.mbps(it)} Mbps" }
     r.stability?.let { s ->

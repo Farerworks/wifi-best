@@ -46,6 +46,7 @@ interface MainActions {
     fun scan()
     fun setNotify(on: Boolean)
     fun openAbout()
+    fun nameSeat(name: String)
 }
 
 @Composable
@@ -83,6 +84,9 @@ fun MainScreen(
             modifier = Modifier.fillMaxSize(),
         ) {
             item { Header(state, onScan = actions::scan) }
+            if (state.canNameSeat) {
+                item { SeatChip(state.currentSeat?.name, onSave = actions::nameSeat) }
+            }
             if (!state.wifiEnabled) {
                 item { Notice(stringResource(R.string.wifi_off), stringResource(R.string.open_wifi_settings), actions::openWifiPanel) }
             }
@@ -323,5 +327,63 @@ private fun NotifyCard(enabled: Boolean, denied: Boolean, onToggle: (Boolean) ->
             )
             BlueTextButton(stringResource(R.string.open_app_settings), onOpenSettings)
         }
+    }
+}
+
+/** "📍 창가" for a named seat, or a button to name the current one; opens a small dialog. */
+@Composable
+private fun SeatChip(name: String?, onSave: (String) -> Unit) {
+    val c = LocalWbColors.current
+    var editing by remember { mutableStateOf(false) }
+    Row(Modifier.padding(start = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (name != null) {
+            Text(
+                "📍 " + stringResource(R.string.seat_here, name),
+                style = MaterialTheme.typography.titleSmall,
+                color = c.textPrimary,
+                modifier = Modifier.weight(1f),
+            )
+            BlueTextButton(stringResource(R.string.seat_rename), { editing = true })
+        } else {
+            BlueTextButton("📍 " + stringResource(R.string.seat_name_this), { editing = true })
+        }
+    }
+    if (editing) {
+        var text by remember { mutableStateOf(name ?: "") }
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { editing = false },
+            title = { Text(stringResource(R.string.seat_dialog_title)) },
+            text = {
+                Column {
+                    Text(stringResource(R.string.seat_dialog_body), style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
+                    Spacer(Modifier.height(8.dp))
+                    androidx.compose.material3.OutlinedTextField(
+                        value = text,
+                        onValueChange = { text = it.take(30) },
+                        singleLine = true,
+                        placeholder = { Text(stringResource(R.string.seat_placeholder)) },
+                    )
+                }
+            },
+            confirmButton = {
+                androidx.compose.material3.TextButton(onClick = {
+                    editing = false
+                    onSave(text)
+                }) { Text(stringResource(R.string.seat_save)) }
+            },
+            dismissButton = {
+                Row {
+                    if (name != null) {
+                        androidx.compose.material3.TextButton(onClick = {
+                            editing = false
+                            onSave("")
+                        }) { Text(stringResource(R.string.seat_delete), color = c.poor) }
+                    }
+                    androidx.compose.material3.TextButton(onClick = { editing = false }) {
+                        Text(stringResource(R.string.notify_explain_cancel))
+                    }
+                }
+            },
+        )
     }
 }

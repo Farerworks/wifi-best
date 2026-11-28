@@ -192,6 +192,8 @@ class MainActivity : ComponentActivity(), MainActions, AboutActions {
 
     override fun scan() = viewModel.requestScan()
 
+    override fun nameSeat(name: String) = viewModel.nameCurrentSeat(name)
+
     override fun openAbout() {
         showAbout.value = true
     }

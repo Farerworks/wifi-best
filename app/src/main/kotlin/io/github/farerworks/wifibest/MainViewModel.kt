@@ -71,6 +71,10 @@ data class MainUiState(
     val seatRecall: Map<String, SeatRecall> = emptyMap(),
     /** All records at this place (any network), newest first, for the detail sheet. */
     val placeHistory: List<SeatRecall> = emptyList(),
+    /** The named seat the phone is at now, if any. */
+    val currentSeat: io.github.farerworks.wifibest.history.SeatLabel? = null,
+    /** A scan exists, so the current seat can be named. */
+    val canNameSeat: Boolean = false,
 )
 
 class MainViewModel(app: Application) : AndroidViewModel(app) {
@@ -90,11 +94,18 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private var lastAccessPoints: List<AccessPoint> = emptyList()
     private var currentFingerprint: Fingerprint? = null
     private var pastRecords: List<Measurement> = emptyList()
+    private var seatLabels: List<io.github.farerworks.wifibest.history.SeatLabel> = emptyList()
     private val lastVisitRecordedAt = mutableMapOf<String, Long>()
 
     init {
         viewModelScope.launch {
             history.latestBySsid().collect { latest -> _state.update { it.copy(lastMeasurements = latest) } }
+        }
+        viewModelScope.launch {
+            history.seatLabels().collect { labels ->
+                seatLabels = labels
+                recallSeat()
+            }
         }
         viewModelScope.launch {
             history.withFingerprintSince(System.currentTimeMillis() - SeatMemory.MAX_AGE_MS).collect { records ->
@@ -168,8 +179,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val fp = currentFingerprint ?: return
         val now = System.currentTimeMillis()
         val recall = SeatMemory.recall(fp, pastRecords, now)
-        val placeHistory = SeatMemory.placeHistory(fp, pastRecords, now)
-        _state.update { it.copy(seatRecall = recall, placeHistory = placeHistory) }
+            .mapValues { (_, r) -> SeatMemory.withNames(listOf(r), seatLabels).single() }
+        val placeHistory = SeatMemory.withNames(SeatMemory.placeHistory(fp, pastRecords, now), seatLabels)
+        val seat = SeatMemory.labelFor(fp, seatLabels)
+        _state.update { it.copy(seatRecall = recall, placeHistory = placeHistory, currentSeat = seat, canNameSeat = true) }
     }
 
     override fun onCleared() {
@@ -243,12 +256,26 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun setNotifyDenied(denied: Boolean) = _state.update { it.copy(notifyDenied = denied) }
 
+    /** Names the seat the phone is at now, or renames it if it already has a name. Blank removes it. */
+    fun nameCurrentSeat(name: String) {
+        val fp = currentFingerprint ?: return
+        val trimmed = name.trim().take(30)
+        val existing = _state.value.currentSeat
+        viewModelScope.launch {
+            when {
+                existing != null && trimmed.isEmpty() -> history.deleteSeatLabel(existing.id)
+                existing != null -> history.renameSeatLabel(existing.id, trimmed)
+                trimmed.isNotEmpty() -> history.addSeatLabel(trimmed, fp.encode())
+            }
+        }
+    }
+
     /** Deletes every stored record (speed tests, seats, stability). */
     fun clearHistory() {
         lastVisitRecordedAt.clear()
         NotifySettings(getApplication()).remember("", 0)
         viewModelScope.launch { history.clear() }
-        _state.update { it.copy(seatRecall = emptyMap(), placeHistory = emptyList()) }
+        _state.update { it.copy(seatRecall = emptyMap(), placeHistory = emptyList(), currentSeat = null) }
     }
 
     /** Tests the connected Wi-Fi against mobile data. Only on the user's request: it uses mobile data. */

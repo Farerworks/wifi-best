@@ -26,10 +26,27 @@ data class Measurement(
     val stability: StabilitySummary? = null,
 )
 
-/** Local measurement history. Everything stays on the device. */
-class HistoryRepository(private val dao: MeasurementDao) {
+/** A seat the user named. */
+data class SeatLabel(val id: Long, val name: String, val fingerprint: String)
 
-    constructor(context: Context) : this(HistoryDatabase.get(context).measurements())
+/** Local measurement history and seat names. Everything stays on the device. */
+class HistoryRepository(private val dao: MeasurementDao, private val labels: SeatLabelDao) {
+
+    constructor(context: Context) : this(
+        HistoryDatabase.get(context).measurements(),
+        HistoryDatabase.get(context).seatLabels(),
+    )
+
+    fun seatLabels(): Flow<List<SeatLabel>> =
+        labels.all().map { rows -> rows.map { SeatLabel(it.id, it.name, it.fingerprint) } }
+
+    suspend fun addSeatLabel(name: String, fingerprint: String) {
+        labels.insert(SeatLabelEntity(name = name, fingerprint = fingerprint, createdAtEpochMs = System.currentTimeMillis()))
+    }
+
+    suspend fun renameSeatLabel(id: Long, name: String) = labels.rename(id, name)
+
+    suspend fun deleteSeatLabel(id: Long) = labels.delete(id)
 
     /** Newest speed test per SSID, keyed by SSID. */
     fun latestBySsid(): Flow<Map<String, Measurement>> =
@@ -59,7 +76,11 @@ class HistoryRepository(private val dao: MeasurementDao) {
         )
     }
 
-    suspend fun clear() = dao.clear()
+    /** Deletes every record and every seat name. */
+    suspend fun clear() {
+        dao.clear()
+        labels.clear()
+    }
 
     private fun MeasurementEntity.toModel(): Measurement {
         val stability = if (stabilitySamples != null && stabilityWindowMs != null && lossRate != null &&

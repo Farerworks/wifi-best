@@ -1,13 +1,19 @@
 package io.github.farerworks.wifibest.measure
 
 import io.github.farerworks.wifibest.history.Measurement
+import io.github.farerworks.wifibest.history.SeatLabel
 import io.github.farerworks.wifibest.scoring.Fingerprint
 import io.github.farerworks.wifibest.scoring.PlaceMatcher
 import io.github.farerworks.wifibest.scoring.StabilityCalculator
 import io.github.farerworks.wifibest.scoring.StabilityStats
 
 /** The most useful past record of one network at the current place. */
-data class SeatRecall(val record: Measurement, val similarSeat: Boolean)
+data class SeatRecall(
+    val record: Measurement,
+    val similarSeat: Boolean,
+    /** The name the user gave the seat this record was made at, if any. */
+    val seatName: String? = null,
+)
 
 /**
  * Finds what the phone has recorded before at the place it is now. Plain Kotlin, so it is tested
@@ -45,6 +51,21 @@ object SeatMemory {
             .sortedByDescending { it.record.measuredAtEpochMs }
             .take(limit)
             .toList()
+
+    /** The named seat that [fingerprint] is at, if any: the closest similar-seat match. */
+    fun labelFor(fingerprint: Fingerprint, labels: List<SeatLabel>): SeatLabel? =
+        labels.mapNotNull { label ->
+            val fp = Fingerprint.decode(label.fingerprint) ?: return@mapNotNull null
+            val m = PlaceMatcher.compare(fingerprint, fp)
+            if (m.similarSeat) label to m.meanDiffDb else null
+        }.minByOrNull { it.second }?.first
+
+    /** Adds seat names to recalls whose record was made at a named seat. */
+    fun withNames(recalls: List<SeatRecall>, labels: List<SeatLabel>): List<SeatRecall> =
+        if (labels.isEmpty()) recalls else recalls.map { r ->
+            val fp = Fingerprint.decode(r.record.fingerprint)
+            r.copy(seatName = fp?.let { labelFor(it, labels)?.name })
+        }
 
     /** Stability from similar-seat records, for networks the phone is not watching live. */
     fun stability(recalls: Map<String, SeatRecall>): Map<String, StabilityStats> = recalls.mapNotNull { (key, recall) ->

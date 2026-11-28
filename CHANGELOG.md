@@ -1,5 +1,9 @@
 # 변경 기록 / Changelog
 
+## 0.8.0
+- 빠른 설정 버튼: 화면 위에서 내려 여는 패널에서 "지금 68점 · 1위 81점"을 바로 확인
+- 자리에 이름 붙이기: "창가"처럼 이름을 붙이면 기록에 그 이름으로 보여줘요
+
 ## 0.7.0
 - 앱 정보 화면: 만든 곳(Farerworks Studio), 문의 이메일, 소스 코드, 오픈소스 라이선스
 - 문제 신고하기: 개인정보를 뺀 진단 정보를 이메일로 보내기
@@ -29,6 +33,10 @@
 - 첫 버전: 와이파이 점수와 순위, 감점 이유, 속도 측정
 
 ---
+
+## 0.8.0
+- Quick Settings tile: see "Now 68 · best 81" from the pull-down panel
+- Name a seat: records made near it show that name, such as "by the window"
 
 ## 0.7.0
 - About screen: made by Farerworks Studio, contact email, source code, open-source licences

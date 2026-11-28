@@ -1,3 +1,7 @@
+0.8.0
+- Quick Settings tile: see "Now 68 · best 81" from the pull-down panel
+- Name a seat: records made near it show that name, such as "by the window"
+
 0.7.0
 - About screen: made by Farerworks Studio, contact email, source code, open-source licences
 - Report a problem: email diagnostics with nothing personal in them

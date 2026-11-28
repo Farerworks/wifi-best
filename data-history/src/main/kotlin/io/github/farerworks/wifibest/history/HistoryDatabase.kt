@@ -40,6 +40,33 @@ data class MeasurementEntity(
     val drops: Int? = null,
 )
 
+/** A name the user gave a seat ("창가"), tied to that seat's fingerprint. Added in version 3. */
+@Entity(tableName = "seat_labels")
+data class SeatLabelEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val name: String,
+    val fingerprint: String,
+    val createdAtEpochMs: Long,
+)
+
+@Dao
+interface SeatLabelDao {
+    @Insert
+    suspend fun insert(label: SeatLabelEntity): Long
+
+    @Query("UPDATE seat_labels SET name = :name WHERE id = :id")
+    suspend fun rename(id: Long, name: String)
+
+    @Query("DELETE FROM seat_labels WHERE id = :id")
+    suspend fun delete(id: Long)
+
+    @Query("SELECT * FROM seat_labels ORDER BY createdAtEpochMs DESC")
+    fun all(): Flow<List<SeatLabelEntity>>
+
+    @Query("DELETE FROM seat_labels")
+    suspend fun clear()
+}
+
 @Dao
 interface MeasurementDao {
     @Insert
@@ -69,13 +96,15 @@ interface MeasurementDao {
 }
 
 @Database(
-    entities = [MeasurementEntity::class],
-    version = 2,
+    entities = [MeasurementEntity::class, SeatLabelEntity::class],
+    version = 3,
     exportSchema = true,
-    autoMigrations = [AutoMigration(from = 1, to = 2)],
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
 )
 abstract class HistoryDatabase : RoomDatabase() {
     abstract fun measurements(): MeasurementDao
+
+    abstract fun seatLabels(): SeatLabelDao
 
     companion object {
         @Volatile private var instance: HistoryDatabase? = null

@@ -40,6 +40,7 @@ class ScreenshotTest {
         override fun scan() = Unit
         override fun setNotify(on: Boolean) = Unit
         override fun openAbout() = Unit
+        override fun nameSeat(name: String) = Unit
     }
 
     private fun path(name: String) = "../docs/screenshots/$name.png"

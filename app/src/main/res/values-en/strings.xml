@@ -198,4 +198,15 @@ Please choose “Allow all the time” on the next screen. This app never reads 
     <string name="tile_now_vs_best">Now %1$d · best %2$d</string>
     <string name="tile_best_only">Best %1$d</string>
     <string name="tile_open">Tap to check</string>
+
+    <!-- Seat names -->
+    <string name="seat_here">Your seat: %1$s</string>
+    <string name="seat_rename">Rename</string>
+    <string name="seat_name_this">Name this seat</string>
+    <string name="seat_dialog_title">Seat name</string>
+    <string name="seat_dialog_body">For example: by the window, upstairs corner, living room. Records made near this seat will show this name.</string>
+    <string name="seat_placeholder">By the window</string>
+    <string name="seat_save">Save</string>
+    <string name="seat_delete">Remove name</string>
+    <string name="recall_named_seat">%1$s</string>
 </resources>
