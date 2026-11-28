@@ -11,7 +11,7 @@ where you are sitting, and explains every score.
 - Kotlin, Jetpack Compose (Material 3), minSdk 26 (Android 8.0), targetSdk 37
 - 한국어(기본), English
 - 온디바이스 전용: 서버, 계정, 광고, 추적 없음
-- License: Apache-2.0
+- License: Apache-2.0 (글꼴 Pretendard는 SIL Open Font License 1.1, `third_party/pretendard/LICENSE.txt`)
 
 ## 스크린샷 / Screenshots
 
@@ -20,6 +20,12 @@ where you are sitting, and explains every score.
 | 목록 | 다크 모드·스캔 대기 | 상세 | 연결된 와이파이 |
 |---|---|---|---|
 | ![](docs/screenshots/1_list.png) | ![](docs/screenshots/2_list_dark_cooldown.png) | ![](docs/screenshots/3_detail_best.png) | ![](docs/screenshots/4_detail_connected.png) |
+
+## 디자인 / Design
+
+흰(다크 모드에서는 검은) 바탕에 둥근 카드, 파란색 하나만 강조색으로 쓰고, 큰 굵은 제목과 화면마다 큰 버튼 하나를 두는 단정한 스타일입니다.
+맨 위 카드가 "지금 이 자리 베스트"를 크게 보여주고 바로 바꿀 수 있는 버튼을 줍니다. 색과 구성 요소는 이 앱이 직접 정의했습니다(`app/.../ui/theme/Theme.kt`, `ui/Components.kt`).
+글꼴은 [Pretendard](https://github.com/orioncactus/pretendard)(OFL-1.1)입니다.
 
 ## 스코어링 알고리즘 / How the score works
 

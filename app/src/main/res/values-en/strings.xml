@@ -3,33 +3,39 @@
     <string name="app_name">Wi-Fi Best</string>
 
     <!-- Permission screen -->
-    <string name="perm_title">Permission needed to see nearby Wi-Fi</string>
+    <string name="perm_title">Allow access to see\nnearby Wi-Fi</string>
     <string name="perm_body">Android protects the list of nearby Wi-Fi networks behind the location permission (and, from Android 13, the nearby devices permission), because network names and signals can reveal where you are.\n\nThis app never reads or stores your location. Everything is computed on the phone.</string>
-    <string name="perm_button">Grant permission</string>
+    <string name="perm_button">Allow</string>
     <string name="perm_denied">Permission was denied. Please allow it in Settings.</string>
-    <string name="open_app_settings">Open app settings</string>
+    <string name="open_app_settings">Allow in Settings</string>
 
-    <!-- Environment banners -->
-    <string name="location_off">Location is off. Android returns no Wi-Fi list while location is off.</string>
+    <!-- Notices -->
+    <string name="location_off">Android returns no Wi-Fi list while location is off.</string>
     <string name="open_location_settings">Turn on location</string>
     <string name="wifi_off">Wi-Fi is off.</string>
     <string name="open_wifi_settings">Turn on Wi-Fi</string>
-    <string name="open_wifi_settings_short">Switch Wi-Fi</string>
-    <string name="better_candidate">A better network than your current one is available: %1$s</string>
 
-    <!-- Scan status bar -->
+    <!-- Header -->
     <string name="scan_button">Scan again</string>
     <string name="scanning">Scanning…</string>
     <string name="no_results_yet">No scan results yet</string>
     <string name="age_just_now">As of just now</string>
     <string name="age_seconds">As of %1$d s ago</string>
     <string name="age_minutes">As of %1$d min ago</string>
-    <string name="scans_left">%1$d of %2$d scans left (per 2 min)</string>
-    <string name="cooldown">Scan limit: next scan in %1$s</string>
-    <string name="throttle_off">Scan limit off (developer options)</string>
+    <string name="scans_left_short">%1$d scans left</string>
+    <string name="cooldown_short">next scan in %1$s</string>
+    <string name="throttle_off_short">no scan limit</string>
     <string name="scan_refused">Android refused the scan. Try again shortly.</string>
 
+    <!-- Best card -->
+    <string name="hero_label">Best from where you are</string>
+    <string name="hero_connected_best">You are already on the best Wi-Fi</string>
+    <string name="hero_gap">%2$d points better than %1$s, your current Wi-Fi</string>
+    <string name="hero_switch">Switch to this Wi-Fi</string>
+    <string name="hero_connect">Connect to this Wi-Fi</string>
+
     <!-- List -->
+    <string name="others_title">%1$d other networks</string>
     <string name="empty_list">No Wi-Fi networks found</string>
     <string name="hidden_network">(Hidden network)</string>
     <string name="connected">Connected</string>
@@ -44,27 +50,27 @@
     <string name="detail_band">Band</string>
     <string name="detail_congestion">Channel congestion</string>
     <string name="detail_security">Security</string>
-    <string name="detail_subscore">%1$s: %2$d × %3$d%%</string>
-    <string name="detail_congestion_basis">%1$d APs on the same channel, %2$d on adjacent channels → interference %3$s\n100 − 12 × %3$s = %4$d</string>
-    <string name="detail_congestion_basis_note">Same channel counts 1; on 2.4 GHz one channel away counts 0.5 and two away 0.25. APs with the same name (SSID) are left out.</string>
+    <string name="detail_weight">weight %1$d%%</string>
+    <string name="points">%1$d pts</string>
+    <string name="points_lost">−%1$s</string>
     <string name="detail_reasons">Why points were lost</string>
     <string name="detail_no_reasons">No penalties</string>
-    <string name="detail_access_points">Access points</string>
-    <string name="detail_best_ap">Scored AP</string>
-    <string name="detail_ap_line">%1$s · %2$s · ch %3$d · %4$d dBm</string>
-    <string name="detail_security_line">Security: %1$s</string>
+    <string name="detail_congestion_basis">%1$d APs on the same channel, %2$d on adjacent channels → interference %3$s\n100 − 12 × %3$s = %4$d</string>
+    <string name="detail_congestion_basis_note">Same channel counts 1; on 2.4 GHz one channel away counts 0.5 and two away 0.25. APs with the same name (SSID) are left out.</string>
+    <string name="detail_access_points_count">%1$d access points</string>
+    <string name="detail_best_ap">scored</string>
+    <string name="detail_ap_label">%1$s · ch %2$d</string>
 
     <!-- Connect and measure -->
-    <string name="connect_button">Open Wi-Fi picker</string>
     <string name="connect_note">Android does not let apps switch Wi-Fi for you. Tap this network in the screen that opens.</string>
     <string name="measure_button">Test speed</string>
     <string name="measure_note">Takes about 10 seconds and uses up to 25 MB of data.</string>
     <string name="measuring">Testing…</string>
-    <string name="measure_result">Download %1$s Mbps · latency %2$s</string>
-    <string name="measure_ping">%1$d ms</string>
+    <string name="measure_download">Download</string>
+    <string name="measure_latency">Latency</string>
     <string name="measure_unknown">-</string>
     <string name="measure_failed">The test failed. This Wi-Fi may have no internet or may need a sign-in page.</string>
-    <string name="last_measured">Last test: %1$s Mbps (%2$s)</string>
+    <string name="last_measured">Last test %1$s Mbps · %2$s</string>
     <string name="ago_just_now">just now</string>
     <string name="ago_minutes">%1$d min ago</string>
     <string name="ago_hours">%1$d h ago</string>

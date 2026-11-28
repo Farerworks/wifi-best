@@ -5,6 +5,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -66,11 +67,24 @@ class ScreenshotTest {
         Main(MainUiState(permissionsGranted = false), dark = false)
     }
 
+    @Test @Config(qualifiers = "ko-w200dp-h200dp-xxhdpi")
+    fun icon() = captureRoboImage(path("6_icon")) {
+        // Adaptive icons are not drawable from Compose, so stack the two layers like the launcher does.
+        androidx.compose.foundation.layout.Box(
+            Modifier
+                .padding(20.dp)
+                .clip(androidx.compose.foundation.shape.RoundedCornerShape(36.dp)),
+        ) {
+            androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(io.github.farerworks.wifibest.R.drawable.ic_launcher_background), null)
+            androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(io.github.farerworks.wifibest.R.drawable.ic_launcher_foreground), null)
+        }
+    }
+
     @Composable
     private fun Detail(network: io.github.farerworks.wifibest.scoring.ScoredNetwork) {
         val state = SampleScan.state()
         WifiBestTheme(dark = false, dynamicColor = false) {
-            Surface(color = MaterialTheme.colorScheme.surfaceContainerLow) {
+            Surface(color = io.github.farerworks.wifibest.ui.theme.LocalWbColors.current.card) {
                 androidx.compose.foundation.layout.Box(Modifier.padding(top = 24.dp)) {
                     DetailContent(network) { DetailActions(network, state, onConnect = {}, onMeasure = {}) }
                 }

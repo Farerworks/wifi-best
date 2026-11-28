@@ -3,33 +3,39 @@
     <string name="app_name">베스트 와이파이</string>
 
     <!-- Permission screen -->
-    <string name="perm_title">주변 와이파이를 보려면 권한이 필요해요</string>
+    <string name="perm_title">주변 와이파이를 보려면\n권한이 필요해요</string>
     <string name="perm_body">안드로이드는 주변 와이파이 목록을 \'위치\' 권한(안드로이드 13부터는 \'근처 기기\' 권한)으로 보호해요. 와이파이 이름과 신호로 위치를 짐작할 수 있기 때문이에요.\n\n이 앱은 위치를 읽거나 저장하지 않아요. 모든 계산은 폰 안에서만 해요.</string>
     <string name="perm_button">권한 허용하기</string>
     <string name="perm_denied">권한이 거부됐어요. 설정에서 직접 허용해 주세요.</string>
-    <string name="open_app_settings">앱 설정 열기</string>
+    <string name="open_app_settings">설정에서 허용하기</string>
 
-    <!-- Environment banners -->
-    <string name="location_off">위치 서비스가 꺼져 있어요. 꺼져 있으면 안드로이드가 와이파이 목록을 주지 않아요.</string>
+    <!-- Notices -->
+    <string name="location_off">위치가 꺼져 있으면 안드로이드가 와이파이 목록을 주지 않아요.</string>
     <string name="open_location_settings">위치 켜기</string>
     <string name="wifi_off">와이파이가 꺼져 있어요.</string>
     <string name="open_wifi_settings">와이파이 켜기</string>
-    <string name="open_wifi_settings_short">와이파이 바꾸기</string>
-    <string name="better_candidate">지금 연결된 것보다 더 나은 와이파이가 있어요: %1$s</string>
 
-    <!-- Scan status bar -->
+    <!-- Header -->
     <string name="scan_button">다시 스캔</string>
     <string name="scanning">스캔 중…</string>
     <string name="no_results_yet">아직 스캔 결과가 없어요</string>
     <string name="age_just_now">방금 기준</string>
     <string name="age_seconds">%1$d초 전 기준</string>
     <string name="age_minutes">%1$d분 전 기준</string>
-    <string name="scans_left">남은 스캔 %1$d/%2$d회 (2분 기준)</string>
-    <string name="cooldown">스캔 제한: %1$s 뒤에 다시 가능</string>
-    <string name="throttle_off">스캔 제한 꺼짐 (개발자 옵션)</string>
-    <string name="scan_refused">안드로이드가 스캔을 거절했어요. 잠시 뒤에 다시 시도해요.</string>
+    <string name="scans_left_short">스캔 %1$d회 남음</string>
+    <string name="cooldown_short">%1$s 뒤 다시 스캔</string>
+    <string name="throttle_off_short">스캔 제한 없음</string>
+    <string name="scan_refused">안드로이드가 스캔을 거절했어요. 잠시 뒤에 다시 해 주세요.</string>
+
+    <!-- Best card -->
+    <string name="hero_label">지금 이 자리 베스트</string>
+    <string name="hero_connected_best">지금 연결된 와이파이가 가장 좋아요</string>
+    <string name="hero_gap">지금 연결된 %1$s보다 %2$d점 높아요</string>
+    <string name="hero_switch">이 와이파이로 바꾸기</string>
+    <string name="hero_connect">이 와이파이에 연결하기</string>
 
     <!-- List -->
+    <string name="others_title">다른 와이파이 %1$d개</string>
     <string name="empty_list">잡히는 와이파이가 없어요</string>
     <string name="hidden_network">(숨김 네트워크)</string>
     <string name="connected">연결됨</string>
@@ -39,32 +45,32 @@
     <string name="rank">%1$d위</string>
 
     <!-- Detail sheet -->
-    <string name="detail_score_breakdown">점수 계산</string>
-    <string name="detail_signal">신호</string>
+    <string name="detail_score_breakdown">점수가 이렇게 나왔어요</string>
+    <string name="detail_signal">신호 세기</string>
     <string name="detail_band">대역</string>
     <string name="detail_congestion">채널 혼잡도</string>
     <string name="detail_security">보안</string>
-    <string name="detail_subscore">%1$s: %2$d점 × %3$d%%</string>
-    <string name="detail_congestion_basis">같은 채널 AP %1$d개, 인접 채널 AP %2$d개 → 간섭 합계 %3$s\n100 − 12 × %3$s = %4$d점</string>
-    <string name="detail_congestion_basis_note">같은 채널은 1, 2.4GHz에서 한 칸 옆은 0.5, 두 칸 옆은 0.25로 셉니다. 같은 이름(SSID)의 AP는 빼요.</string>
-    <string name="detail_reasons">감점 사유</string>
-    <string name="detail_no_reasons">감점 없음</string>
-    <string name="detail_access_points">AP 목록</string>
-    <string name="detail_best_ap">점수 기준 AP</string>
-    <string name="detail_ap_line">%1$s · %2$s · 채널 %3$d · %4$d dBm</string>
-    <string name="detail_security_line">보안: %1$s</string>
+    <string name="detail_weight">비중 %1$d%%</string>
+    <string name="points">%1$d점</string>
+    <string name="points_lost">−%1$s점</string>
+    <string name="detail_reasons">감점 이유</string>
+    <string name="detail_no_reasons">감점 없이 좋아요</string>
+    <string name="detail_congestion_basis">같은 채널 AP %1$d개, 옆 채널 AP %2$d개 → 간섭 합계 %3$s\n100 − 12 × %3$s = %4$d점</string>
+    <string name="detail_congestion_basis_note">같은 채널은 1, 2.4GHz에서 한 칸 옆은 0.5, 두 칸 옆은 0.25로 세요. 같은 이름(SSID)의 AP는 빼요.</string>
+    <string name="detail_access_points_count">AP %1$d개</string>
+    <string name="detail_best_ap">점수 기준</string>
+    <string name="detail_ap_label">%1$s · 채널 %2$d</string>
 
     <!-- Connect and measure -->
-    <string name="connect_button">와이파이 연결 화면 열기</string>
-    <string name="connect_note">안드로이드는 앱이 와이파이를 대신 바꾸지 못하게 해요. 열리는 화면에서 이 네트워크를 눌러 주세요.</string>
-    <string name="measure_button">속도 측정</string>
-    <string name="measure_note">약 10초 걸리고 데이터를 최대 25MB 써요.</string>
+    <string name="connect_note">안드로이드는 앱이 와이파이를 대신 바꾸지 못하게 해요. 열리는 화면에서 이 와이파이를 눌러 주세요.</string>
+    <string name="measure_button">속도 측정하기</string>
+    <string name="measure_note">10초쯤 걸리고 데이터를 최대 25MB 써요.</string>
     <string name="measuring">측정 중…</string>
-    <string name="measure_result">다운로드 %1$s Mbps · 응답 %2$s</string>
-    <string name="measure_ping">%1$d ms</string>
+    <string name="measure_download">다운로드</string>
+    <string name="measure_latency">응답 시간</string>
     <string name="measure_unknown">-</string>
-    <string name="measure_failed">측정하지 못했어요. 이 와이파이로 인터넷이 안 되거나, 로그인이 필요한 와이파이일 수 있어요.</string>
-    <string name="last_measured">지난 실측: %1$s Mbps (%2$s)</string>
+    <string name="measure_failed">측정하지 못했어요. 인터넷이 안 되거나 로그인이 필요한 와이파이일 수 있어요.</string>
+    <string name="last_measured">지난 실측 %1$s Mbps · %2$s</string>
     <string name="ago_just_now">방금</string>
     <string name="ago_minutes">%1$d분 전</string>
     <string name="ago_hours">%1$d시간 전</string>
