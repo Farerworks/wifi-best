@@ -1,0 +1,109 @@
+# Wi-Fi Best (베스트 와이파이)
+
+**지금 이 자리에서 연결할 가치가 가장 높은 와이파이를 점수로 알려주는 안드로이드 앱.**
+
+공항, 기차역, 카페처럼 와이파이가 수십 개 잡히는 곳에서, 신호 세기만 나열하는 대신
+신호·대역·채널 혼잡도·보안을 합쳐 0~100점으로 순위를 매기고, 왜 그 점수인지 설명합니다.
+
+An Android app that ranks the Wi-Fi networks around you by how worthwhile they are to join from
+where you are sitting, and explains every score.
+
+- Kotlin, Jetpack Compose (Material 3), minSdk 26 (Android 8.0), targetSdk 37
+- 한국어(기본), English
+- 온디바이스 전용: 서버, 계정, 광고, 추적 없음
+- License: Apache-2.0
+
+## 스크린샷 / Screenshots
+
+<!-- TODO: fastlane/metadata/android/ko-KR/images/phoneScreenshots/ 에 추가 -->
+_(준비 중)_
+
+## 스코어링 알고리즘 / How the score works
+
+각 AP(공유기)를 따로 채점한 뒤 같은 이름(SSID)끼리 묶습니다.
+
+```
+score = 0.45 × 신호 + 0.25 × 대역 + 0.20 × 채널 혼잡도 + 0.10 × 보안
+```
+
+| 항목 | 계산 |
+|---|---|
+| 신호 (RSSI) | −40 dBm = 100, −85 dBm = 0, 그 사이는 직선, 범위 밖은 잘라냄 |
+| 대역 | 6 GHz = 100, 5 GHz = 85, 2.4 GHz = 50 |
+| 채널 혼잡도 | `100 − 12 × 간섭 합계` (0 미만은 0). 같은 채널 AP는 1로 셈. 2.4 GHz에서는 한 칸 옆 0.5, 두 칸 옆 0.25 (그래서 1/6/11번 채널끼리는 간섭 없음). 5·6 GHz는 같은 채널만 셈. 같은 SSID의 AP는 빼고 셈 |
+| 보안 | WPA3 = 100, WPA2/WPA3 혼합 = 90, WPA2(개인·기업) = 80, OWE(암호화된 공개망) = 70, 알 수 없음 = 60, 공개망 = 40, WEP·WPA1 = 20 |
+
+- **같은 SSID 병합**: 같은 이름의 AP(메시, 듀얼밴드 공유기)는 한 줄로 보이고 "AP n개"로 표시합니다.
+  표시하는 신호는 가장 센 AP의 값이고, 점수는 그중 **가장 점수가 높은 AP**의 값입니다.
+  가장 센 AP로 채점하면 2.4 GHz 쪽이 더 세게 잡히는 듀얼밴드 공유기가 손해를 보기 때문입니다.
+- **숨김 네트워크**는 "(숨김 네트워크)"로 표시하고 서로 묶지 않습니다.
+- **감점 사유**: 신호 약함(−70 dBm 이하), 2.4 GHz 대역, 채널 혼잡(혼잡도 70점 미만), 암호화 없음, 구형 암호화.
+  잃은 점수가 큰 순서로 보여줍니다.
+- 연결된 네트워크가 1위가 아니면 "더 나은 후보 있음"을 표시합니다.
+
+가중치와 상수는 `core-scoring/.../ScoringWeights.kt` 한곳에 있습니다.
+
+## 구조 / Modules
+
+```
+app/            안드로이드 앱: Compose UI, 와이파이 스캔, 속도 측정
+core-scoring/   순수 Kotlin 스코어링 엔진. 안드로이드 의존성 없음 (데스크톱·CLI 재사용 목적)
+data-history/   Room으로 측정 기록 저장
+docs/           SCAN_THROTTLING.md: 안드로이드 스캔 제한과 대응 방식
+```
+
+## 알아둘 제약 / Platform limits
+
+- **스캔 횟수 제한**: 안드로이드 9부터 포그라운드 앱은 2분에 4번만 스캔을 요청할 수 있습니다.
+  앱은 남은 횟수와 대기 시간을 보여주고, 제한 중에도 마지막 결과와 그 시각을 계속 보여줍니다.
+  자세한 내용은 [docs/SCAN_THROTTLING.md](docs/SCAN_THROTTLING.md).
+- **위치 서비스**: 위치가 꺼져 있으면 안드로이드가 스캔 결과를 주지 않습니다.
+- **연결**: 일반 앱은 와이파이를 대신 바꿀 수 없습니다. 앱은 시스템 와이파이 화면을 열어 줍니다.
+- **같은 SSID 안의 AP 선택**은 폰이 정하며 앱이 바꿀 수 없습니다.
+
+## 개인정보 / Privacy
+
+- **위치(GPS) 데이터를 수집하거나 저장하지 않습니다.** 위치 권한은 안드로이드가 와이파이 목록과
+  연결된 AP 정보를 그 권한으로 보호하기 때문에만 요청합니다.
+- 측정 기록(SSID, BSSID, 시각, 속도, 응답 시간)은 폰 안의 데이터베이스에만 있습니다.
+- 네트워크 요청은 사용자가 "속도 측정"을 누를 때만 일어납니다.
+
+## 속도 측정 / Speed test
+
+- 연결된 와이파이에 묶어서 측정합니다. 와이파이에 인터넷이 없으면 모바일 데이터로 넘어가지 않고 실패로 표시합니다.
+- 다운로드: 최대 8초 또는 25 MB. 응답 시간: 작은 HTTPS 요청 5번의 중앙값 (앱은 ICMP ping을 보낼 수 없음).
+- 기본 측정 서버는 **Cloudflare의 공개 속도 측정 주소**(`speed.cloudflare.com`)입니다.
+  주소는 `app/.../measure/SpeedTester.kt`의 `SpeedTestConfig`에서 바꿀 수 있습니다.
+
+## 빌드 / Build
+
+필요한 것: JDK 17 이상, Android SDK (platform `android-37.2`, build-tools).
+
+```bash
+./gradlew assembleDebug      # app/build/outputs/apk/debug/app-debug.apk
+./gradlew test               # 단위 테스트
+```
+
+`local.properties`에 `sdk.dir`을 지정하거나 `ANDROID_HOME` 환경 변수를 설정하세요.
+
+## F-Droid
+
+- 구글 전용 SDK나 비자유 라이브러리를 쓰지 않습니다 (AndroidX, Kotlin, Room만 사용).
+- APK의 의존성 메타데이터 블록을 넣지 않도록 설정했습니다 (`dependenciesInfo`).
+- 속도 측정이 제3자 서비스(Cloudflare)에 기본으로 연결되므로 F-Droid에서
+  `NonFreeNet` 안티피처 표시가 붙을 수 있습니다.
+- 메타데이터(설명, 스크린샷)는 `fastlane/metadata/android/` 아래에 추가할 예정입니다.
+
+## License
+
+```
+Copyright 2026 Wi-Fi Best contributors
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this project except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+```
+
+전문은 [LICENSE](LICENSE)를 보세요.
