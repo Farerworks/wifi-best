@@ -24,10 +24,15 @@ private val DarkScore = ScoreColors(good = Color(0xFF7BD88F), fair = Color(0xFFF
 val LocalScoreColors = staticCompositionLocalOf { LightScore }
 
 @Composable
-fun WifiBestTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
+fun WifiBestTheme(
+    dark: Boolean = isSystemInDarkTheme(),
+    /** Android 12+ takes colours from the wallpaper. Off gives the fixed Material palette. */
+    dynamicColor: Boolean = true,
+    content: @Composable () -> Unit,
+) {
     val context = LocalContext.current
     val scheme = when {
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
+        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
             if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         dark -> darkColorScheme()
         else -> lightColorScheme()

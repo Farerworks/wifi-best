@@ -15,8 +15,11 @@ where you are sitting, and explains every score.
 
 ## 스크린샷 / Screenshots
 
-<!-- TODO: fastlane/metadata/android/ko-KR/images/phoneScreenshots/ 에 추가 -->
-_(준비 중)_
+예시 데이터(가상의 카페)로 그린 화면입니다. `./gradlew :app:recordRoborazziDebug`로 다시 만들 수 있습니다.
+
+| 목록 | 다크 모드·스캔 대기 | 상세 | 연결된 와이파이 |
+|---|---|---|---|
+| ![](docs/screenshots/1_list.png) | ![](docs/screenshots/2_list_dark_cooldown.png) | ![](docs/screenshots/3_detail_best.png) | ![](docs/screenshots/4_detail_connected.png) |
 
 ## 스코어링 알고리즘 / How the score works
 

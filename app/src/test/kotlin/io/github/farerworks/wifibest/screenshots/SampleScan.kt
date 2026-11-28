@@ -1,0 +1,67 @@
+package io.github.farerworks.wifibest.screenshots
+
+import io.github.farerworks.wifibest.MainUiState
+import io.github.farerworks.wifibest.history.Measurement
+import io.github.farerworks.wifibest.measure.SpeedResult
+import io.github.farerworks.wifibest.scoring.AccessPoint
+import io.github.farerworks.wifibest.scoring.ChannelMath
+import io.github.farerworks.wifibest.scoring.NetworkScorer
+import io.github.farerworks.wifibest.scoring.Security
+
+/**
+ * A made-up busy café for screenshots: the café's own networks plus neighbours crowding
+ * 2.4 GHz channels 1 and 6. The phone is on the café's 2.4 GHz network, so the app suggests a
+ * better one. All names are fictional.
+ */
+object SampleScan {
+    private var n = 0
+
+    private fun ap(ssid: String?, rssi: Int, freq: Int, sec: Security, connected: Boolean = false) = AccessPoint(
+        ssid = ssid,
+        bssid = "a4:2b:b0:%02x:%02x:%02x".format(0x10 + n, 0x20 + n, 0x30 + n++),
+        rssiDbm = rssi,
+        frequencyMhz = freq,
+        channel = ChannelMath.channelOf(freq)!!,
+        band = ChannelMath.bandOf(freq)!!,
+        security = sec,
+        isConnected = connected,
+    )
+
+    val accessPoints: List<AccessPoint> = listOf(
+        // The café: a dual-band mesh on 5 GHz plus a separate 2.4 GHz name and a guest network.
+        ap("MoonCafe_5G", -52, 5180, Security.WPA2_WPA3),
+        ap("MoonCafe_5G", -63, 5745, Security.WPA2_WPA3),
+        ap("MoonCafe_5G", -71, 5180, Security.WPA2_WPA3),
+        ap("MoonCafe", -44, 2437, Security.WPA2, connected = true),
+        ap("MoonCafe_Guest", -58, 2412, Security.OPEN),
+        // Neighbours.
+        ap("Office-6E", -67, 6135, Security.WPA3),
+        ap("BookStore_WiFi", -61, 5200, Security.WPA2),
+        ap("Studio_302", -73, 2437, Security.WPA2),
+        ap("Studio_302_5G", -78, 5180, Security.WPA2),
+        ap("DIRECT-Printer", -70, 2437, Security.WPA2),
+        ap("Home_8F21", -76, 2442, Security.WPA2),
+        ap("Home_8F21", -82, 2412, Security.WPA2),
+        ap("Free_Public_WiFi", -81, 2412, Security.OPEN),
+        ap("OldRouter", -79, 2417, Security.WEP),
+        ap(null, -69, 2412, Security.WPA2),
+        ap("Lab-Enterprise", -75, 5260, Security.WPA2_ENTERPRISE),
+    )
+
+    val result = NetworkScorer().score(accessPoints)
+
+    private const val DAY = 24 * 60 * 60 * 1000L
+
+    fun state(now: Long = System.currentTimeMillis()) = MainUiState(
+        permissionsGranted = true,
+        result = result,
+        resultsAgeMs = 3_000,
+        systemThrottleEnabled = true,
+        scansLeft = 3,
+        lastMeasurements = mapOf(
+            "MoonCafe_5G" to Measurement("MoonCafe_5G", "a4:2b:b0:10:20:30", now - 3 * DAY, 85.3, 18),
+            "MoonCafe" to Measurement("MoonCafe", "a4:2b:b0:13:23:33", now - 2 * 60 * 60 * 1000, 21.4, 34),
+        ),
+        sessionResult = "MoonCafe" to SpeedResult(downloadMbps = 22.8, pingMs = 31),
+    )
+}

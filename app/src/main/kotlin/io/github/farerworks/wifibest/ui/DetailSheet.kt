@@ -38,8 +38,9 @@ fun DetailSheet(
     }
 }
 
+/** The sheet's body; internal so screenshot tests can render it without the sheet animation. */
 @Composable
-private fun DetailContent(network: ScoredNetwork, actions: @Composable () -> Unit) {
+internal fun DetailContent(network: ScoredNetwork, actions: @Composable () -> Unit) {
     val b = network.breakdown
     val w = ScoringWeights.DEFAULT
     val group = network.group

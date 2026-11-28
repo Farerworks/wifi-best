@@ -1,0 +1,80 @@
+package io.github.farerworks.wifibest.screenshots
+
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.github.takahirom.roborazzi.captureRoboImage
+import io.github.farerworks.wifibest.MainUiState
+import io.github.farerworks.wifibest.ui.DetailActions
+import io.github.farerworks.wifibest.ui.DetailContent
+import io.github.farerworks.wifibest.ui.MainActions
+import io.github.farerworks.wifibest.ui.MainScreen
+import io.github.farerworks.wifibest.ui.lastMeasurementText
+import io.github.farerworks.wifibest.ui.theme.WifiBestTheme
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/**
+ * Renders the main screens with [SampleScan] data. Run `./gradlew :app:recordRoborazziDebug`
+ * to write the images to docs/screenshots/.
+ */
+@RunWith(AndroidJUnit4::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [36], qualifiers = "ko-w400dp-h880dp-xxhdpi")
+class ScreenshotTest {
+
+    private val noActions = object : MainActions {
+        override fun requestPermissions() = Unit
+        override fun openAppSettings() = Unit
+        override fun openLocationSettings() = Unit
+        override fun openWifiPanel() = Unit
+        override fun scan() = Unit
+    }
+
+    private fun path(name: String) = "../docs/screenshots/$name.png"
+
+    @Composable
+    private fun Main(state: MainUiState, dark: Boolean) = WifiBestTheme(dark = dark, dynamicColor = false) {
+        MainScreen(
+            state = state,
+            actions = noActions,
+            permissionDenied = false,
+            lastMeasurementFor = { lastMeasurementText(state.lastMeasurements[it.group.key]) },
+        )
+    }
+
+    @Test fun list() = captureRoboImage(path("1_list")) { Main(SampleScan.state(), dark = false) }
+
+    @Test @Config(qualifiers = "+night")
+    fun listDarkThrottled() = captureRoboImage(path("2_list_dark_cooldown")) {
+        Main(SampleScan.state().copy(scansLeft = 0, cooldownMs = 83_000), dark = true)
+    }
+
+    @Test fun detailBest() = captureRoboImage(path("3_detail_best")) { Detail(SampleScan.result.networks.first()) }
+
+    @Test fun detailConnected() = captureRoboImage(path("4_detail_connected")) {
+        Detail(SampleScan.result.networks.first { it.group.isConnected })
+    }
+
+    @Test fun permission() = captureRoboImage(path("5_permission")) {
+        Main(MainUiState(permissionsGranted = false), dark = false)
+    }
+
+    @Composable
+    private fun Detail(network: io.github.farerworks.wifibest.scoring.ScoredNetwork) {
+        val state = SampleScan.state()
+        WifiBestTheme(dark = false, dynamicColor = false) {
+            Surface(color = MaterialTheme.colorScheme.surfaceContainerLow) {
+                androidx.compose.foundation.layout.Box(Modifier.padding(top = 24.dp)) {
+                    DetailContent(network) { DetailActions(network, state, onConnect = {}, onMeasure = {}) }
+                }
+            }
+        }
+    }
+}

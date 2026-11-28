@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.roborazzi)
 }
 
 android {
@@ -28,6 +29,10 @@ android {
     buildFeatures {
         compose = true
     }
+    // Screenshot tests render Compose on the JVM with Robolectric and need the app's resources.
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+    }
     // F-Droid rejects the encrypted Google dependency blob, so leave it out of the APK.
     dependenciesInfo {
         includeInApk = false
@@ -51,4 +56,12 @@ dependencies {
     debugImplementation(libs.compose.ui.tooling)
 
     testImplementation(libs.junit)
+    // Screenshot tests only; none of these ship in the APK.
+    testImplementation(libs.robolectric)
+    testImplementation(libs.roborazzi)
+    testImplementation(libs.roborazzi.compose)
+    testImplementation(libs.androidx.test.junit)
+    testImplementation(platform(libs.compose.bom))
+    testImplementation(libs.compose.ui.test.junit4)
+    debugImplementation(libs.compose.ui.test.manifest)
 }
