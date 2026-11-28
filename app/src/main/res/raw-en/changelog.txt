@@ -1,0 +1,27 @@
+0.7.0
+- About screen: made by Farerworks Studio, contact email, source code, open-source licences
+- Report a problem: email diagnostics with nothing personal in them
+- Privacy notice and a button to delete all records
+
+0.6.0
+- Seat memory: recognises the same place and a nearby seat from nearby routers, without GPS
+- Networks that dropped often at a nearby seat last time score lower
+- Router check: quieter channel, the same router's 5 GHz network, distance
+
+0.5.0
+- Alerts while the app is closed (opt-in, off by default)
+
+0.4.0
+- Detects Wi-Fi with no internet or a sign-in page
+- Bad-connection warning, Wi-Fi vs mobile data speed comparison
+- Seoul public Wi-Fi tip (SEOUL_Secure)
+
+0.3.0 - 0.3.1
+- Connection stability (drops, unanswered checks, signal swings) with charts
+- Why the top network beats your current one
+
+0.2.0
+- New design, Pretendard font, app icon
+
+0.1.0
+- First version: scores and ranking, penalty reasons, speed test

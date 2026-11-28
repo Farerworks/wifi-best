@@ -156,4 +156,40 @@
     <!-- Home check -->
     <string name="home_title">공유기 점검</string>
     <string name="home_sub">이 와이파이의 공유기를 직접 관리한다면 (집, 사무실 등)</string>
+
+    <!-- About -->
+    <string name="about_entry">앱 정보 · 문의 · 개인정보</string>
+    <string name="back">뒤로</string>
+    <string name="close">닫기</string>
+    <string name="about_version">버전 %1$s</string>
+    <string name="about_made_by">%1$s에서 만들었어요</string>
+    <string name="about_open_source">광고 없는 오픈소스 앱이에요 (Apache-2.0).</string>
+    <string name="about_contact">문의</string>
+    <string name="about_contact_subject">[베스트 와이파이] 문의</string>
+    <string name="about_source">소스 코드</string>
+    <string name="about_donate">후원하기</string>
+    <string name="about_donate_value">커피 한 잔</string>
+    <string name="about_privacy_title">개인정보</string>
+    <string name="privacy_1">위치(GPS)를 읽거나 저장하지 않아요. 위치 권한은 안드로이드가 와이파이 목록을 그 권한으로 보호해서 필요한 거예요.</string>
+    <string name="privacy_2">측정 기록과 자리 지문(주변 공유기 신호)은 이 폰 안에만 저장돼요. 어디로도 보내지 않아요.</string>
+    <string name="privacy_3">“속도 측정”과 “모바일 데이터와 비교”를 누를 때만 Cloudflare 속도 측정 서버에 접속해요.</string>
+    <string name="privacy_4">연결 안정성 확인은 공유기까지만 작은 연결을 보내요. 인터넷으로 나가지 않아요.</string>
+    <string name="privacy_5">광고, 분석 도구, 계정이 없어요.</string>
+    <string name="clear_history">기록 모두 지우기</string>
+    <string name="clear_history_title">기록을 모두 지울까요?</string>
+    <string name="clear_history_body">속도 측정 기록, 자리 기록, 안정성 기록이 모두 지워지고 되돌릴 수 없어요.</string>
+    <string name="clear_history_confirm">지우기</string>
+    <string name="history_cleared">기록을 모두 지웠어요.</string>
+    <string name="about_help_title">도움말</string>
+    <string name="report_body">이상한 점이 있으면 알려주세요. 진단 정보에는 폰 기종, 안드로이드 버전, 점수와 개수만 들어가요. 와이파이 이름이나 주소는 넣지 않아요.</string>
+    <string name="report_button">문제 신고하기 (이메일)</string>
+    <string name="report_subject">[베스트 와이파이 %1$s] 문제 신고</string>
+    <string name="report_template">어떤 일이 있었나요?\n\n어디서였나요? (카페, 집, 지하철 등)\n</string>
+    <string name="copy_diagnostics">진단 정보 복사하기</string>
+    <string name="copied">복사했어요</string>
+    <string name="changelog_title">업데이트 내역</string>
+    <string name="licenses_title">오픈소스 라이선스</string>
+    <string name="license_full_apache">Apache License 2.0 전문 보기</string>
+    <string name="license_full_ofl">Pretendard 글꼴 라이선스(OFL) 전문 보기</string>
+    <string name="about_footer">© 2026 %1$s</string>
 </resources>

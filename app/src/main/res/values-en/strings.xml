@@ -156,4 +156,40 @@ Please choose “Allow all the time” on the next screen. This app never reads 
     <!-- Home check -->
     <string name="home_title">Router check</string>
     <string name="home_sub">If you manage the router of this Wi-Fi (home, office)</string>
+
+    <!-- About -->
+    <string name="about_entry">About · Contact · Privacy</string>
+    <string name="back">Back</string>
+    <string name="close">Close</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_made_by">Made by %1$s</string>
+    <string name="about_open_source">An ad-free open-source app (Apache-2.0).</string>
+    <string name="about_contact">Contact</string>
+    <string name="about_contact_subject">[Wi-Fi Best] Question</string>
+    <string name="about_source">Source code</string>
+    <string name="about_donate">Donate</string>
+    <string name="about_donate_value">Buy a coffee</string>
+    <string name="about_privacy_title">Privacy</string>
+    <string name="privacy_1">Never reads or stores your location (GPS). Android requires the location permission to see the Wi-Fi list.</string>
+    <string name="privacy_2">Measurements and seat fingerprints (nearby router signals) stay on this phone. Nothing is uploaded.</string>
+    <string name="privacy_3">Connects to the Cloudflare speed test server only when you tap “Test speed” or “Compare with mobile data”.</string>
+    <string name="privacy_4">Stability checks only reach your router, never the internet.</string>
+    <string name="privacy_5">No ads, no analytics, no accounts.</string>
+    <string name="clear_history">Delete all records</string>
+    <string name="clear_history_title">Delete all records?</string>
+    <string name="clear_history_body">Speed tests, seat records and stability records are deleted. This cannot be undone.</string>
+    <string name="clear_history_confirm">Delete</string>
+    <string name="history_cleared">All records deleted.</string>
+    <string name="about_help_title">Help</string>
+    <string name="report_body">Tell us if something looks wrong. Diagnostics hold only the phone model, Android version, scores and counts; never network names or addresses.</string>
+    <string name="report_button">Report a problem (email)</string>
+    <string name="report_subject">[Wi-Fi Best %1$s] Problem report</string>
+    <string name="report_template">What happened?\n\nWhere? (cafe, home, subway...)\n</string>
+    <string name="copy_diagnostics">Copy diagnostics</string>
+    <string name="copied">Copied</string>
+    <string name="changelog_title">What is new</string>
+    <string name="licenses_title">Open-source licences</string>
+    <string name="license_full_apache">Read the Apache License 2.0</string>
+    <string name="license_full_ofl">Read the Pretendard font licence (OFL)</string>
+    <string name="about_footer">© 2026 %1$s</string>
 </resources>

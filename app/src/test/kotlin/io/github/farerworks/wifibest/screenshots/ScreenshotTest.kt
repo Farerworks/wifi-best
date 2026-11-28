@@ -6,6 +6,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.size
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -38,6 +39,7 @@ class ScreenshotTest {
         override fun openWifiSettings() = Unit
         override fun scan() = Unit
         override fun setNotify(on: Boolean) = Unit
+        override fun openAbout() = Unit
     }
 
     private fun path(name: String) = "../docs/screenshots/$name.png"
@@ -86,6 +88,29 @@ class ScreenshotTest {
         ) {
             androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(io.github.farerworks.wifibest.R.drawable.ic_launcher_background), null)
             androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(io.github.farerworks.wifibest.R.drawable.ic_launcher_foreground), null)
+        }
+    }
+
+    private val noAbout = object : io.github.farerworks.wifibest.about.AboutActions {
+        override fun openUrl(url: String) = Unit
+        override fun sendEmail(subject: String, body: String) = Unit
+        override fun copyText(text: String) = Unit
+        override fun clearHistory() = Unit
+    }
+
+    @Test @Config(qualifiers = "ko-w400dp-h1500dp-xxhdpi")
+    fun about() = captureRoboImage(path("8_about")) {
+        WifiBestTheme(dark = false, dynamicColor = false) {
+            io.github.farerworks.wifibest.about.AboutScreen(SampleScan.state(), noAbout, onBack = {})
+        }
+    }
+
+    /** Store icon for F-Droid: 512 x 512 px, square; stores apply their own mask. */
+    @Test @Config(qualifiers = "w512dp-h512dp-mdpi")
+    fun storeIcon() = captureRoboImage("../fastlane/metadata/android/en-US/images/icon.png") {
+        androidx.compose.foundation.layout.Box(Modifier.size(512.dp)) {
+            androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(io.github.farerworks.wifibest.R.drawable.ic_launcher_background), null, Modifier.size(512.dp))
+            androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(io.github.farerworks.wifibest.R.drawable.ic_launcher_foreground), null, Modifier.size(512.dp))
         }
     }
 

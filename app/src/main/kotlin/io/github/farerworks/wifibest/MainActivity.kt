@@ -18,6 +18,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.farerworks.wifibest.about.AboutActions
+import io.github.farerworks.wifibest.about.AboutScreen
+import io.github.farerworks.wifibest.about.AppInfo
 import io.github.farerworks.wifibest.notify.AppVisibility
 import io.github.farerworks.wifibest.notify.BackgroundPermissions
 import io.github.farerworks.wifibest.notify.NotifyScheduler
@@ -32,7 +35,9 @@ import io.github.farerworks.wifibest.ui.MainScreen
 import io.github.farerworks.wifibest.ui.StabilitySection
 import io.github.farerworks.wifibest.ui.theme.WifiBestTheme
 
-class MainActivity : ComponentActivity(), MainActions {
+class MainActivity : ComponentActivity(), MainActions, AboutActions {
+    private val showAbout = mutableStateOf(false)
+
     private val viewModel: MainViewModel by viewModels()
     private val permissionDenied = mutableStateOf(false)
 
@@ -60,6 +65,10 @@ class MainActivity : ComponentActivity(), MainActions {
             WifiBestTheme {
                 val state by viewModel.state.collectAsStateWithLifecycle()
                 val denied by permissionDenied
+                if (showAbout.value) {
+                    AboutScreen(state, this, onBack = { showAbout.value = false })
+                    return@WifiBestTheme
+                }
                 MainScreen(
                     state = state,
                     actions = this,
@@ -182,4 +191,29 @@ class MainActivity : ComponentActivity(), MainActions {
     override fun openWifiSettings() = startActivity(Intent(Settings.ACTION_WIFI_SETTINGS))
 
     override fun scan() = viewModel.requestScan()
+
+    override fun openAbout() {
+        showAbout.value = true
+    }
+
+    override fun openUrl(url: String) {
+        runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+    }
+
+    override fun sendEmail(subject: String, body: String) {
+        val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:")).apply {
+            putExtra(Intent.EXTRA_EMAIL, arrayOf(AppInfo.EMAIL))
+            putExtra(Intent.EXTRA_SUBJECT, subject)
+            putExtra(Intent.EXTRA_TEXT, body)
+        }
+        runCatching { startActivity(intent) }.onFailure { copyText(body) }
+    }
+
+    override fun copyText(text: String) {
+        val clipboard = getSystemService(android.content.ClipboardManager::class.java)
+        clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Wi-Fi Best", text))
+        android.widget.Toast.makeText(this, R.string.copied, android.widget.Toast.LENGTH_SHORT).show()
+    }
+
+    override fun clearHistory() = viewModel.clearHistory()
 }

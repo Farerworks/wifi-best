@@ -45,6 +45,7 @@ interface MainActions {
     fun openWifiSettings()
     fun scan()
     fun setNotify(on: Boolean)
+    fun openAbout()
 }
 
 @Composable
@@ -146,6 +147,11 @@ fun MainScreen(
                 }
             }
             item { NotifyCard(state.notifyEnabled, state.notifyDenied, actions::setNotify, actions::openAppSettings) }
+            item {
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    BlueTextButton(stringResource(R.string.about_entry), actions::openAbout)
+                }
+            }
             item { Spacer(Modifier.height(24.dp)) }
         }
 

@@ -145,7 +145,7 @@ docs/           SCAN_THROTTLING.md: 안드로이드 스캔 제한과 대응 방�
 ## License
 
 ```
-Copyright 2026 Wi-Fi Best contributors
+Copyright 2026 Farerworks Studio
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this project except in compliance with the License.

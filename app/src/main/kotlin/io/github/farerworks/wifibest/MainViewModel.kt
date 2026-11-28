@@ -243,6 +243,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun setNotifyDenied(denied: Boolean) = _state.update { it.copy(notifyDenied = denied) }
 
+    /** Deletes every stored record (speed tests, seats, stability). */
+    fun clearHistory() {
+        lastVisitRecordedAt.clear()
+        NotifySettings(getApplication()).remember("", 0)
+        viewModelScope.launch { history.clear() }
+        _state.update { it.copy(seatRecall = emptyMap(), placeHistory = emptyList()) }
+    }
+
     /** Tests the connected Wi-Fi against mobile data. Only on the user's request: it uses mobile data. */
     fun compareWithData(network: ScoredNetwork) {
         if (!network.group.isConnected || _state.value.comparingWithData) return
