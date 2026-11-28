@@ -48,7 +48,10 @@ class ScreenshotTest {
             state = state,
             actions = noActions,
             permissionDenied = false,
-            lastMeasurementFor = { lastMeasurementText(state.lastMeasurements[it.group.key]) },
+            lastMeasurementFor = {
+                io.github.farerworks.wifibest.ui.recallText(state.seatRecall[it.group.key])
+                    ?: lastMeasurementText(state.lastMeasurements[it.group.key])
+            },
         )
     }
 
@@ -97,6 +100,7 @@ class ScreenshotTest {
                         actions = { DetailActions(network, state, onConnect = {}, onMeasure = {}, onCompareData = {}, onOpenWifiSettings = {}) },
                         extra = {
                             io.github.farerworks.wifibest.ui.ComparisonSection(state.result, network)
+                            io.github.farerworks.wifibest.ui.HomeSection(state.result, network)
                             io.github.farerworks.wifibest.ui.StabilitySection(state)
                         },
                     )

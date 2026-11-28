@@ -152,4 +152,8 @@ Please choose “Allow all the time” on the next screen. This app never reads 
     <string name="recall_drops">%1$d drops</string>
     <string name="place_history_title">Earlier visits here</string>
     <string name="history_stability_suffix">(past visit)</string>
+
+    <!-- Home check -->
+    <string name="home_title">Router check</string>
+    <string name="home_sub">If you manage the router of this Wi-Fi (home, office)</string>
 </resources>

@@ -152,4 +152,8 @@
     <string name="recall_drops">끊김 %1$d번</string>
     <string name="place_history_title">이 장소에서의 기록</string>
     <string name="history_stability_suffix">(지난 기록)</string>
+
+    <!-- Home check -->
+    <string name="home_title">공유기 점검</string>
+    <string name="home_sub">이 와이파이의 공유기를 직접 관리한다면 (집, 사무실 등)</string>
 </resources>

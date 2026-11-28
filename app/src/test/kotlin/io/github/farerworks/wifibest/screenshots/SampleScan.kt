@@ -98,12 +98,28 @@ object SampleScan {
         sessionResult = "MoonCafe" to SpeedResult(downloadMbps = 22.8, pingMs = 31),
         monitor = monitor,
         stability = stability,
+        seatRecall = seatRecall(now),
+        placeHistory = seatRecall(now).values.toList(),
         dataComparison = "MoonCafe" to DataComparison(
             wifi = SpeedResult(downloadMbps = 3.1, pingMs = 48),
             data = SpeedResult(downloadMbps = 41.5, pingMs = 32),
             verdict = DataVerdict.DATA_BETTER,
         ),
     )
+
+    /** Earlier visits to this café: the 5G network was fast and steady at this seat three days ago. */
+    private fun seatRecall(now: Long): Map<String, io.github.farerworks.wifibest.measure.SeatRecall> {
+        val fp = io.github.farerworks.wifibest.scoring.Fingerprint.of(accessPoints).encode()
+        return mapOf(
+            "MoonCafe_5G" to io.github.farerworks.wifibest.measure.SeatRecall(
+                Measurement(
+                    "MoonCafe_5G", "a4:2b:b0:10:20:30", now - 3 * DAY, 85.3, 18, fp,
+                    io.github.farerworks.wifibest.history.StabilitySummary(150, 300_000, 0.0, 6.0, 2.5, 0),
+                ),
+                similarSeat = true,
+            ),
+        )
+    }
 
     /** A Seoul street: the city's open network and its secure twin, plus a shop. */
     fun seoulState(): MainUiState {

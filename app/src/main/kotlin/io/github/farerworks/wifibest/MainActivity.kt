@@ -24,6 +24,7 @@ import io.github.farerworks.wifibest.notify.NotifyScheduler
 import io.github.farerworks.wifibest.scan.Permissions
 import io.github.farerworks.wifibest.ui.ComparisonSection
 import io.github.farerworks.wifibest.ui.DetailActions
+import io.github.farerworks.wifibest.ui.HomeSection
 import io.github.farerworks.wifibest.ui.MainActions
 import io.github.farerworks.wifibest.ui.lastMeasurementText
 import io.github.farerworks.wifibest.ui.recallText
@@ -78,6 +79,7 @@ class MainActivity : ComponentActivity(), MainActions {
                     },
                     detailExtra = { network ->
                         ComparisonSection(state.result, network)
+                        HomeSection(state.result, network)
                         StabilitySection(state)
                     },
                 )

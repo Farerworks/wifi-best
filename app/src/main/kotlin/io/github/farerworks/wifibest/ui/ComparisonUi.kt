@@ -103,3 +103,28 @@ fun ComparisonSection(result: ScoringResult?, network: ScoredNetwork) {
         )
     }
 }
+
+/** Detail-sheet section for the connected network: advice for whoever owns its router. */
+@Composable
+fun HomeSection(result: ScoringResult?, network: ScoredNetwork) {
+    if (result == null || !network.group.isConnected) return
+    val connectedAp = network.group.accessPoints.firstOrNull { it.isConnected } ?: return
+    val all = result.networks.flatMap { it.group.accessPoints }
+    val tips = io.github.farerworks.wifibest.scoring.HomeAdvisor.advise(connectedAp, all)
+    if (tips.isEmpty()) return
+    val c = LocalWbColors.current
+    val lang = LocalConfiguration.current.locales[0].language
+    val text = if (lang == "en") io.github.farerworks.wifibest.scoring.HomeTipText.ENGLISH else io.github.farerworks.wifibest.scoring.HomeTipText.KOREAN
+    Column(Modifier.padding(bottom = 20.dp)) {
+        Text(stringResource(R.string.home_title), style = MaterialTheme.typography.titleMedium, color = c.textPrimary)
+        Text(stringResource(R.string.home_sub), style = MaterialTheme.typography.bodySmall, color = c.textTertiary)
+        Spacer(Modifier.height(8.dp))
+        tips.forEach { tip ->
+            Row(Modifier.padding(vertical = 4.dp)) {
+                Text("💡", style = MaterialTheme.typography.bodyMedium)
+                Spacer(Modifier.width(8.dp))
+                Text(text.describe(tip), style = MaterialTheme.typography.bodyMedium, color = c.textPrimary)
+            }
+        }
+    }
+}
