@@ -291,7 +291,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val live = s.stability?.takeIf { it.isReliable }
         if (key != null && live != null) stability[key] = live
         val internet = s.monitor.internet?.let { status -> key?.let { mapOf(it to status) } }.orEmpty()
-        _state.update { it.copy(result = scorer.score(lastAccessPoints, stability, internet)) }
+        val result = scorer.score(lastAccessPoints, stability, internet)
+        _state.update { it.copy(result = result) }
+        if (result.networks.isNotEmpty()) io.github.farerworks.wifibest.tile.TileSummary.save(getApplication(), result)
     }
 
     private fun tick() {

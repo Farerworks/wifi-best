@@ -169,6 +169,7 @@ class BackgroundCheck(private val context: Context) {
             snapshot.accessPoints,
             internet = if (internet != null && connectedKey != null) mapOf(connectedKey to internet) else emptyMap(),
         )
+        io.github.farerworks.wifibest.tile.TileSummary.save(context, result)
         val now = System.currentTimeMillis()
         val decision = NotifyRules.decide(result, internet, settings.lastKey, settings.lastAtMs, now) ?: return
         Notifier.post(context, decision)

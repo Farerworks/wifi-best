@@ -192,4 +192,10 @@
     <string name="license_full_apache">Apache License 2.0 전문 보기</string>
     <string name="license_full_ofl">Pretendard 글꼴 라이선스(OFL) 전문 보기</string>
     <string name="about_footer">© 2026 %1$s</string>
+
+    <!-- Quick Settings tile -->
+    <string name="tile_on_best">가장 좋은 와이파이예요 (%1$d점)</string>
+    <string name="tile_now_vs_best">지금 %1$d점 · 1위 %2$d점</string>
+    <string name="tile_best_only">1위 %1$d점</string>
+    <string name="tile_open">눌러서 확인</string>
 </resources>
