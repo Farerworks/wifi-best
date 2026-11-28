@@ -14,7 +14,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.farerworks.wifibest.scan.Permissions
+import io.github.farerworks.wifibest.ui.DetailActions
 import io.github.farerworks.wifibest.ui.MainActions
+import io.github.farerworks.wifibest.ui.lastMeasurementText
 import io.github.farerworks.wifibest.ui.MainScreen
 import io.github.farerworks.wifibest.ui.theme.WifiBestTheme
 
@@ -35,7 +37,15 @@ class MainActivity : ComponentActivity(), MainActions {
             WifiBestTheme {
                 val state by viewModel.state.collectAsStateWithLifecycle()
                 val denied by permissionDenied
-                MainScreen(state = state, actions = this, permissionDenied = denied)
+                MainScreen(
+                    state = state,
+                    actions = this,
+                    permissionDenied = denied,
+                    lastMeasurementFor = { lastMeasurementText(state.lastMeasurements[it.group.key]) },
+                    detailActions = { network ->
+                        DetailActions(network, state, onConnect = ::openWifiPanel, onMeasure = viewModel::measure)
+                    },
+                )
             }
         }
     }

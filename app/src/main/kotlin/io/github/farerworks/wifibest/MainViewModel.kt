@@ -4,7 +4,12 @@ import android.app.Application
 import android.os.SystemClock
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.farerworks.wifibest.history.HistoryRepository
+import io.github.farerworks.wifibest.history.Measurement
+import io.github.farerworks.wifibest.measure.SpeedResult
+import io.github.farerworks.wifibest.measure.SpeedTester
 import io.github.farerworks.wifibest.scan.Permissions
+import io.github.farerworks.wifibest.scoring.ScoredNetwork
 import io.github.farerworks.wifibest.scan.ScanThrottleTracker
 import io.github.farerworks.wifibest.scan.WifiScanner
 import io.github.farerworks.wifibest.scoring.NetworkScorer
@@ -32,12 +37,19 @@ data class MainUiState(
     val scanning: Boolean = false,
     /** The last scan request was refused by the system. */
     val lastScanRefused: Boolean = false,
+    /** Newest stored speed test per network key (SSID, or BSSID for hidden networks). */
+    val lastMeasurements: Map<String, Measurement> = emptyMap(),
+    val measuring: Boolean = false,
+    /** Result of the speed test run in this session, keyed like [lastMeasurements]. */
+    val sessionResult: Pair<String, SpeedResult>? = null,
 )
 
 class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val scanner = WifiScanner(app)
     private val scorer = NetworkScorer()
     private val throttle = ScanThrottleTracker(clock = SystemClock::elapsedRealtime)
+    private val history = HistoryRepository(app)
+    private val speedTester = SpeedTester(app)
 
     private val _state = MutableStateFlow(MainUiState())
     val state: StateFlow<MainUiState> = _state.asStateFlow()
@@ -46,6 +58,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private var listenJob: Job? = null
 
     init {
+        viewModelScope.launch {
+            history.latestBySsid().collect { latest -> _state.update { it.copy(lastMeasurements = latest) } }
+        }
         viewModelScope.launch {
             while (isActive) {
                 tick()
@@ -80,6 +95,31 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         if (accepted) throttle.recordScan() else throttle.recordRejected()
         _state.update { it.copy(scanning = accepted, lastScanRefused = !accepted) }
         tick()
+    }
+
+    /**
+     * Runs a speed test on [network], which must be the connected one, and stores the result.
+     * Runs only when the user asks, because it uses mobile-plan-sized amounts of data.
+     */
+    fun measure(network: ScoredNetwork) {
+        val connectedAp = network.group.accessPoints.firstOrNull { it.isConnected } ?: return
+        if (_state.value.measuring) return
+        _state.update { it.copy(measuring = true, sessionResult = null) }
+        viewModelScope.launch {
+            val result = speedTester.run()
+            if (result.downloadMbps != null || result.pingMs != null) {
+                history.record(
+                    Measurement(
+                        ssid = network.group.key,
+                        bssid = connectedAp.bssid,
+                        measuredAtEpochMs = System.currentTimeMillis(),
+                        downloadMbps = result.downloadMbps,
+                        pingMs = result.pingMs,
+                    ),
+                )
+            }
+            _state.update { it.copy(measuring = false, sessionResult = network.group.key to result) }
+        }
     }
 
     private fun startListening() {

@@ -53,4 +53,20 @@
     <string name="detail_best_ap">Scored AP</string>
     <string name="detail_ap_line">%1$s · %2$s · ch %3$d · %4$d dBm</string>
     <string name="detail_security_line">Security: %1$s</string>
+
+    <!-- Connect and measure -->
+    <string name="connect_button">Open Wi-Fi picker</string>
+    <string name="connect_note">Android does not let apps switch Wi-Fi for you. Tap this network in the screen that opens.</string>
+    <string name="measure_button">Test speed</string>
+    <string name="measure_note">Takes about 10 seconds and uses up to 25 MB of data.</string>
+    <string name="measuring">Testing…</string>
+    <string name="measure_result">Download %1$s Mbps · latency %2$s</string>
+    <string name="measure_ping">%1$d ms</string>
+    <string name="measure_unknown">-</string>
+    <string name="measure_failed">The test failed. This Wi-Fi may have no internet or may need a sign-in page.</string>
+    <string name="last_measured">Last test: %1$s Mbps (%2$s)</string>
+    <string name="ago_just_now">just now</string>
+    <string name="ago_minutes">%1$d min ago</string>
+    <string name="ago_hours">%1$d h ago</string>
+    <string name="ago_days">%1$d days ago</string>
 </resources>
