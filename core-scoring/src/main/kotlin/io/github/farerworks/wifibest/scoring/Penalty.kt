@@ -33,6 +33,12 @@ sealed interface Penalty {
     /** Response time jumped by [jitterMs] on average between checks. */
     data class UnsteadyResponse(val jitterMs: Int, override val pointsLost: Double) : Penalty
 
+    /** The connected Wi-Fi does not reach the internet. */
+    data class NoInternet(override val pointsLost: Double) : Penalty
+
+    /** The connected Wi-Fi needs a sign-in page first. */
+    data class SignInRequired(override val pointsLost: Double) : Penalty
+
     /** The signal swung by about [stdDb] dB. */
     data class SwingingSignal(val stdDb: Int, override val pointsLost: Double) : Penalty
 }
@@ -62,6 +68,8 @@ private object KoreanPenaltyText : PenaltyText {
         is Penalty.LostChecks -> "응답 없음(${penalty.percent}%)"
         is Penalty.UnsteadyResponse -> "응답 속도 들쭉날쭉(평균 ${penalty.jitterMs}ms 차이)"
         is Penalty.SwingingSignal -> "신호 흔들림(±${penalty.stdDb}dB)"
+        is Penalty.NoInternet -> "인터넷 안 됨"
+        is Penalty.SignInRequired -> "로그인 필요(공공와이파이 등)"
     }
 }
 
@@ -80,5 +88,7 @@ private object EnglishPenaltyText : PenaltyText {
         is Penalty.LostChecks -> "No response (${penalty.percent}%)"
         is Penalty.UnsteadyResponse -> "Unsteady response (±${penalty.jitterMs} ms)"
         is Penalty.SwingingSignal -> "Signal swings (±${penalty.stdDb} dB)"
+        is Penalty.NoInternet -> "No internet"
+        is Penalty.SignInRequired -> "Sign-in required (public Wi-Fi etc.)"
     }
 }

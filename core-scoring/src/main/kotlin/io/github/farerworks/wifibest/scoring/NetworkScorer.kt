@@ -5,6 +5,20 @@ import io.github.farerworks.wifibest.scoring.ScoringConstants.LOSS_REASON_FROM
 import io.github.farerworks.wifibest.scoring.ScoringConstants.WEAK_SIGNAL_DBM
 import kotlin.math.roundToInt
 
+/**
+ * Whether the connected Wi-Fi actually reaches the internet, as Android's own check reports it.
+ * Only known for the connected network.
+ */
+enum class InternetStatus {
+    OK,
+
+    /** A sign-in page (captive portal) must be passed first, as on much public Wi-Fi. */
+    SIGN_IN_REQUIRED,
+
+    /** Connected, but Android could not reach the internet through it. */
+    NO_INTERNET,
+}
+
 /** The sub-scores (each 0-100), the weights used and the weighted total for one access point. */
 data class ScoreBreakdown(
     val rssiScore: Double,
@@ -16,6 +30,9 @@ data class ScoreBreakdown(
     /** Null when the app has not watched this network long enough. */
     val stability: StabilityStats? = null,
     val weights: ScoringWeights = ScoringWeights.DEFAULT,
+    val internet: InternetStatus? = null,
+    /** Points taken off [total] because of [internet]. */
+    val internetCost: Double = 0.0,
 ) {
     val stabilityScore: Double? get() = stability?.score
 }
@@ -58,13 +75,18 @@ class NetworkScorer(
     private val stabilityWeights: ScoringWeights = ScoringWeights.WITH_STABILITY,
 ) {
 
-    fun score(accessPoints: List<AccessPoint>, stability: Map<String, StabilityStats> = emptyMap()): ScoringResult {
+    fun score(
+        accessPoints: List<AccessPoint>,
+        stability: Map<String, StabilityStats> = emptyMap(),
+        internet: Map<String, InternetStatus> = emptyMap(),
+    ): ScoringResult {
         val groups = NetworkMerger.merge(accessPoints)
         val allAps = groups.flatMap { it.accessPoints }
 
         val scored = groups.map { group ->
             val known = stability[group.key]?.takeIf { it.isReliable }
-            val perAp = group.accessPoints.map { ap -> ap to breakdownFor(ap, allAps, known) }
+            val status = internet[group.key]
+            val perAp = group.accessPoints.map { ap -> ap to breakdownFor(ap, allAps, known, status) }
             val (bestAp, breakdown) = perAp.maxWith(
                 compareBy<Pair<AccessPoint, ScoreBreakdown>> { it.second.total }.thenBy { it.first.rssiDbm },
             )
@@ -91,15 +113,29 @@ class NetworkScorer(
         )
     }
 
-    fun breakdownFor(ap: AccessPoint, all: List<AccessPoint>, stability: StabilityStats? = null): ScoreBreakdown {
+    /**
+     * A Wi-Fi without internet is useless whatever its signal, so its score is capped at
+     * [NO_INTERNET_CAP]. One that needs a sign-in page loses [SIGN_IN_COST].
+     */
+    fun breakdownFor(
+        ap: AccessPoint,
+        all: List<AccessPoint>,
+        stability: StabilityStats? = null,
+        internet: InternetStatus? = null,
+    ): ScoreBreakdown {
         val w = if (stability != null) stabilityWeights else weights
         val rssi = SignalScorer.score(ap.rssiDbm)
         val band = ScoringConstants.bandScore(ap.band)
         val congestion = CongestionCalculator.calculate(ap, all)
         val security = ScoringConstants.securityScore(ap.security)
-        val total = w.rssi * rssi + w.band * band + w.congestion * congestion.score +
+        val raw = w.rssi * rssi + w.band * band + w.congestion * congestion.score +
             w.security * security + w.stability * (stability?.score ?: 0.0)
-        return ScoreBreakdown(rssi, band, congestion.score, security, total, congestion, stability, w)
+        val cost = when (internet) {
+            InternetStatus.NO_INTERNET -> (raw - NO_INTERNET_CAP).coerceAtLeast(0.0)
+            InternetStatus.SIGN_IN_REQUIRED -> SIGN_IN_COST.coerceAtMost(raw)
+            InternetStatus.OK, null -> 0.0
+        }
+        return ScoreBreakdown(rssi, band, congestion.score, security, raw - cost, congestion, stability, w, internet, cost)
     }
 
     private fun penaltiesFor(ap: AccessPoint, b: ScoreBreakdown): List<Penalty> {
@@ -124,6 +160,11 @@ class NetworkScorer(
                 list += Penalty.LegacyEncryption(ap.security, w.security * (100 - b.securityScore))
             else -> Unit
         }
+        when (b.internet) {
+            InternetStatus.NO_INTERNET -> list += Penalty.NoInternet(b.internetCost)
+            InternetStatus.SIGN_IN_REQUIRED -> list += Penalty.SignInRequired(b.internetCost)
+            else -> Unit
+        }
         b.stability?.let { s ->
             if (s.drops > 0) list += Penalty.FrequentDrops(s.drops, s.windowMinutes, w.stability * s.dropPenalty)
             if (s.lossRate >= LOSS_REASON_FROM) {
@@ -133,5 +174,10 @@ class NetworkScorer(
             if (s.signalPenalty > 0) list += Penalty.SwingingSignal(s.rssiStdDb.roundToInt(), w.stability * s.signalPenalty)
         }
         return list.sortedByDescending { it.pointsLost }
+    }
+
+    companion object {
+        const val NO_INTERNET_CAP = 10.0
+        const val SIGN_IN_COST = 15.0
     }
 }

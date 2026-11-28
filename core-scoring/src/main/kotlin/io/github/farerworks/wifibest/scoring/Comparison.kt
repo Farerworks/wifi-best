@@ -16,6 +16,9 @@ sealed interface Difference {
 
     data class SaferSecurity(val better: Security, val worse: Security, override val impact: Double) : Difference
 
+    /** The current network has no internet, or needs a sign-in page. */
+    data class CurrentInternet(val status: InternetStatus, override val impact: Double) : Difference
+
     /** The current network has been unsteady. The top network's stability is not known. */
     data class Unsteady(val drops: Int, val lostPercent: Int, val minutes: Int, override val impact: Double) : Difference
 }
@@ -79,6 +82,10 @@ object NetworkComparer {
             { Difference.SaferSecurity(cAp.security, bAp.security, -security) },
         )
 
+        if (c.internetCost >= MIN_IMPACT && c.internet != null) {
+            forBest += Difference.CurrentInternet(c.internet, c.internetCost)
+        }
+
         // Only the connected network has a stability record; report it when it costs points.
         c.stability?.let { s ->
             val cost = ScoringWeights.WITH_STABILITY.stability * (100 - s.score)
@@ -137,6 +144,11 @@ private object KoreanDifferenceText : DifferenceText {
         } else {
             "보안이 더 좋아요 (${d.better.short()}, $other ${d.worse.short()})"
         }
+        is Difference.CurrentInternet -> if (d.status == InternetStatus.NO_INTERNET) {
+            "지금 와이파이는 인터넷이 안 돼요"
+        } else {
+            "지금 와이파이는 로그인해야 인터넷이 돼요"
+        }
         is Difference.Unsteady ->
             "지금 와이파이가 불안정해요 (최근 ${d.minutes}분간 " +
                 unsteadyParts(d, { "끊김 ${it}번" }, { "응답 없음 $it%" }, "신호 흔들림") + ")"
@@ -153,6 +165,11 @@ private object EnglishDifferenceText : DifferenceText {
             "Encrypted (open network $other)"
         } else {
             "Better security (${d.better.short()} vs ${d.worse.short()} $other)"
+        }
+        is Difference.CurrentInternet -> if (d.status == InternetStatus.NO_INTERNET) {
+            "Your current Wi-Fi has no internet"
+        } else {
+            "Your current Wi-Fi needs a sign-in page"
         }
         is Difference.Unsteady ->
             "Your current Wi-Fi is unsteady (last ${d.minutes} min: " +
