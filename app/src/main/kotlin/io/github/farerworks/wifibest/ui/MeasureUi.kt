@@ -89,9 +89,12 @@ fun DetailActions(
 ) {
     val c = LocalWbColors.current
     Column {
-        lastMeasurementText(state.lastMeasurements[network.group.key])?.let {
-            Text(it, style = MaterialTheme.typography.bodyMedium, color = c.textSecondary)
-            Spacer(Modifier.height(12.dp))
+        PlaceHistoryList(network, state)
+        if (state.placeHistory.none { it.record.ssid == network.group.key }) {
+            lastMeasurementText(state.lastMeasurements[network.group.key])?.let {
+                Text(it, style = MaterialTheme.typography.bodyMedium, color = c.textSecondary)
+                Spacer(Modifier.height(12.dp))
+            }
         }
         if (network.group.isConnected) {
             state.sessionResult?.takeIf { it.first == network.group.key }?.let { (_, result) ->
@@ -121,4 +124,40 @@ private fun Note(text: String) {
         color = LocalWbColors.current.textTertiary,
         modifier = Modifier.padding(top = 8.dp, start = 4.dp, end = 4.dp),
     )
+}
+
+/** "비슷한 자리 · 85 Mbps · 끊김 없음 · 3일 전", or null when nothing was recorded here before. */
+@Composable
+fun recallText(recall: io.github.farerworks.wifibest.measure.SeatRecall?, nowMs: Long = System.currentTimeMillis()): String? {
+    recall ?: return null
+    val r = recall.record
+    val parts = mutableListOf(
+        stringResource(if (recall.similarSeat) R.string.recall_similar_seat else R.string.recall_same_place),
+    )
+    r.downloadMbps?.let { parts += "${MeasurementText.mbps(it)} Mbps" }
+    r.stability?.let { s ->
+        parts += if (s.drops == 0) stringResource(R.string.recall_no_drops) else stringResource(R.string.recall_drops, s.drops)
+    }
+    if (parts.size == 1) return null
+    val age = MeasurementText.age(nowMs, r.measuredAtEpochMs)
+    parts += when (age.unit) {
+        AgeUnit.JUST_NOW -> stringResource(R.string.ago_just_now)
+        AgeUnit.MINUTES -> stringResource(R.string.ago_minutes, age.value)
+        AgeUnit.HOURS -> stringResource(R.string.ago_hours, age.value)
+        AgeUnit.DAYS -> stringResource(R.string.ago_days, age.value)
+    }
+    return parts.joinToString(" · ")
+}
+
+/** Up to three past records of [network] at this place, newest first. */
+@Composable
+fun PlaceHistoryList(network: ScoredNetwork, state: MainUiState) {
+    val c = LocalWbColors.current
+    val rows = state.placeHistory.filter { it.record.ssid == network.group.key }.take(3)
+    if (rows.isEmpty()) return
+    Column {
+        Text(stringResource(R.string.place_history_title), style = MaterialTheme.typography.titleSmall, color = c.textSecondary)
+        rows.forEach { recallText(it)?.let { t -> Text("• $t", style = MaterialTheme.typography.bodyMedium, color = c.textPrimary) } }
+        Spacer(Modifier.height(12.dp))
+    }
 }

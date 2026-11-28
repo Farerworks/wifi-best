@@ -82,7 +82,11 @@ internal fun DetailContent(network: ScoredNetwork, actions: @Composable () -> Un
         SubScoreRow(stringResource(R.string.detail_band), b.bandScore, w.band)
         SubScoreRow(stringResource(R.string.detail_congestion), b.congestionScore, w.congestion)
         SubScoreRow(stringResource(R.string.detail_security), b.securityScore, w.security)
-        b.stabilityScore?.let { SubScoreRow(stringResource(R.string.stability_title), it, w.stability) }
+        b.stabilityScore?.let {
+            val label = stringResource(R.string.stability_title) +
+                if (b.stability?.fromHistory == true) " " + stringResource(R.string.history_stability_suffix) else ""
+            SubScoreRow(label, it, w.stability)
+        }
 
         val extraShown = network.group.isConnected
         if (extraShown) {

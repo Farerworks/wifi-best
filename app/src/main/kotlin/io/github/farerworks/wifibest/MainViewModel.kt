@@ -10,6 +10,10 @@ import io.github.farerworks.wifibest.measure.ConnectionMonitor
 import io.github.farerworks.wifibest.measure.DataComparer
 import io.github.farerworks.wifibest.measure.DataComparison
 import io.github.farerworks.wifibest.measure.MonitorState
+import io.github.farerworks.wifibest.measure.SeatMemory
+import io.github.farerworks.wifibest.measure.SeatRecall
+import io.github.farerworks.wifibest.history.StabilitySummary
+import io.github.farerworks.wifibest.scoring.Fingerprint
 import io.github.farerworks.wifibest.measure.SpeedResult
 import io.github.farerworks.wifibest.measure.SpeedTester
 import io.github.farerworks.wifibest.notify.BackgroundPermissions
@@ -63,6 +67,10 @@ data class MainUiState(
     val notifyEnabled: Boolean = false,
     /** The user tried to turn alerts on but a permission was refused. */
     val notifyDenied: Boolean = false,
+    /** What was recorded before at this place, per network key. */
+    val seatRecall: Map<String, SeatRecall> = emptyMap(),
+    /** All records at this place (any network), newest first, for the detail sheet. */
+    val placeHistory: List<SeatRecall> = emptyList(),
 )
 
 class MainViewModel(app: Application) : AndroidViewModel(app) {
@@ -80,13 +88,26 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private var newestSeenElapsedMs: Long? = null
     private var listenJob: Job? = null
     private var lastAccessPoints: List<AccessPoint> = emptyList()
+    private var currentFingerprint: Fingerprint? = null
+    private var pastRecords: List<Measurement> = emptyList()
+    private val lastVisitRecordedAt = mutableMapOf<String, Long>()
 
     init {
         viewModelScope.launch {
             history.latestBySsid().collect { latest -> _state.update { it.copy(lastMeasurements = latest) } }
         }
         viewModelScope.launch {
+            history.withFingerprintSince(System.currentTimeMillis() - SeatMemory.MAX_AGE_MS).collect { records ->
+                pastRecords = records
+                recallSeat()
+                rescore()
+            }
+        }
+        viewModelScope.launch {
             monitor.state.collect { m ->
+                val previous = _state.value
+                // Leaving a network: keep what was learned about it at this seat.
+                if (previous.monitor.key != null && previous.monitor.key != m.key) recordVisit(previous)
                 val stats = m.key?.let {
                     StabilityCalculator.calculate(m.samples, m.dropTimesMs.size, SystemClock.elapsedRealtime())
                 }
@@ -104,7 +125,51 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     /** The connection monitor runs only while the app is on screen, to save battery. */
     fun setForeground(foreground: Boolean) {
-        if (foreground && _state.value.permissionsGranted) monitor.start(viewModelScope) else monitor.stop()
+        if (foreground && _state.value.permissionsGranted) {
+            monitor.start(viewModelScope)
+        } else {
+            recordVisit(_state.value)
+            monitor.stop()
+        }
+    }
+
+    /**
+     * Saves the stability of the connected network at this seat, so a later visit can use it.
+     * Only once there is enough data, and at most every 10 minutes per network.
+     */
+    private fun recordVisit(s: MainUiState) {
+        val key = s.monitor.key ?: return
+        val stats = s.stability?.takeIf { it.isReliable && !it.fromHistory } ?: return
+        val fingerprint = currentFingerprint ?: return
+        val now = System.currentTimeMillis()
+        if (now - (lastVisitRecordedAt[key] ?: 0) < VISIT_RECORD_GAP_MS) return
+        lastVisitRecordedAt[key] = now
+        val bssid = lastAccessPoints.firstOrNull { it.isConnected }?.bssid ?: ""
+        viewModelScope.launch {
+            history.record(
+                Measurement(
+                    ssid = key,
+                    bssid = bssid,
+                    measuredAtEpochMs = now,
+                    downloadMbps = null,
+                    pingMs = null,
+                    fingerprint = fingerprint.encode(),
+                    stability = stats.toSummary(),
+                ),
+            )
+        }
+    }
+
+    private fun io.github.farerworks.wifibest.scoring.StabilityStats.toSummary() =
+        StabilitySummary(sampleCount, windowMs, lossRate, jitterMs, rssiStdDb, drops)
+
+    /** Matches the current scan against earlier records at this place. */
+    private fun recallSeat() {
+        val fp = currentFingerprint ?: return
+        val now = System.currentTimeMillis()
+        val recall = SeatMemory.recall(fp, pastRecords, now)
+        val placeHistory = SeatMemory.placeHistory(fp, pastRecords, now)
+        _state.update { it.copy(seatRecall = recall, placeHistory = placeHistory) }
     }
 
     override fun onCleared() {
@@ -159,6 +224,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                         measuredAtEpochMs = System.currentTimeMillis(),
                         downloadMbps = result.downloadMbps,
                         pingMs = result.pingMs,
+                        fingerprint = currentFingerprint?.encode(),
+                        stability = _state.value.stability?.takeIf { it.isReliable && !it.fromHistory }?.toSummary(),
                     ),
                 )
             }
@@ -200,6 +267,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val snapshot = scanner.snapshot()
         newestSeenElapsedMs = snapshot.newestSeenElapsedMs
         lastAccessPoints = snapshot.accessPoints
+        if (snapshot.accessPoints.isNotEmpty()) currentFingerprint = Fingerprint.of(snapshot.accessPoints)
+        recallSeat()
         rescore()
         tick()
     }
@@ -209,7 +278,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         if (lastAccessPoints.isEmpty() && _state.value.result == null) return
         val s = _state.value
         val key = s.monitor.key
-        val stability = s.stability?.let { stats -> key?.let { mapOf(it to stats) } }.orEmpty()
+        // Past visits at a similar seat first; live data for the connected network wins once reliable.
+        val stability = SeatMemory.stability(s.seatRecall).toMutableMap()
+        val live = s.stability?.takeIf { it.isReliable }
+        if (key != null && live != null) stability[key] = live
         val internet = s.monitor.internet?.let { status -> key?.let { mapOf(it to status) } }.orEmpty()
         _state.update { it.copy(result = scorer.score(lastAccessPoints, stability, internet)) }
     }
@@ -223,6 +295,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 cooldownMs = throttle.cooldownRemainingMs(),
             )
         }
+    }
+
+    companion object {
+        private const val VISIT_RECORD_GAP_MS = 10 * 60_000L
     }
 
     private fun ScoringResult?.isNullOrEmpty() = this == null || networks.isEmpty()

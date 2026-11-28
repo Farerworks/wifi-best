@@ -166,12 +166,13 @@ class NetworkScorer(
             else -> Unit
         }
         b.stability?.let { s ->
-            if (s.drops > 0) list += Penalty.FrequentDrops(s.drops, s.windowMinutes, w.stability * s.dropPenalty)
+            val past = s.fromHistory
+            if (s.drops > 0) list += Penalty.FrequentDrops(s.drops, s.windowMinutes, w.stability * s.dropPenalty, past)
             if (s.lossRate >= LOSS_REASON_FROM) {
-                list += Penalty.LostChecks((s.lossRate * 100).roundToInt(), w.stability * s.lossPenalty)
+                list += Penalty.LostChecks((s.lossRate * 100).roundToInt(), w.stability * s.lossPenalty, past)
             }
-            if (s.jitterPenalty > 0) list += Penalty.UnsteadyResponse(s.jitterMs.roundToInt(), w.stability * s.jitterPenalty)
-            if (s.signalPenalty > 0) list += Penalty.SwingingSignal(s.rssiStdDb.roundToInt(), w.stability * s.signalPenalty)
+            if (s.jitterPenalty > 0) list += Penalty.UnsteadyResponse(s.jitterMs.roundToInt(), w.stability * s.jitterPenalty, past)
+            if (s.signalPenalty > 0) list += Penalty.SwingingSignal(s.rssiStdDb.roundToInt(), w.stability * s.signalPenalty, past)
         }
         return list.sortedByDescending { it.pointsLost }
     }

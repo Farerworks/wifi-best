@@ -1,6 +1,7 @@
 package io.github.farerworks.wifibest.history
 
 import android.content.Context
+import androidx.room.AutoMigration
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Entity
@@ -13,8 +14,11 @@ import androidx.room.RoomDatabase
 import kotlinx.coroutines.flow.Flow
 
 /**
- * One speed test of one network. There is deliberately no location column: the app never collects
- * GPS or location data.
+ * One record of one network: a speed test, a stability summary from a visit, or both.
+ *
+ * There is deliberately no location column: the app never collects GPS or location data. The
+ * [fingerprint] lists nearby access points and their signal, which the app uses only to tell
+ * whether a later visit is at the same place or seat; it stays on the phone.
  */
 @Entity(tableName = "measurements", indices = [Index("ssid"), Index("measuredAtEpochMs")])
 data class MeasurementEntity(
@@ -22,10 +26,18 @@ data class MeasurementEntity(
     val ssid: String,
     val bssid: String,
     val measuredAtEpochMs: Long,
-    /** Null when the download part failed. */
+    /** Null when the download part failed, or for a stability-only record. */
     val downloadMbps: Double?,
-    /** Null when the latency part failed. */
+    /** Null when the latency part failed, or for a stability-only record. */
     val pingMs: Int?,
+    // Added in version 2.
+    val fingerprint: String? = null,
+    val stabilitySamples: Int? = null,
+    val stabilityWindowMs: Long? = null,
+    val lossRate: Double? = null,
+    val jitterMs: Double? = null,
+    val rssiStdDb: Double? = null,
+    val drops: Int? = null,
 )
 
 @Dao
@@ -33,14 +45,21 @@ interface MeasurementDao {
     @Insert
     suspend fun insert(measurement: MeasurementEntity): Long
 
-    /** The newest measurement for every SSID. */
+    /** The newest speed test for every SSID. Stability-only records are skipped. */
     @Query(
         """
         SELECT * FROM measurements AS m
-        WHERE m.measuredAtEpochMs = (SELECT MAX(measuredAtEpochMs) FROM measurements WHERE ssid = m.ssid)
+        WHERE m.downloadMbps IS NOT NULL
+          AND m.measuredAtEpochMs = (
+            SELECT MAX(measuredAtEpochMs) FROM measurements WHERE ssid = m.ssid AND downloadMbps IS NOT NULL
+          )
         """,
     )
-    fun latestPerSsid(): Flow<List<MeasurementEntity>>
+    fun latestSpeedPerSsid(): Flow<List<MeasurementEntity>>
+
+    /** Records with a fingerprint since [sinceEpochMs], newest first, for matching places and seats. */
+    @Query("SELECT * FROM measurements WHERE fingerprint IS NOT NULL AND measuredAtEpochMs >= :sinceEpochMs ORDER BY measuredAtEpochMs DESC")
+    fun withFingerprintSince(sinceEpochMs: Long): Flow<List<MeasurementEntity>>
 
     @Query("SELECT * FROM measurements WHERE ssid = :ssid ORDER BY measuredAtEpochMs DESC")
     fun forSsid(ssid: String): Flow<List<MeasurementEntity>>
@@ -49,7 +68,12 @@ interface MeasurementDao {
     suspend fun clear()
 }
 
-@Database(entities = [MeasurementEntity::class], version = 1, exportSchema = true)
+@Database(
+    entities = [MeasurementEntity::class],
+    version = 2,
+    exportSchema = true,
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
+)
 abstract class HistoryDatabase : RoomDatabase() {
     abstract fun measurements(): MeasurementDao
 

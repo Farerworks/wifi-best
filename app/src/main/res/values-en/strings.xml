@@ -144,4 +144,12 @@ Please choose “Allow all the time” on the next screen. This app never reads 
     <string name="notify_explain_continue">Continue</string>
     <string name="notify_explain_cancel">Cancel</string>
     <string name="notify_denied">Alerts need “Allow all the time” and the notification permission.</string>
+
+    <!-- Seat memory -->
+    <string name="recall_similar_seat">Last time, nearby seat</string>
+    <string name="recall_same_place">Here, another seat</string>
+    <string name="recall_no_drops">no drops</string>
+    <string name="recall_drops">%1$d drops</string>
+    <string name="place_history_title">Earlier visits here</string>
+    <string name="history_stability_suffix">(past visit)</string>
 </resources>

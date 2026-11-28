@@ -26,6 +26,7 @@ import io.github.farerworks.wifibest.ui.ComparisonSection
 import io.github.farerworks.wifibest.ui.DetailActions
 import io.github.farerworks.wifibest.ui.MainActions
 import io.github.farerworks.wifibest.ui.lastMeasurementText
+import io.github.farerworks.wifibest.ui.recallText
 import io.github.farerworks.wifibest.ui.MainScreen
 import io.github.farerworks.wifibest.ui.StabilitySection
 import io.github.farerworks.wifibest.ui.theme.WifiBestTheme
@@ -62,7 +63,9 @@ class MainActivity : ComponentActivity(), MainActions {
                     state = state,
                     actions = this,
                     permissionDenied = denied,
-                    lastMeasurementFor = { lastMeasurementText(state.lastMeasurements[it.group.key]) },
+                    lastMeasurementFor = {
+                        recallText(state.seatRecall[it.group.key]) ?: lastMeasurementText(state.lastMeasurements[it.group.key])
+                    },
                     detailActions = { network ->
                         DetailActions(
                             network,

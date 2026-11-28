@@ -144,4 +144,12 @@
     <string name="notify_explain_continue">계속</string>
     <string name="notify_explain_cancel">취소</string>
     <string name="notify_denied">“항상 허용”과 알림 권한이 있어야 알림을 켤 수 있어요.</string>
+
+    <!-- Seat memory -->
+    <string name="recall_similar_seat">지난번 비슷한 자리</string>
+    <string name="recall_same_place">이 장소 다른 자리</string>
+    <string name="recall_no_drops">끊김 없음</string>
+    <string name="recall_drops">끊김 %1$d번</string>
+    <string name="place_history_title">이 장소에서의 기록</string>
+    <string name="history_stability_suffix">(지난 기록)</string>
 </resources>
