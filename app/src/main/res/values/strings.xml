@@ -91,4 +91,13 @@
     <string name="stability_signal_swing">신호 흔들림</string>
     <string name="stability_how">2초마다 공유기에 작은 연결을 보내 확인해요. 외부 서버로는 아무것도 보내지 않아요.</string>
     <string name="stability_how_no_router">이 공유기는 확인 연결에 응답하지 않아서 신호와 끊김만 재요.</string>
+
+    <!-- Comparison -->
+    <string name="compare_other_now">지금</string>
+    <string name="compare_other_best">1위</string>
+    <string name="compare_title">1위 %1$s가 %2$d점 높은 이유</string>
+    <string name="compare_current_better">지금 와이파이가 나은 점</string>
+    <string name="compare_current_better_inline">지금 와이파이가 나은 점: %1$s</string>
+    <string name="points_gained">+%1$d점</string>
+    <string name="compare_note">항목별 점수는 차이의 크기를 보여주는 대략적인 값이에요. 지금 와이파이는 안정성까지 넣어 채점해서, 더해도 총점 차이와 딱 맞지 않을 수 있어요.</string>
 </resources>

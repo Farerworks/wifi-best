@@ -218,10 +218,14 @@ private fun BestCard(
             connected != null -> {
                 Text(
                     stringResource(R.string.hero_gap, networkName(connected.group), best.score - connected.score),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = c.textSecondary,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = c.textPrimary,
                 )
-                Spacer(Modifier.height(12.dp))
+                result.comparison()?.let {
+                    Spacer(Modifier.height(8.dp))
+                    ComparisonLines(it)
+                }
+                Spacer(Modifier.height(16.dp))
                 PrimaryButton(stringResource(R.string.hero_switch), onSwitch)
             }
             else -> PrimaryButton(stringResource(R.string.hero_connect), onSwitch)

@@ -14,6 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.farerworks.wifibest.scan.Permissions
+import io.github.farerworks.wifibest.ui.ComparisonSection
 import io.github.farerworks.wifibest.ui.DetailActions
 import io.github.farerworks.wifibest.ui.MainActions
 import io.github.farerworks.wifibest.ui.lastMeasurementText
@@ -46,7 +47,10 @@ class MainActivity : ComponentActivity(), MainActions {
                     detailActions = { network ->
                         DetailActions(network, state, onConnect = ::openWifiPanel, onMeasure = viewModel::measure)
                     },
-                    detailExtra = { StabilitySection(state) },
+                    detailExtra = { network ->
+                        ComparisonSection(state.result, network)
+                        StabilitySection(state)
+                    },
                 )
             }
         }

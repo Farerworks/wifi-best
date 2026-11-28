@@ -91,4 +91,13 @@
     <string name="stability_signal_swing">Signal swing</string>
     <string name="stability_how">Checked every 2 seconds with a tiny connection to your router. Nothing is sent to outside servers.</string>
     <string name="stability_how_no_router">This router ignores the check, so only signal and drops are measured.</string>
+
+    <!-- Comparison -->
+    <string name="compare_other_now">now</string>
+    <string name="compare_other_best">on #1</string>
+    <string name="compare_title">Why #1 %1$s scores %2$d higher</string>
+    <string name="compare_current_better">Where your current Wi-Fi is better</string>
+    <string name="compare_current_better_inline">Your current Wi-Fi is better at: %1$s</string>
+    <string name="points_gained">+%1$d</string>
+    <string name="compare_note">Per-item points show roughly how much each difference matters. Your current Wi-Fi is also scored on stability, so they may not add up exactly to the total gap.</string>
 </resources>

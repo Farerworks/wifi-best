@@ -59,7 +59,7 @@ class ScreenshotTest {
 
     @Test fun detailBest() = captureRoboImage(path("3_detail_best")) { Detail(SampleScan.result.networks.first()) }
 
-    @Test @Config(qualifiers = "ko-w400dp-h1500dp-xxhdpi")
+    @Test @Config(qualifiers = "ko-w400dp-h1800dp-xxhdpi")
     fun detailConnected() = captureRoboImage(path("4_detail_connected")) {
         Detail(SampleScan.result.networks.first { it.group.isConnected })
     }
@@ -90,7 +90,10 @@ class ScreenshotTest {
                     DetailContent(
                         network,
                         actions = { DetailActions(network, state, onConnect = {}, onMeasure = {}) },
-                        extra = { io.github.farerworks.wifibest.ui.StabilitySection(state) },
+                        extra = {
+                            io.github.farerworks.wifibest.ui.ComparisonSection(state.result, network)
+                            io.github.farerworks.wifibest.ui.StabilitySection(state)
+                        },
                     )
                 }
             }
