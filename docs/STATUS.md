@@ -47,7 +47,7 @@ Claude 앱 사이드바의 **"베스티파이"** 묶음 안에 있어요.
 | 세션 | 역할 | 상태 |
 |---|---|---|
 | **1 본부실 [BF]** | 본부: 전략 총괄, 앱 코드 수정, 빌드, 출시 | 디자인 적용과 폰 확인 끝, 새 기능 4가지 차례 |
-| 2 디자인실 [BF] | 디자인 방향 정하기 | 끝남 (아이콘 C1 확정) → [design/DIRECTION.md](design/DIRECTION.md) |
+| 2 디자인실 [BF] | 디자인 방향 정하기 | **메뉴 구성(탭 바) 검토 중** → design/NAVIGATION.md 예정. 이전 결과: [design/DIRECTION.md](design/DIRECTION.md) |
 | 3 자료실 [BF] | 잘 만든 앱, 경쟁 기능, 문구, 스토어, 오픈소스 운영 조사 | 끝남 → [design/REFERENCES.md](design/REFERENCES.md), [references/](references/) |
 | 4 홍보실 [BF] | 계정 소개 글, 첫 글 초안, 출시 체크리스트 | 초안 완성 (글 ③의 이름 후보 목록만 비어 있음) → [launch/PROMO.md](launch/PROMO.md), [launch/LAUNCH.md](launch/LAUNCH.md) |
 | 5 작명실 [BF] | 이름 후보와 상표·도메인 확인 | 끝남 → [NAMING.md](NAMING.md) |
