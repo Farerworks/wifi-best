@@ -78,8 +78,12 @@ class ScreenshotTest {
     fun seoulTip() = captureRoboImage(path("7_seoul_sign_in")) { Main(SampleScan.seoulState(), dark = false) }
 
     @Composable
-    private fun Tabs(tab: io.github.farerworks.wifibest.ui.AppTab) = WifiBestTheme(dark = false, dynamicColor = false) {
+    private fun Tabs(tab: io.github.farerworks.wifibest.ui.AppTab, dark: Boolean = false, fontScale: Float = 1f) = WifiBestTheme(dark = dark, dynamicColor = false) {
         val state = SampleScan.state()
+        val density = androidx.compose.ui.platform.LocalDensity.current
+        androidx.compose.runtime.CompositionLocalProvider(
+            androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(density.density, fontScale),
+        ) {
         io.github.farerworks.wifibest.ui.AppTabs(tab, onSelect = {}) { t ->
             when (t) {
                 io.github.farerworks.wifibest.ui.AppTab.NOW -> MainScreen(state = state, actions = noActions, permissionDenied = false)
@@ -90,6 +94,7 @@ class ScreenshotTest {
                 }
             }
         }
+        }
     }
 
     @Test fun tabNow() = captureRoboImage(path("11_tab_now")) { Tabs(io.github.farerworks.wifibest.ui.AppTab.NOW) }
@@ -99,6 +104,22 @@ class ScreenshotTest {
     @Test fun tabTools() = captureRoboImage(path("13_tab_tools")) { Tabs(io.github.farerworks.wifibest.ui.AppTab.TOOLS) }
 
     @Test fun tabSettings() = captureRoboImage(path("14_tab_settings")) { Tabs(io.github.farerworks.wifibest.ui.AppTab.SETTINGS) }
+
+    @Test @Config(qualifiers = "+night")
+    fun tabNowDark() = captureRoboImage(path("11d_tab_now_dark")) { Tabs(io.github.farerworks.wifibest.ui.AppTab.NOW, dark = true) }
+
+    @Test @Config(qualifiers = "+night")
+    fun tabHistoryDark() = captureRoboImage(path("12d_tab_history_dark")) { Tabs(io.github.farerworks.wifibest.ui.AppTab.HISTORY, dark = true) }
+
+    @Test @Config(qualifiers = "+night")
+    fun tabToolsDark() = captureRoboImage(path("13d_tab_tools_dark")) { Tabs(io.github.farerworks.wifibest.ui.AppTab.TOOLS, dark = true) }
+
+    @Test @Config(qualifiers = "+night")
+    fun tabSettingsDark() = captureRoboImage(path("14d_tab_settings_dark")) { Tabs(io.github.farerworks.wifibest.ui.AppTab.SETTINGS, dark = true) }
+
+    @Test fun tabNowLargeText() = captureRoboImage(path("15_tab_now_text130")) { Tabs(io.github.farerworks.wifibest.ui.AppTab.NOW, fontScale = 1.3f) }
+
+    @Test fun tabToolsLargeText() = captureRoboImage(path("16_tab_tools_text130")) { Tabs(io.github.farerworks.wifibest.ui.AppTab.TOOLS, fontScale = 1.3f) }
 
     @Test fun permission() = captureRoboImage(path("5_permission")) {
         Main(MainUiState(permissionsGranted = false), dark = false)

@@ -49,8 +49,6 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.Phone
-import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.draw.clip
 import androidx.compose.runtime.LaunchedEffect
@@ -372,12 +370,12 @@ fun ToolsScreen(state: MainUiState, measure: @Composable () -> Unit) {
                         modifier = Modifier.padding(start = 4.dp),
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        ToolCard(Icons.Rounded.PlayArrow, stringResource(R.string.tool_measure), stringResource(R.string.tool_measure_sub), Modifier.weight(1f)) { tool = "measure" }
-                        ToolCard(Icons.Rounded.Phone, stringResource(R.string.tool_data), stringResource(R.string.tool_data_sub), Modifier.weight(1f)) { tool = "measure" }
+                        ToolCard(io.github.farerworks.wifibest.ui.GaugeIcon, stringResource(R.string.tool_measure), stringResource(R.string.tool_measure_sub), Modifier.weight(1f)) { tool = "measure" }
+                        ToolCard(io.github.farerworks.wifibest.ui.UpDownIcon, stringResource(R.string.tool_data), stringResource(R.string.tool_data_sub), Modifier.weight(1f)) { tool = "measure" }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         ToolCard(io.github.farerworks.wifibest.ui.PinIcon, stringResource(R.string.seat_finder_title), stringResource(R.string.tool_seat_sub), Modifier.weight(1f)) { tool = "seat" }
-                        ToolCard(io.github.farerworks.wifibest.ui.WifiIcon, stringResource(R.string.channel_graph_title), stringResource(R.string.tool_channel_sub), Modifier.weight(1f)) { tool = "channel" }
+                        ToolCard(io.github.farerworks.wifibest.ui.BarsIcon, stringResource(R.string.channel_graph_title), stringResource(R.string.tool_channel_sub), Modifier.weight(1f)) { tool = "channel" }
                     }
                 }
             }
@@ -406,6 +404,7 @@ private fun ToolCard(
             Modifier.size(40.dp).clip(MaterialTheme.shapes.medium).background(c.accentSoft),
             contentAlignment = Alignment.Center,
         ) { io.github.farerworks.wifibest.ui.LineIcon(icon, tint = c.accentText, size = 22.dp) }
+        Spacer(Modifier.height(16.dp))
         Spacer(Modifier.weight(1f))
         Text(title, style = MaterialTheme.typography.titleSmall, color = c.textPrimary)
         Text(sub, style = MaterialTheme.typography.bodySmall, color = c.textTertiary)

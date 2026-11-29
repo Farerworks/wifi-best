@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.github.farerworks.wifibest.R
 import io.github.farerworks.wifibest.scoring.ScoredNetwork
 import androidx.compose.foundation.layout.Box
@@ -45,7 +46,8 @@ fun DetailSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         containerColor = LocalWbColors.current.card,
-        shape = MaterialTheme.shapes.extraLarge,
+        // Rounded on top only; the default drag handle (32x4dp) stays.
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
     ) {
         DetailContent(network, actions, extra, more)
     }
@@ -191,13 +193,14 @@ private fun PartRow(p: Part) {
     val c = LocalWbColors.current
     val score = p.score.roundToInt()
     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
+        Column(Modifier.width(96.dp)) {
             Text(p.label, style = MaterialTheme.typography.bodyMedium, color = c.textPrimary)
             Text(impactWord(p.weight), style = MaterialTheme.typography.bodySmall, color = c.textTertiary)
         }
         Box(
             Modifier
-                .width(88.dp)
+                .weight(1f)
+                .padding(start = 8.dp)
                 .height(6.dp)
                 .clip(CircleShape)
                 .background(c.track),
@@ -212,7 +215,7 @@ private fun PartRow(p: Part) {
         }
         Text(
             "$score",
-            style = ScoreSmall.copy(fontSize = MaterialTheme.typography.titleSmall.fontSize),
+            style = ScoreSmall.copy(fontSize = 17.sp, lineHeight = 22.sp),
             color = scoreColor(score),
             textAlign = TextAlign.End,
             modifier = Modifier.width(40.dp),

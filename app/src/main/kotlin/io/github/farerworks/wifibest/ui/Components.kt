@@ -85,7 +85,7 @@ fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifi
         ),
         modifier = modifier
             .fillMaxWidth()
-            .height(56.dp),
+            .height(io.github.farerworks.wifibest.ui.theme.Sizes.button),
     ) { Text(text, style = MaterialTheme.typography.labelLarge) }
 }
 
@@ -105,7 +105,7 @@ fun SecondaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modi
         ),
         modifier = modifier
             .fillMaxWidth()
-            .height(48.dp),
+            .height(io.github.farerworks.wifibest.ui.theme.Sizes.buttonSecondary),
     ) { Text(text, style = MaterialTheme.typography.labelLarge) }
 }
 
@@ -156,7 +156,7 @@ fun Chip(text: String, color: androidx.compose.ui.graphics.Color? = null) {
         color = color ?: c.textSecondary,
         modifier = Modifier
             .background(c.page, androidx.compose.foundation.shape.CircleShape)
-            .height(22.dp)
+            .height(io.github.farerworks.wifibest.ui.theme.Sizes.chip)
             .padding(horizontal = 8.dp, vertical = 3.dp),
     )
 }
@@ -286,7 +286,7 @@ fun WbTopBar(
     val c = LocalWbColors.current
     Column(Modifier.fillMaxWidth().background(c.page)) {
         Row(
-            Modifier.fillMaxWidth().height(56.dp).padding(start = if (onBack != null) 4.dp else 20.dp, end = 4.dp),
+            Modifier.fillMaxWidth().height(io.github.farerworks.wifibest.ui.theme.Sizes.topBar).padding(start = if (onBack != null) 4.dp else 20.dp, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (onBack != null) {
@@ -316,7 +316,7 @@ fun BadgedIconButton(icon: ImageVector, badge: String?, enabled: Boolean, onClic
     val c = LocalWbColors.current
     // A plain 48dp box rather than IconButton: IconButton clips to a circle and cut the badge off.
     Box(
-        Modifier.size(48.dp).clickable(enabled = enabled, onClick = onClick),
+        Modifier.size(io.github.farerworks.wifibest.ui.theme.Sizes.touch).clickable(enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Box {

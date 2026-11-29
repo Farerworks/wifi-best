@@ -92,6 +92,30 @@ private val Dark = WbColors(
 
 val LocalWbColors = staticCompositionLocalOf { Light }
 
+/** The only gaps the screens use (docs/design/POLISH.md 4). */
+object Spacing {
+    val xs = 4.dp
+    val s = 8.dp
+    val m = 12.dp
+    val l = 16.dp
+    val xl = 20.dp
+    val xxl = 24.dp
+    val xxxl = 32.dp
+}
+
+/** Fixed heights (docs/design/POLISH.md 4). */
+object Sizes {
+    val tabBar = 64.dp
+    val topBar = 56.dp
+    val rowOneLine = 56.dp
+    val rowTwoLine = 72.dp
+    val rowThreeLine = 88.dp
+    val button = 56.dp
+    val buttonSecondary = 48.dp
+    val chip = 22.dp
+    val touch = 48.dp
+}
+
 /** Kept for code that only needs score colours. */
 @Immutable
 data class ScoreColors(val good: Color, val fair: Color, val poor: Color)

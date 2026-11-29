@@ -16,7 +16,7 @@ import io.github.farerworks.wifibest.ui.theme.LocalWbColors
 
 /*
  * Line icons drawn for this app (docs/design/DIRECTION.md 6-7): the seat pin from the app icon,
- * and a Wi-Fi fan. Everything else comes from Material Icons (Rounded, Apache-2.0).
+ * a Wi-Fi fan, and the tool icons (gauge, up/down arrows, bars). Everything else comes from Material Icons (Rounded, Apache-2.0).
  */
 
 private fun lineIcon(name: String, block: ImageVector.Builder.() -> Unit) =
@@ -55,6 +55,51 @@ val WifiIcon: ImageVector = lineIcon("Wifi") {
         arcTo(6f, 6f, 0f, isMoreThanHalf = true, isPositiveArc = true, x1 = 50f, y1 = 84f)
         arcTo(6f, 6f, 0f, isMoreThanHalf = true, isPositiveArc = true, x1 = 50f, y1 = 72f)
         close()
+    }
+}
+
+/** Speed: a half-dial with a needle. */
+val GaugeIcon: ImageVector = lineIcon("Gauge") {
+    val stroke = SolidColor(Color.Black)
+    path(stroke = stroke, strokeLineWidth = 8f, strokeLineCap = StrokeCap.Round) {
+        moveTo(14f, 70f)
+        arcTo(36f, 36f, 0f, isMoreThanHalf = false, isPositiveArc = true, x1 = 86f, y1 = 70f)
+    }
+    path(stroke = stroke, strokeLineWidth = 8f, strokeLineCap = StrokeCap.Round) {
+        moveTo(50f, 70f)
+        lineTo(68f, 46f)
+    }
+    path(fill = stroke) {
+        moveTo(50f, 62f)
+        arcTo(8f, 8f, 0f, isMoreThanHalf = true, isPositiveArc = true, x1 = 50f, y1 = 78f)
+        arcTo(8f, 8f, 0f, isMoreThanHalf = true, isPositiveArc = true, x1 = 50f, y1 = 62f)
+        close()
+    }
+}
+
+/** Wi-Fi vs mobile data: one arrow up, one arrow down. */
+val UpDownIcon: ImageVector = lineIcon("UpDown") {
+    val stroke = SolidColor(Color.Black)
+    path(stroke = stroke, strokeLineWidth = 8f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
+        moveTo(34f, 84f); lineTo(34f, 18f)
+        moveTo(18f, 34f); lineTo(34f, 18f); lineTo(50f, 34f)
+    }
+    path(stroke = stroke, strokeLineWidth = 8f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
+        moveTo(66f, 16f); lineTo(66f, 82f)
+        moveTo(50f, 66f); lineTo(66f, 82f); lineTo(82f, 66f)
+    }
+}
+
+/** Channels: three bars of different heights on a base line. */
+val BarsIcon: ImageVector = lineIcon("Bars") {
+    val stroke = SolidColor(Color.Black)
+    path(stroke = stroke, strokeLineWidth = 10f, strokeLineCap = StrokeCap.Round) {
+        moveTo(26f, 76f); lineTo(26f, 52f)
+        moveTo(50f, 76f); lineTo(50f, 22f)
+        moveTo(74f, 76f); lineTo(74f, 40f)
+    }
+    path(stroke = stroke, strokeLineWidth = 6f, strokeLineCap = StrokeCap.Round) {
+        moveTo(14f, 88f); lineTo(86f, 88f)
     }
 }
 
