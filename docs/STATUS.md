@@ -47,11 +47,11 @@ Claude 앱 사이드바의 **"베스티파이"** 묶음 안에 있어요.
 
 | 세션 | 역할 | 상태 |
 |---|---|---|
-| **베스티파이 개발 [연구실]** | 본부: 전략 총괄, 앱 코드 수정, 빌드, 출시 | 디자인 문서를 기다리는 중 |
-| 앱 이름 정하기 | 이름 후보와 상표·도메인 확인 | 끝남 → [NAMING.md](NAMING.md) |
-| 디자인 레퍼런스 찾기 | 잘 만든 앱, 경쟁 기능, 문구, 스토어, 오픈소스 운영 조사 | 끝남 → [design/REFERENCES.md](design/REFERENCES.md), [references/](references/) |
-| 디자인 논의 | 디자인 방향 정하기 | 앱 아이콘만 남음 (시안 3개: [design/icon-concepts.html](design/icon-concepts.html)) → [design/DIRECTION.md](design/DIRECTION.md) |
-| 출시·홍보 (스레드·인스타) | 계정 소개 글, 첫 글 초안, 출시 체크리스트 | 초안 완성 (글 ③의 이름 후보 목록만 비어 있음) → [launch/PROMO.md](launch/PROMO.md), [launch/LAUNCH.md](launch/LAUNCH.md) |
+| **1 본부실 [BF]** | 본부: 전략 총괄, 앱 코드 수정, 빌드, 출시 | 디자인 문서를 기다리는 중 |
+| 5 작명실 [BF] | 이름 후보와 상표·도메인 확인 | 끝남 → [NAMING.md](NAMING.md) |
+| 3 자료실 [BF] | 잘 만든 앱, 경쟁 기능, 문구, 스토어, 오픈소스 운영 조사 | 끝남 → [design/REFERENCES.md](design/REFERENCES.md), [references/](references/) |
+| 2 디자인실 [BF] | 디자인 방향 정하기 | 앱 아이콘만 남음 (시안 3개: [design/icon-concepts.html](design/icon-concepts.html)) → [design/DIRECTION.md](design/DIRECTION.md) |
+| 4 홍보실 [BF] | 계정 소개 글, 첫 글 초안, 출시 체크리스트 | 초안 완성 (글 ③의 이름 후보 목록만 비어 있음) → [launch/PROMO.md](launch/PROMO.md), [launch/LAUNCH.md](launch/LAUNCH.md) |
 
 **규칙**
 - 논의 세션은 문서만 써요. **앱 코드는 본부 세션만** 고쳐요.
