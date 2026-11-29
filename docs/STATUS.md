@@ -11,8 +11,8 @@ Farerworks Studio의 첫 제품이에요. 오픈소스(Apache-2.0)이고, 광고
 ## 지금 단계
 
 ```
-v0.9.0 (지금)  →  이름 + 새 디자인 적용  →  1.0  →  비공개 테스트  →  출시 (F-Droid, Play 스토어)
-   ✅ 기능 완성        🔄 디자인 확정 중         ⬜          ⬜ 테스터 12명·14일     ⬜
+v0.9.0 (지금) → 이름·디자인·문구 적용 → 새 기능 4가지 → 1.0 → IzzyOnDroid·F-Droid 출시 → (나중) 구글 플레이
+  ✅ 기능 완성      🔄 디자인 확정 중         ⬜            ⬜         ⬜                       ⬜ 테스터 12명·14일
 ```
 
 - 앱 기능(점수, 안정성, 비교, 알림, 자리 기억, 공유기 점검, 채널 그래프, 자리 찾기)은 v0.9.0에서 다 들어갔어요.
@@ -27,7 +27,8 @@ v0.9.0 (지금)  →  이름 + 새 디자인 적용  →  1.0  →  비공개 �
 | 내부 패키지 이름 | `io.github.farerworks.wifibest`, 바꾸지 않아요 | 바꾸면 폰에서 다른 앱이 돼요 |
 | 디자인 원칙 | 결론 먼저, 점수 숫자 크게, 색은 두 개만(코발트 파랑), 자세한 건 접어 두기 | [design/DIRECTION.md](design/DIRECTION.md) |
 | 참고한 앱 | WiFiman, NetSpot, WiFi Analyzer, Speedtest, 1.1.1.1, 토스 등 | [design/REFERENCES.md](design/REFERENCES.md) |
-| 배포 | GitHub에 미리보기 버전 → F-Droid → Play 스토어 | [ROADMAP.md](ROADMAP.md) |
+| 배포 | 오픈소스 스토어 먼저(IzzyOnDroid → F-Droid), 구글 플레이는 나중에 | [references/STORE_AND_LAUNCH.md](references/STORE_AND_LAUNCH.md) |
+| 다음 기능 | 업로드·응답 속도, 홈 화면 위젯, 기록 화면(+내보내기), 수상한 와이파이 경고 | [references/FEATURES.md](references/FEATURES.md) |
 | 개인정보 | 위치·계정·광고·추적 없음 | [privacy.md](privacy.md) |
 
 ## 아직 정할 것 (본부 결정)
@@ -36,7 +37,8 @@ v0.9.0 (지금)  →  이름 + 새 디자인 적용  →  1.0  →  비공개 �
 - [ ] 영문 표기: `Bestifi`로 할지 `BestiFi`로 할지 (디자인 문서는 BestiFi로 적혀 있어요)
 - [ ] 도메인 `bestifi.app` 사기
 - [ ] 저장소 공개 시점, 그리고 저장소 이름을 바꿀지 (지금은 비공개 `Farerworks/wifi-best`)
-- [ ] 구글 플레이 개발자 등록 (25달러, 한 번만 내요)
+- [ ] 구글 플레이 개발자 등록 (25달러, 한 번만 내요. 출시 순서상 나중)
+- [ ] 문구 고치기 5가지를 디자인 적용 때 같이 할지 ([references/COPY_AND_PERMISSIONS.md](references/COPY_AND_PERMISSIONS.md))
 - [ ] 후원 링크 (GitHub Sponsors 추천)
 
 ## 진행 중인 일과 담당 세션
@@ -47,7 +49,7 @@ Claude 앱 사이드바의 **"베스티파이"** 묶음 안에 있어요.
 |---|---|---|
 | **베스티파이 개발 [연구실]** | 본부: 전략 총괄, 앱 코드 수정, 빌드, 출시 | 디자인 문서를 기다리는 중 |
 | 앱 이름 정하기 | 이름 후보와 상표·도메인 확인 | 끝남 → [NAMING.md](NAMING.md) |
-| 디자인 레퍼런스 찾기 | 잘 만든 앱 조사 | 조사 끝남, 질문 하나가 답을 기다려요 → [design/REFERENCES.md](design/REFERENCES.md) |
+| 디자인 레퍼런스 찾기 | 잘 만든 앱, 경쟁 기능, 문구, 스토어 조사 | 끝남 → [design/REFERENCES.md](design/REFERENCES.md), [references/](references/) |
 | 디자인 논의 | 디자인 방향 정하기 | 앱 아이콘만 남음 (시안 3개: [design/icon-concepts.html](design/icon-concepts.html)) → [design/DIRECTION.md](design/DIRECTION.md) |
 | 출시·홍보 (스레드·인스타) | 계정 소개 글, 첫 글 초안, 출시 체크리스트 | 초안 완성 (글 ③의 이름 후보 목록만 비어 있음) → [launch/PROMO.md](launch/PROMO.md), [launch/LAUNCH.md](launch/LAUNCH.md) |
 
@@ -64,11 +66,12 @@ Claude 앱 사이드바의 **"베스티파이"** 묶음 안에 있어요.
 
 ## 다음에 할 일 (순서대로)
 
-1. 디자인 방향 확정 → 본부에서 [DIRECTION.md의 구현 순서](design/DIRECTION.md) 13단계 진행
-2. 화면 이름을 베스티파이로 바꾸고 새 앱 아이콘을 넣어서 1.0 만들기
-3. 스레드와 인스타그램에서 과정을 보여주며 테스터 모으기
-4. Play 스토어 비공개 테스트 (테스터 12명 이상, 14일)
-5. F-Droid와 Play 스토어에 출시
+1. 앱 아이콘 확정 → 본부에서 [DIRECTION.md의 구현 순서](design/DIRECTION.md) 13단계 진행 (문구 고치기 포함)
+2. 화면 이름을 베스티파이로 바꾸고 새 앱 아이콘 넣기
+3. 새 기능 4가지: 업로드·응답 속도, 위젯, 기록 화면, 수상한 와이파이 경고
+4. 9:16 스크린샷과 featureGraphic 만들기 → 1.0
+5. IzzyOnDroid와 F-Droid에 신청하고, 스레드·인스타·GeekNews·디스콰이엇에 소개하기
+6. (나중) 구글 플레이 비공개 테스트 (테스터 15~20명, 14일) → 정식 출시
 
 ## 문서 지도
 
@@ -87,3 +90,6 @@ Claude 앱 사이드바의 **"베스티파이"** 묶음 안에 있어요.
 | [../CHANGELOG.md](../CHANGELOG.md) | 버전별 바뀐 점 |
 | [launch/PROMO.md](launch/PROMO.md) | 스레드·인스타 계정, 소개 글, 첫 글 3개, 테스터 모집 글 |
 | [launch/LAUNCH.md](launch/LAUNCH.md) | 출시 체크리스트 |
+| [references/FEATURES.md](references/FEATURES.md) | 경쟁 앱 12개 비교, 우리에게 없는 기능 13가지 |
+| [references/COPY_AND_PERMISSIONS.md](references/COPY_AND_PERMISSIONS.md) | 말투 원칙, 권한 묻는 법, 우리 문구 17개 점검 |
+| [references/STORE_AND_LAUNCH.md](references/STORE_AND_LAUNCH.md) | F-Droid·플레이 등록 방법, 스크린샷 계획, 홍보 채널 |
