@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>앱 아이콘 시안</title>
+<style>
+body{margin:0;background:#F3F4F6;font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#141C2E}
+h1{font-size:20px;margin:20px 16px 4px}
+p.note{margin:0 16px 16px;color:#5B6470;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:16px;padding:0 16px 24px}
+.box{background:#fff;border-radius:20px;padding:16px;width:280px;box-sizing:border-box}
+.k{font-weight:800;font-size:16px}
+.d{font-size:13px;color:#5B6470;margin:4px 0 12px;min-height:36px}
+.sizes{display:flex;align-items:flex-end;gap:14px}
+.home{display:flex;gap:10px;margin-top:12px}
+.home div{border-radius:12px;padding:10px;display:flex;align-items:center;gap:8px;font-size:12px}
+svg{display:block}
+</style></head><body>
+<h1>앱 아이콘 시안 3가지</h1>
+<p class="note">큰 것 · 실제 홈 화면 크기(48px) · 밝은/어두운 배경화면 위. 바탕은 코발트 #2150D8.</p>
+<div class="row" id="row"></div>
+<script>
+const W='#fff';
+const arcs=(cx,cy,rs,sw,col)=>rs.map(r=>{const s=r*0.7071;return `<path d="M${cx-s} ${cy-s} A${r} ${r} 0 0 1 ${cx+s} ${cy-s}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round"/>`}).join('');
+const bg=`<rect width="100" height="100" rx="24" fill="#2150D8"/>`;
+const icons=[
+ {k:"A. 점수 링 + 와이파이",d:"앱 안의 점수 링과 같은 모양. '이 앱 = 링'으로 기억돼요.",
+  svg:bg+`<circle cx="50" cy="50" r="34" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="6"/>
+  <circle cx="50" cy="50" r="34" fill="none" stroke="${W}" stroke-width="6" stroke-linecap="round" stroke-dasharray="171 214" transform="rotate(-90 50 50)"/>`
+  +arcs(50,62,[8,16,24],5,W)+`<circle cx="50" cy="62" r="4" fill="${W}"/>`},
+ {k:"B. 별 와이파이",d:"와이파이 점 자리에 반짝이는 별. '베스트(최고)'를 한눈에.",
+  svg:bg+arcs(50,68,[16,27,38],7,W)+`<path d="M50 57 Q51.6 66.4 61 68 Q51.6 69.6 50 79 Q48.4 69.6 39 68 Q48.4 66.4 50 57Z" fill="${W}"/>`},
+ {k:"C. 자리 핀 + 와이파이",d:"지도 핀 안에 와이파이. '내 자리에서 최고'를 말해요.",
+  svg:bg+`<path d="M50 85 C41 73 24 61 24 44 A26 26 0 0 1 76 44 C76 61 59 73 50 85Z" fill="${W}"/>`
+  +arcs(50,52,[7,14,21],4.5,'#2150D8')+`<circle cx="50" cy="52" r="3.5" fill="#2150D8"/>`},
+];
+const row=document.getElementById('row');
+for(const i of icons){
+ const s=(n)=>`<svg width="${n}" height="${n}" viewBox="0 0 100 100">${i.svg}</svg>`;
+ row.insertAdjacentHTML('beforeend',`<div class="box"><div class="k">${i.k}</div><div class="d">${i.d}</div>
+ <div class="sizes">${s(140)}${s(48)}</div>
+ <div class="home"><div style="background:#DCE6F2">${s(40)}베스티파이</div><div style="background:#1E2128;color:#eee">${s(40)}베스티파이</div></div></div>`);
+}
+</script>
+</body></html>

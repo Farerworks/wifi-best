@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>포인트 색 후보</title>
+<style>
+body{margin:0;background:#E9EBEE;font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#17191C}
+h1{font-size:20px;margin:20px 16px 4px}
+p.note{margin:0 16px 16px;color:#5B6470;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:16px;padding:0 16px 24px}
+.phone{width:300px;background:#F3F4F6;border-radius:24px;padding:18px 14px;box-sizing:border-box}
+.tag{font-weight:700;font-size:15px;margin-bottom:10px}
+.card{background:#fff;border-radius:18px;padding:16px}
+.small{font-size:13px;font-weight:600}
+.name{font-size:22px;font-weight:800;margin:4px 0 2px}
+.meta{font-size:13px;color:#5B6470}
+.score{display:flex;align-items:center;gap:12px;margin:12px 0}
+.ring{width:64px;height:64px;border-radius:50%;display:grid;place-items:center}
+.ring span{width:50px;height:50px;border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:800;font-size:20px}
+.grade{font-size:13px;font-weight:600;color:#12A150}
+.warn{font-size:13px;color:#E5483B;margin:8px 0}
+.btn{border-radius:14px;color:#fff;text-align:center;padding:14px;font-weight:700;font-size:15px}
+.list{background:#fff;border-radius:18px;padding:12px 16px;margin-top:10px;display:flex;justify-content:space-between;font-size:14px}
+.chip{font-size:11px;padding:2px 7px;border-radius:6px;margin-left:4px}
+.title{font-size:20px;font-weight:800;margin-bottom:10px}
+</style></head><body>
+<h1>포인트 색 후보 3가지</h1>
+<p class="note">규칙은 "색 두 개만": 포인트 색 하나, 진한 글자색 하나. 점수 색(초록·주황·빨강)은 셋 다 똑같아요.</p>
+<div class="row" id="row"></div>
+<script>
+const opts=[
+ {k:"A. 코발트 파랑 (지금보다 진하고 깊게)",c:"#2150D8",soft:"#E8EEFC",ink:"#141C2E"},
+ {k:"B. 청록 (산뜻, 다른 앱과 구별)",c:"#0A8A86",soft:"#E3F4F3",ink:"#13262A"},
+ {k:"C. 보라빛 남색 (차분, 독특)",c:"#5546D6",soft:"#EEECFC",ink:"#1C1A33"},
+];
+const row=document.getElementById('row');
+for(const o of opts){
+ row.insertAdjacentHTML('beforeend',`
+ <div class="phone">
+  <div class="tag">${o.k}</div>
+  <div class="title" style="color:${o.ink}">베스트 와이파이</div>
+  <div class="card">
+   <div class="small" style="color:${o.c}">지금 이 자리 베스트</div>
+   <div class="name" style="color:${o.ink}">MoonCafe_5G</div>
+   <div class="meta">5GHz · 창가에서 끊김 없음</div>
+   <div class="score">
+    <div class="ring" style="background:conic-gradient(#12A150 0 81%,#E3E6EA 81% 100%)"><span style="color:${o.ink}">81</span></div>
+    <div><div class="grade">좋아요 · 영상통화도 OK</div><div class="meta">지금 와이파이보다 13점 높아요</div></div>
+   </div>
+   <div class="warn">⚠ 지금 와이파이(MoonCafe)는 5분간 2번 끊겼어요</div>
+   <div class="btn" style="background:${o.c}">이 와이파이로 바꾸기</div>
+  </div>
+  <div class="list"><span><b>BookStore_WiFi</b><span class="chip" style="background:${o.soft};color:${o.c}">빠름</span></span><b style="color:#E07A00">73</b></div>
+ </div>`);
+}
+</script>
+</body></html>
