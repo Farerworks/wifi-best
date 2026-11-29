@@ -13,6 +13,7 @@
 | 도메인 | `bestifi.app` 구매 여부 | 본부 |
 | 저장소 공개 시점과 이름 | 지금은 비공개 `Farerworks/wifi-best` | 본부 |
 | 구글 플레이 개발자 등록 | 25달러, 한 번만 내요. 출시 순서상 나중이에요 | 본부 |
+| `@bestifi` 같은 앱 이름 아이디를 미리 잡아 둘지 | 글은 안 올리고 이름만 확보해 두는 방법이에요 | 본부 |
 | 후원 링크 | GitHub Sponsors 추천 | 본부 |
 | 오픈소스 준비물 5가지 (서명 지문 공개, 이슈 양식, 참여 안내, 변경 기록 형식, 후원 파일) | 조사에서 제안된 것이에요. 저장소를 공개하기 전에 하면 돼요 | 본부 → [references/OPEN_SOURCE.md](references/OPEN_SOURCE.md) 8장 |
 
@@ -20,6 +21,7 @@
 
 | 결정 | 이유 | 자세히 |
 |---|---|---|
+| 홍보는 **스튜디오 계정 하나**(Farerworks Studio)로 해요. 앱 전용 계정은 나중에 사용자가 많아지면 만들어요 | 과정을 보여 주는 홍보는 사람(스튜디오)을 따라오는 방식이라, 계정 하나에 모으는 게 유리해요. 앞으로 만들 앱들도 같은 계정에서 보여 줄 수 있어요 | [launch/PROMO.md](launch/PROMO.md) |
 | 문구 고치기 5가지(dBm·AP 숫자 빼기, 스캔 제한 설명, 문제 문구에 할 일 붙이기, "항상 허용" 안내, 개인정보 문장 통일)는 **디자인 적용 때 같이** 해요 | 같은 화면을 두 번 고치지 않고 한 번에 끝내려고요 | [references/COPY_AND_PERMISSIONS.md](references/COPY_AND_PERMISSIONS.md) 7장 |
 | 출시 순서는 **오픈소스 스토어 먼저**: IzzyOnDroid → F-Droid, 구글 플레이는 나중에 | 빨리 "써 볼 수 있는 링크"를 만들어서 GeekNews, 디스콰이엇에 소개하기 위해서예요 | [references/STORE_AND_LAUNCH.md](references/STORE_AND_LAUNCH.md) 7장 |
 | 스크린샷은 9:16 비율로 다시 찍고, `featureGraphic.png`(1024×500)를 새로 만들어요 | 플레이 규격에 맞춰 두면 F-Droid에서도 그대로 써요 | [references/STORE_AND_LAUNCH.md](references/STORE_AND_LAUNCH.md) 8장 |
