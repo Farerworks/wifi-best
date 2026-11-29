@@ -228,14 +228,7 @@ fun AboutScreen(
 
 @Composable
 private fun AppIcon() {
-    Box(
-        Modifier
-            .size(56.dp)
-            .clip(MaterialTheme.shapes.medium),
-    ) {
-        Image(painterResource(R.drawable.ic_launcher_background), null, Modifier.size(56.dp))
-        Image(painterResource(R.drawable.ic_launcher_foreground), null, Modifier.size(56.dp))
-    }
+    io.github.farerworks.wifibest.ui.AppLogo(56.dp)
 }
 
 @Composable

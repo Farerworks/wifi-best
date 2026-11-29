@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -447,12 +448,19 @@ private fun PermissionScreen(denied: Boolean, actions: MainActions) {
     }
 }
 
-/** The app icon, drawn from its two launcher layers, in a rounded square. */
+/**
+ * The app icon, drawn from its two launcher layers in a rounded square. Like a launcher, it
+ * shows only the middle 72 of the 108dp layers, so the pin is not shrunk by the outer margin.
+ */
 @Composable
-fun AppLogo(size: androidx.compose.ui.unit.Dp) {
-    Box(Modifier.size(size).clip(androidx.compose.foundation.shape.RoundedCornerShape(size * 0.28f))) {
-        androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.ic_launcher_background), null, Modifier.size(size))
-        androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.ic_launcher_foreground), null, Modifier.size(size))
+fun AppLogo(size: androidx.compose.ui.unit.Dp, corner: Float = 0.28f) {
+    Box(
+        Modifier.size(size).clip(androidx.compose.foundation.shape.RoundedCornerShape(size * corner)),
+        contentAlignment = Alignment.Center,
+    ) {
+        val layer = Modifier.requiredSize(size * 1.5f)
+        androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.ic_launcher_background), null, layer)
+        androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.ic_launcher_foreground), null, layer)
     }
 }
 

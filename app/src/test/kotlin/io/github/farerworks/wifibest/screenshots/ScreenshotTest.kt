@@ -106,15 +106,8 @@ class ScreenshotTest {
 
     @Test @Config(qualifiers = "ko-w200dp-h200dp-xxhdpi")
     fun icon() = captureRoboImage(path("6_icon")) {
-        // Adaptive icons are not drawable from Compose, so stack the two layers like the launcher does.
-        androidx.compose.foundation.layout.Box(
-            Modifier
-                .padding(20.dp)
-                .clip(androidx.compose.foundation.shape.RoundedCornerShape(36.dp)),
-        ) {
-            androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(io.github.farerworks.wifibest.R.drawable.ic_launcher_background), null)
-            androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(io.github.farerworks.wifibest.R.drawable.ic_launcher_foreground), null)
-        }
+        // The launcher shows the middle 72 of the 108dp layers; AppLogo crops the same way.
+        androidx.compose.foundation.layout.Box(Modifier.padding(20.dp)) { io.github.farerworks.wifibest.ui.AppLogo(160.dp) }
     }
 
     private val noAbout = object : io.github.farerworks.wifibest.about.AboutActions {
@@ -147,10 +140,7 @@ class ScreenshotTest {
     /** Store icon for F-Droid: 512 x 512 px, square; stores apply their own mask. */
     @Test @Config(qualifiers = "w512dp-h512dp-mdpi")
     fun storeIcon() = captureRoboImage("../fastlane/metadata/android/en-US/images/icon.png") {
-        androidx.compose.foundation.layout.Box(Modifier.size(512.dp)) {
-            androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(io.github.farerworks.wifibest.R.drawable.ic_launcher_background), null, Modifier.size(512.dp))
-            androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(io.github.farerworks.wifibest.R.drawable.ic_launcher_foreground), null, Modifier.size(512.dp))
-        }
+        io.github.farerworks.wifibest.ui.AppLogo(512.dp, corner = 0f)
     }
 
     @Composable

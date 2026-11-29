@@ -26,7 +26,7 @@ v0.9.0 (지금) → 이름·디자인·문구 적용 → 새 기능 4가지 → 
 | 앱 이름 | 베스티파이 / BestiFi (판정 "조심": 비슷한 상표 BESTie가 있어요) | [NAMING.md](NAMING.md) |
 | 내부 패키지 이름 | `io.github.farerworks.wifibest`, 바꾸지 않아요 | 바꾸면 폰에서 다른 앱이 돼요 |
 | 디자인 원칙 | 결론 먼저, 점수 숫자 크게, 색은 두 개만(코발트 파랑), 자세한 건 접어 두기 | [design/DIRECTION.md](design/DIRECTION.md) |
-| 앱 아이콘 | C1 "자리 핀 + 와이파이" (코발트 바탕, 흰 핀) | [design/icon-concept-c.html](design/icon-concept-c.html) |
+| 앱 아이콘 | "다. 통통한 핀" (자리 핀 + 와이파이, 코발트 바탕) | [design/icon-concepts-v2.html](design/icon-concepts-v2.html) |
 | 참고한 앱 | WiFiman, NetSpot, WiFi Analyzer, Speedtest, 1.1.1.1, 토스 등 | [design/REFERENCES.md](design/REFERENCES.md) |
 | 배포 | 오픈소스 스토어 먼저(IzzyOnDroid → F-Droid), 구글 플레이는 나중에 | [references/STORE_AND_LAUNCH.md](references/STORE_AND_LAUNCH.md) |
 | 문구 | 쉬운 말로 바꾸기 5가지를 디자인 적용 때 같이 해요 | [references/COPY_AND_PERMISSIONS.md](references/COPY_AND_PERMISSIONS.md) |
@@ -47,7 +47,7 @@ Claude 앱 사이드바의 **"베스티파이"** 묶음 안에 있어요.
 | 세션 | 역할 | 상태 |
 |---|---|---|
 | **1 본부실 [BF]** | 본부: 전략 총괄, 앱 코드 수정, 빌드, 출시 | 디자인 적용과 폰 확인 끝, 새 기능 4가지 차례 |
-| 2 디자인실 [BF] | 디자인 방향 정하기 | **로고 새 시안 고르는 중** ([design/icon-concepts-v2.html](design/icon-concepts-v2.html)). 메뉴 구성 검토 끝 → [design/NAVIGATION.md](design/NAVIGATION.md) (사용자 결정 7개 남음). 이전 결과: [design/DIRECTION.md](design/DIRECTION.md) |
+| 2 디자인실 [BF] | 디자인 방향 정하기 | 로고 새 시안 끝 ("다. 통통한 핀", 앱에 적용). 메뉴 구성 검토 끝 → [design/NAVIGATION.md](design/NAVIGATION.md) (사용자 결정 7개 남음). 이전 결과: [design/DIRECTION.md](design/DIRECTION.md) |
 | 3 자료실 [BF] | 잘 만든 앱, 경쟁 기능, 문구, 스토어, 오픈소스 운영 조사 | 끝남 → [design/REFERENCES.md](design/REFERENCES.md), [references/](references/) |
 | 4 홍보실 [BF] | 계정 소개 글, 첫 글 초안, 출시 체크리스트 | 초안 완성 (글 ③의 이름 후보 목록만 비어 있음) → [launch/PROMO.md](launch/PROMO.md), [launch/LAUNCH.md](launch/LAUNCH.md) |
 | 5 작명실 [BF] | 이름 후보와 상표·도메인 확인 | 끝남 → [NAMING.md](NAMING.md) |
@@ -95,4 +95,4 @@ Claude 앱 사이드바의 **"베스티파이"** 묶음 안에 있어요.
 | [references/STORE_AND_LAUNCH.md](references/STORE_AND_LAUNCH.md) | F-Droid·플레이 등록 방법, 스크린샷 계획, 홍보 채널 |
 | [references/OPEN_SOURCE.md](references/OPEN_SOURCE.md) | 오픈소스 운영: README, 번역, 참여 안내, 출시, 후원, 라이선스 |
 | [references/APPS_IN_TOSS.md](references/APPS_IN_TOSS.md) | 앱인토스(토스 안 작은 앱) 검토: 주변 와이파이를 볼 수 없어 핵심 기능은 불가 |
-| [design/icon-concepts-v2.html](design/icon-concepts-v2.html) | 로고 새 시안 (디자인실, 고르는 중) |
+| [design/icon-concepts-v2.html](design/icon-concepts-v2.html) | 로고 두 번째 시안 ("다" 확정) |
