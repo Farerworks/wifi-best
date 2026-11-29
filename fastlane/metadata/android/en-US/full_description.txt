@@ -1,26 +1,32 @@
-In airports, cafes and stations where dozens of Wi-Fi networks show up, Wi-Fi Best scores each one from 0 to 100 for where you are sitting right now, and tells you why.
+In cafes, airports and stations where many Wi-Fi networks show up, BestiFi scores each one from 0 to 100 for the seat you are in right now, picks the best and steadiest, and tells you why in plain words.
 
-<b>What it looks at</b>
+<b>The answer first</b>
 <ul>
-<li>Signal, band (2.4/5/6 GHz), channel congestion and security, combined into one score with the reasons it lost points.</li>
-<li>Whether your connection keeps dropping or responds unevenly, counted into the score.</li>
-<li>Wi-Fi with no internet or a sign-in page.</li>
-<li>Why the top network beats the one you are on.</li>
+<li>The top card shows the best Wi-Fi for your seat, its score and a one-line verdict such as "Good · Video calls OK".</li>
+<li>Signal, band (2.4/5/6 GHz), channel congestion, security and drops make up the score; strengths and weak spots are shown as bars.</li>
+<li>The main reason the top network beats the one you are on, in one line.</li>
 </ul>
 
-<b>Gets smarter as you use it</b>
+<b>Finds Wi-Fi that does not drop</b>
 <ul>
-<li>Recognises the same place and a nearby seat from nearby routers, without GPS, and shows last time's speed and drops.</li>
-<li>Compares Wi-Fi with mobile data and tells you when data is faster.</li>
+<li>Watches whether your connection keeps dropping or responds unevenly, and counts it into the score.</li>
+<li>Spots Wi-Fi with no internet or a sign-in page, and compares Wi-Fi with mobile data.</li>
+<li>Speed test: download, upload, response time and response time when busy, so you know whether video calls will hold up.</li>
+</ul>
+
+<b>Remembers your seats</b>
+<ul>
+<li>Recognises the same place and seat from nearby routers, without GPS, and shows your earlier records.</li>
+<li>Name your seats, such as "Bedroom" or "Window".</li>
 <li>For your own router: a quieter channel and its 5 GHz network.</li>
 <li>Optional alerts when a better Wi-Fi is around, even with the app closed.</li>
 </ul>
 
 <b>Privacy</b>
 <ul>
-<li>Never reads or stores your location. Android requires the location permission to see the Wi-Fi list.</li>
+<li>Your location is never read or stored. Android requires the location permission because it protects the Wi-Fi list with it.</li>
 <li>All records stay on the phone. No ads, no analytics, no accounts.</li>
-<li>Connects to the Cloudflare speed test server only when you start a speed test.</li>
+<li>Connects to the Cloudflare speed test server only when you start a test; the upload test sends meaningless random data.</li>
 </ul>
 
-Made by Farerworks Studio. Contact: farerworks@gmail.com
+Open source (GPL-3.0). Made by Farerworks Studio. Contact: farerworks@gmail.com

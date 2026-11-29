@@ -1,15 +1,15 @@
-# Wi-Fi Best (베스트 와이파이)
+# 베스티파이 (BestiFi)
 
-> 📌 새 이름 **베스티파이 (BestiFi)**로 바뀌는 중이에요. 지금 어디까지 왔는지는 [docs/STATUS.md](docs/STATUS.md)에서 볼 수 있어요.
-> Being renamed to **BestiFi**. Current status: [docs/STATUS.md](docs/STATUS.md).
+**지금 앉은 자리에서 제일 좋고 안 끊기는 와이파이를 골라 주는 안드로이드 앱.**
 
-**지금 이 자리에서 연결할 가치가 가장 높은 와이파이를 점수로 알려주는 안드로이드 앱.**
+카페, 공항, 지하철처럼 와이파이가 여러 개 잡히는 곳에서, 신호 세기만 나열하는 대신
+신호·대역·채널 혼잡도·보안·끊김을 합쳐 0~100점으로 순위를 매기고, 왜 그 점수인지 쉬운 말로 설명합니다.
+위치는 읽지도, 저장하지도 않습니다.
 
-공항, 기차역, 카페처럼 와이파이가 수십 개 잡히는 곳에서, 신호 세기만 나열하는 대신
-신호·대역·채널 혼잡도·보안을 합쳐 0~100점으로 순위를 매기고, 왜 그 점수인지 설명합니다.
+An Android app that picks the best, steadiest Wi-Fi for the seat you are in, and explains every
+score in plain words. No location, ads, accounts or tracking.
 
-An Android app that ranks the Wi-Fi networks around you by how worthwhile they are to join from
-where you are sitting, and explains every score.
+> 프로젝트 진행 상황은 [docs/STATUS.md](docs/STATUS.md), 결정 기록은 [docs/DECISIONS.md](docs/DECISIONS.md)에 있어요.
 
 - Kotlin, Jetpack Compose (Material 3), minSdk 26 (Android 8.0), targetSdk 37
 - 한국어(기본), English
@@ -26,8 +26,9 @@ where you are sitting, and explains every score.
 
 ## 디자인 / Design
 
-흰(다크 모드에서는 검은) 바탕에 둥근 카드, 파란색 하나만 강조색으로 쓰고, 큰 굵은 제목과 화면마다 큰 버튼 하나를 두는 단정한 스타일입니다.
-맨 위 카드가 "지금 이 자리 베스트"를 크게 보여주고 바로 바꿀 수 있는 버튼을 줍니다. 색과 구성 요소는 이 앱이 직접 정의했습니다(`app/.../ui/theme/Theme.kt`, `ui/Components.kt`).
+연한 회색(다크 모드에서는 검은) 바탕에 둥근 카드, 색은 코발트 파랑 하나와 점수 색(초록·주황·빨강)만 씁니다.
+맨 위 카드가 "지금 이 자리 베스트"를 점수 링과 한 줄 평가로 먼저 보여주고, 자세한 계산은 "자세히" 안에 접어 둡니다.
+디자인 원칙과 이유는 [docs/design/DIRECTION.md](docs/design/DIRECTION.md)에 있습니다. 색과 구성 요소는 이 앱이 직접 정의했습니다(`app/.../ui/theme/Theme.kt`, `ui/Components.kt`).
 글꼴은 [Pretendard](https://github.com/orioncactus/pretendard)(OFL-1.1)입니다.
 
 ## 스코어링 알고리즘 / How the score works
