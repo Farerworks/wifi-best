@@ -476,6 +476,26 @@ private fun SeatChip(name: String?, onSave: (String) -> Unit) {
                         singleLine = true,
                         placeholder = { Text(stringResource(R.string.seat_placeholder)) },
                     )
+                    Spacer(Modifier.height(10.dp))
+                    // Common names, one tap each; typing stays possible for anything else.
+                    androidx.compose.foundation.layout.FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        stringResource(R.string.seat_presets).split('|').forEach { preset ->
+                            val picked = text == preset
+                            Text(
+                                preset,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = if (picked) c.onAccent else c.accentText,
+                                modifier = Modifier
+                                    .clip(MaterialTheme.shapes.small)
+                                    .background(if (picked) c.accent else c.accentSoft)
+                                    .clickable { text = preset }
+                                    .padding(horizontal = 10.dp, vertical = 6.dp),
+                            )
+                        }
+                    }
                 }
             },
             confirmButton = {

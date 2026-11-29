@@ -144,11 +144,11 @@
     <string name="notify_denied">Alerts need “Allow all the time” and the notification permission.</string>
 
     <!-- Seat memory -->
-    <string name="recall_similar_seat">Last time, nearby seat</string>
-    <string name="recall_same_place">Here, another seat</string>
+    <string name="recall_similar_seat">This seat</string>
+    <string name="recall_same_place">Another seat here</string>
     <string name="recall_no_drops">no drops</string>
     <string name="recall_drops">%1$d drops</string>
-    <string name="place_history_title">Earlier visits here</string>
+    <string name="place_history_title">Records here</string>
     <string name="history_stability_suffix">(past visit)</string>
 
     <!-- Home check -->
@@ -202,7 +202,7 @@
     <string name="seat_rename">Rename</string>
     <string name="seat_name_this">Name this seat</string>
     <string name="seat_dialog_title">Seat name</string>
-    <string name="seat_dialog_body">For example: by the window, upstairs corner, living room. Records made near this seat will show this name.</string>
+    <string name="seat_dialog_body">Name a spot inside this place (home, café). Next time you sit here, records show this name.</string>
     <string name="seat_placeholder">By the window</string>
     <string name="seat_save">Save</string>
     <string name="seat_delete">Remove name</string>
@@ -276,4 +276,5 @@
     <string name="measure_faster">Faster than last time</string>
     <string name="measure_slower">Slower than last time</string>
     <string name="intro_card_label">Best for this seat</string>
+    <string name="seat_presets">Bedroom|Living room|Room|Kitchen|Bathroom|Window</string>
 </resources>

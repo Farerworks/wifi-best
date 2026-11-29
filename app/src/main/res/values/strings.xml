@@ -144,11 +144,11 @@
     <string name="notify_denied">“항상 허용”과 알림 권한이 있어야 알림을 켤 수 있어요.</string>
 
     <!-- Seat memory -->
-    <string name="recall_similar_seat">지난번 비슷한 자리</string>
-    <string name="recall_same_place">이 장소 다른 자리</string>
+    <string name="recall_similar_seat">이 자리</string>
+    <string name="recall_same_place">이곳 다른 자리</string>
     <string name="recall_no_drops">끊김 없음</string>
     <string name="recall_drops">끊김 %1$d번</string>
-    <string name="place_history_title">이 장소에서의 기록</string>
+    <string name="place_history_title">이곳에서의 기록</string>
     <string name="history_stability_suffix">(지난 기록)</string>
 
     <!-- Home check -->
@@ -202,7 +202,7 @@
     <string name="seat_rename">이름 바꾸기</string>
     <string name="seat_name_this">이 자리에 이름 붙이기</string>
     <string name="seat_dialog_title">이 자리 이름</string>
-    <string name="seat_dialog_body">예: 창가, 2층 구석, 우리 집 거실. 다음에 비슷한 자리에 오면 이 이름으로 기록을 보여줘요.</string>
+    <string name="seat_dialog_body">장소(집, 카페) 안의 한 곳에 이름을 붙여요. 다음에 이 자리에 오면 이 이름으로 기록을 보여줘요.</string>
     <string name="seat_placeholder">창가</string>
     <string name="seat_save">저장</string>
     <string name="seat_delete">이름 지우기</string>
@@ -276,4 +276,5 @@
     <string name="measure_faster">이전 기록보다 빨라요</string>
     <string name="measure_slower">이전 기록보다 느려요</string>
     <string name="intro_card_label">지금 이 자리 베스트</string>
+    <string name="seat_presets">안방|거실|작은방|주방|화장실|창가</string>
 </resources>

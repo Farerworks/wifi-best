@@ -43,7 +43,7 @@ data class Fingerprint(val rssiByBssid: Map<String, Int>) {
 data class PlaceMatch(
     /** Share of access points the two have in common (Jaccard), 0..1. */
     val overlap: Double,
-    /** Average signal difference in dB, counting an access point missing on one side as [PlaceMatcher.MISSING_DBM]. */
+    /** Average signal difference in dB over the access points both fingerprints saw. */
     val meanDiffDb: Double,
 ) {
     /** Mostly the same access points around: the same place. */
@@ -57,13 +57,17 @@ data class PlaceMatch(
  * Compares fingerprints.
  *
  * - Same place: at least [SAME_PLACE_OVERLAP] of the access points are shared.
- * - Similar seat: also, signals differ by at most [SIMILAR_SEAT_DB] dB on average. Signal readings
- *   wobble by several dB on their own, so this tells apart areas a few metres apart, not tables.
+ * - Similar seat: also, the access points both saw differ by at most [SIMILAR_SEAT_DB] dB on
+ *   average. Signal readings wobble by several dB on their own, so this tells apart rooms and
+ *   areas a few metres apart, not tables.
+ *
+ * Only shared access points are compared: weak ones (a neighbour's router) drop in and out of the
+ * strongest [Fingerprint.SIZE] from one scan to the next, and counting them as missing made the
+ * same seat look like another one.
  */
 object PlaceMatcher {
     const val SAME_PLACE_OVERLAP = 0.4
     const val SIMILAR_SEAT_DB = 8.0
-    const val MISSING_DBM = -95
 
     fun compare(a: Fingerprint, b: Fingerprint): PlaceMatch {
         val keysA = a.rssiByBssid.keys
@@ -71,9 +75,9 @@ object PlaceMatcher {
         val union = keysA + keysB
         if (union.isEmpty()) return PlaceMatch(0.0, Double.MAX_VALUE)
         val overlap = (keysA intersect keysB).size.toDouble() / union.size
-        val meanDiff = union.map { key ->
-            abs((a.rssiByBssid[key] ?: MISSING_DBM) - (b.rssiByBssid[key] ?: MISSING_DBM)).toDouble()
-        }.average()
+        val shared = keysA intersect keysB
+        val meanDiff = if (shared.isEmpty()) Double.MAX_VALUE
+        else shared.map { abs(a.rssiByBssid.getValue(it) - b.rssiByBssid.getValue(it)).toDouble() }.average()
         return PlaceMatch(overlap, meanDiff)
     }
 }

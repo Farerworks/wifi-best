@@ -31,6 +31,14 @@ class FingerprintTest {
         assertTrue(m.similarSeat)
     }
 
+    @Test fun `same seat stays a similar seat when weak neighbours come and go`() {
+        val first = fp("a" to -45, "b" to -60, "c" to -70, "d" to -82, "e" to -84, "x" to -85)
+        val later = fp("a" to -47, "b" to -58, "c" to -71, "d" to -83, "f" to -84, "y" to -86)
+        val m = PlaceMatcher.compare(first, later)
+        assertTrue(m.samePlace)
+        assertTrue(m.similarSeat)
+    }
+
     @Test fun `other side of the same cafe is the same place but not a similar seat`() {
         val window = fp("a" to -45, "b" to -75, "c" to -80, "d" to -65)
         val back = fp("a" to -72, "b" to -50, "c" to -58, "d" to -66)
