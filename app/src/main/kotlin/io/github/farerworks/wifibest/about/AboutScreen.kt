@@ -163,6 +163,7 @@ fun AboutScreen(state: MainUiState, actions: AboutActions, onBack: () -> Unit) {
                                 Text(e.license, style = MaterialTheme.typography.bodySmall, color = c.textTertiary)
                             }
                         }
+                        BlueTextButton(stringResource(R.string.license_full_gpl), { licenseText = R.raw.license_gpl })
                         BlueTextButton(stringResource(R.string.license_full_apache), { licenseText = R.raw.license_apache })
                         BlueTextButton(stringResource(R.string.license_full_ofl), { licenseText = R.raw.license_pretendard })
                     }

@@ -14,7 +14,7 @@ where you are sitting, and explains every score.
 - Kotlin, Jetpack Compose (Material 3), minSdk 26 (Android 8.0), targetSdk 37
 - 한국어(기본), English
 - 온디바이스 전용: 서버, 계정, 광고, 추적 없음
-- License: Apache-2.0 (글꼴 Pretendard는 SIL Open Font License 1.1, `third_party/pretendard/LICENSE.txt`)
+- License: GPL-3.0-or-later (글꼴 Pretendard는 SIL Open Font License 1.1, `third_party/pretendard/LICENSE.txt`)
 
 ## 스크린샷 / Screenshots
 
@@ -158,11 +158,13 @@ docs/           SCAN_THROTTLING.md: 안드로이드 스캔 제한과 대응 방�
 ```
 Copyright 2026 Farerworks Studio
 
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this project except in compliance with the License.
-You may obtain a copy of the License at
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later version.
 
-    http://www.apache.org/licenses/LICENSE-2.0
+This program is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the GNU General Public License for more details.
 ```
 
 전문은 [LICENSE](LICENSE)를 보세요.

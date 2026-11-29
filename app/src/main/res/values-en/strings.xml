@@ -161,7 +161,7 @@
     <string name="close">Close</string>
     <string name="about_version">Version %1$s</string>
     <string name="about_made_by">Made by %1$s</string>
-    <string name="about_open_source">An ad-free open-source app (Apache-2.0).</string>
+    <string name="about_open_source">An ad-free open-source app (GPL-3.0).</string>
     <string name="about_contact">Contact</string>
     <string name="about_contact_subject">[BestiFi] Question</string>
     <string name="about_source">Source code</string>
@@ -187,7 +187,8 @@
     <string name="copied">Copied</string>
     <string name="changelog_title">What is new</string>
     <string name="licenses_title">Open-source licences</string>
-    <string name="license_full_apache">Read the Apache License 2.0</string>
+    <string name="license_full_apache">Read the Apache License 2.0 (libraries)</string>
+    <string name="license_full_gpl">Read the GNU GPL 3.0 (this app)</string>
     <string name="license_full_ofl">Read the Pretendard font licence (OFL)</string>
     <string name="about_footer">© 2026 %1$s</string>
 
