@@ -28,6 +28,7 @@ v0.9.0 (지금) → 이름·디자인·문구 적용 → 새 기능 4가지 → 
 | 디자인 원칙 | 결론 먼저, 점수 숫자 크게, 색은 두 개만(코발트 파랑), 자세한 건 접어 두기 | [design/DIRECTION.md](design/DIRECTION.md) |
 | 참고한 앱 | WiFiman, NetSpot, WiFi Analyzer, Speedtest, 1.1.1.1, 토스 등 | [design/REFERENCES.md](design/REFERENCES.md) |
 | 배포 | 오픈소스 스토어 먼저(IzzyOnDroid → F-Droid), 구글 플레이는 나중에 | [references/STORE_AND_LAUNCH.md](references/STORE_AND_LAUNCH.md) |
+| 문구 | 쉬운 말로 바꾸기 5가지를 디자인 적용 때 같이 해요 | [references/COPY_AND_PERMISSIONS.md](references/COPY_AND_PERMISSIONS.md) |
 | 다음 기능 | 업로드·응답 속도, 홈 화면 위젯, 기록 화면(+내보내기), 수상한 와이파이 경고 | [references/FEATURES.md](references/FEATURES.md) |
 | 개인정보 | 위치·계정·광고·추적 없음 | [privacy.md](privacy.md) |
 
@@ -38,7 +39,6 @@ v0.9.0 (지금) → 이름·디자인·문구 적용 → 새 기능 4가지 → 
 - [ ] 도메인 `bestifi.app` 사기
 - [ ] 저장소 공개 시점, 그리고 저장소 이름을 바꿀지 (지금은 비공개 `Farerworks/wifi-best`)
 - [ ] 구글 플레이 개발자 등록 (25달러, 한 번만 내요. 출시 순서상 나중)
-- [ ] 문구 고치기 5가지를 디자인 적용 때 같이 할지 ([references/COPY_AND_PERMISSIONS.md](references/COPY_AND_PERMISSIONS.md))
 - [ ] 후원 링크 (GitHub Sponsors 추천)
 
 ## 진행 중인 일과 담당 세션

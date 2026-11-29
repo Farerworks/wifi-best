@@ -14,12 +14,12 @@
 | 저장소 공개 시점과 이름 | 지금은 비공개 `Farerworks/wifi-best` | 본부 |
 | 구글 플레이 개발자 등록 | 25달러, 한 번만 내요. 출시 순서상 나중이에요 | 본부 |
 | 후원 링크 | GitHub Sponsors 추천 | 본부 |
-| 문구 고치기 5가지 (dBm·AP 숫자 빼기, 스캔 제한 설명, 문제 문구에 할 일 붙이기, "항상 허용" 안내, 개인정보 문장 통일) | 제안 상태예요. 디자인을 적용할 때 같이 하는 걸 추천해요 | 본부 → [references/COPY_AND_PERMISSIONS.md](references/COPY_AND_PERMISSIONS.md) 7장 |
 
 ## 2026-11-29
 
 | 결정 | 이유 | 자세히 |
 |---|---|---|
+| 문구 고치기 5가지(dBm·AP 숫자 빼기, 스캔 제한 설명, 문제 문구에 할 일 붙이기, "항상 허용" 안내, 개인정보 문장 통일)는 **디자인 적용 때 같이** 해요 | 같은 화면을 두 번 고치지 않고 한 번에 끝내려고요 | [references/COPY_AND_PERMISSIONS.md](references/COPY_AND_PERMISSIONS.md) 7장 |
 | 출시 순서는 **오픈소스 스토어 먼저**: IzzyOnDroid → F-Droid, 구글 플레이는 나중에 | 빨리 "써 볼 수 있는 링크"를 만들어서 GeekNews, 디스콰이엇에 소개하기 위해서예요 | [references/STORE_AND_LAUNCH.md](references/STORE_AND_LAUNCH.md) 7장 |
 | 스크린샷은 9:16 비율로 다시 찍고, `featureGraphic.png`(1024×500)를 새로 만들어요 | 플레이 규격에 맞춰 두면 F-Droid에서도 그대로 써요 | [references/STORE_AND_LAUNCH.md](references/STORE_AND_LAUNCH.md) 8장 |
 | 다음에 넣을 기능 4가지: 업로드 속도와 응답 속도, 홈 화면 위젯, 기록 화면(+파일로 내보내기), 수상한 와이파이 경고. Wi-Fi 6/7 표시는 나중에 | 경쟁 앱 12개를 비교해 보니 우리에게 빠진 것 중 가장 쓸모 있는 것들이에요 | [references/FEATURES.md](references/FEATURES.md) 3·6장 |
