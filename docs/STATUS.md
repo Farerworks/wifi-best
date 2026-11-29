@@ -48,7 +48,7 @@ Claude 앱 사이드바의 **"베스티파이"** 묶음 안에 있어요.
 | 앱 이름 정하기 | 이름 후보와 상표·도메인 확인 | 끝남 → [NAMING.md](NAMING.md) |
 | 디자인 레퍼런스 찾기 | 잘 만든 앱 조사 | 끝남 → [design/REFERENCES.md](design/REFERENCES.md) |
 | 디자인 논의 | 디자인 방향 정하기 | 거의 끝남 → [design/DIRECTION.md](design/DIRECTION.md) |
-| 출시·홍보 (스레드·인스타) | 계정 소개 글, 첫 글 초안, 출시 체크리스트 | 진행 중 → `launch/` 폴더에 정리할 예정 |
+| 출시·홍보 (스레드·인스타) | 계정 소개 글, 첫 글 초안, 출시 체크리스트 | 초안 완성 → [launch/PROMO.md](launch/PROMO.md), [launch/LAUNCH.md](launch/LAUNCH.md) |
 
 **규칙**
 - 논의 세션은 문서만 써요. **앱 코드는 본부 세션만** 고쳐요.
@@ -75,4 +75,5 @@ Claude 앱 사이드바의 **"베스티파이"** 묶음 안에 있어요.
 | [privacy.md](privacy.md) | 개인정보 처리방침 |
 | [SCAN_THROTTLING.md](SCAN_THROTTLING.md) | 안드로이드 와이파이 스캔 제한 설명 (기술) |
 | [../CHANGELOG.md](../CHANGELOG.md) | 버전별 바뀐 점 |
-| `launch/` | 출시·홍보 계획 (출시·홍보 세션이 작성 중) |
+| [launch/PROMO.md](launch/PROMO.md) | 스레드·인스타 계정, 소개 글, 첫 글 3개, 테스터 모집 글 |
+| [launch/LAUNCH.md](launch/LAUNCH.md) | 출시 체크리스트 |
