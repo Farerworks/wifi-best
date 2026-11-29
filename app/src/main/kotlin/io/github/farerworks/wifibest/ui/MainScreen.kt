@@ -34,6 +34,17 @@ import io.github.farerworks.wifibest.MainUiState
 import io.github.farerworks.wifibest.R
 import io.github.farerworks.wifibest.scoring.ScoredNetwork
 import io.github.farerworks.wifibest.scoring.ScoringResult
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.shape.CornerSize
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.LocationOn
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.Warning
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.RectangleShape
 import io.github.farerworks.wifibest.ui.theme.LocalWbColors
 
 /** Callbacks from the main screen to the activity, which owns intents and permission requests. */
@@ -60,6 +71,8 @@ fun MainScreen(
     detailActions: @Composable (ScoredNetwork) -> Unit = {},
     /** Shown in the detail sheet after the score breakdown, e.g. the stability section. */
     detailExtra: @Composable (ScoredNetwork) -> Unit = {},
+    /** Folded under "자세히" in the detail sheet, e.g. stability charts and router tips. */
+    detailMore: @Composable (ScoredNetwork) -> Unit = {},
 ) {
     val c = LocalWbColors.current
     var selectedKey by remember { mutableStateOf<String?>(null) }
@@ -82,144 +95,184 @@ fun MainScreen(
 
         LazyColumn(
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier.fillMaxSize(),
         ) {
-            item { Header(state, onScan = actions::scan) }
+            gapItem { Header(state, onScan = actions::scan) }
             if (state.canNameSeat) {
-                item { SeatChip(state.currentSeat?.name, onSave = actions::nameSeat) }
+                gapItem { SeatChip(state.currentSeat?.name, onSave = actions::nameSeat) }
             }
             if (!state.wifiEnabled) {
-                item { Notice(stringResource(R.string.wifi_off), stringResource(R.string.open_wifi_settings), actions::openWifiPanel) }
+                gapItem { EmptyState(WifiIcon, stringResource(R.string.wifi_off), stringResource(R.string.open_wifi_settings), actions::openWifiPanel) }
             }
             if (!state.locationEnabled) {
-                item {
-                    Notice(stringResource(R.string.location_off), stringResource(R.string.open_location_settings), actions::openLocationSettings)
-                }
-            }
-            if (connected != null && badReason != null) {
-                item {
-                    BadConnectionNotice(
-                        reason = badReason,
-                        connectedName = networkName(connected.group),
-                        hasBetter = result.betterCandidateExists,
-                        onCompare = { selectedKey = connected.group.key },
-                        onSwitch = actions::openWifiPanel,
+                gapItem {
+                    EmptyState(
+                        Icons.Rounded.LocationOn,
+                        stringResource(R.string.location_off),
+                        stringResource(R.string.open_location_settings),
+                        actions::openLocationSettings,
+                        extra = stringResource(R.string.privacy_line),
                     )
-                }
-                item {
-                    val text = shareText(result, state.currentSeat?.name)
-                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
-                        BlueTextButton("↗ " + stringResource(R.string.share_button), { actions.share(text) })
-                    }
                 }
             }
             if (result != null && result.showSeoulTip()) {
-                item { SeoulTip() }
+                gapItem { SeoulTip() }
             }
-            if (result != null && result.networks.isEmpty()) {
-                item {
-                    WbCard {
-                        Text(
-                            stringResource(R.string.empty_list),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = c.textSecondary,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
-                        )
-                    }
+            if (result != null && result.networks.isEmpty() && state.wifiEnabled && state.locationEnabled) {
+                gapItem {
+                    EmptyState(
+                        WifiIcon,
+                        stringResource(R.string.empty_list),
+                        stringResource(R.string.scan_button),
+                        actions::scan,
+                    )
                 }
             }
             if (best != null && result != null) {
-                item {
+                gapItem {
                     BestCard(
                         best = best,
                         result = result,
                         lastMeasurement = lastMeasurementFor(best),
                         stability = stabilityNote(best, state),
+                        badReason = if (connected != null) badReason else null,
                         onOpen = { selectedKey = best.group.key },
+                        onCompare = { connected?.let { selectedKey = it.group.key } },
                         onSwitch = actions::openWifiPanel,
                     )
                 }
             }
-            if (others.isNotEmpty()) {
-                item { SectionTitle(stringResource(R.string.others_title, others.size)) }
-                item {
-                    Column(Modifier.fillMaxWidth().background(c.card, MaterialTheme.shapes.large).padding(vertical = 6.dp)) {
-                        others.forEach { network ->
-                            NetworkRow(
-                                network = network,
-                                lastMeasurement = lastMeasurementFor(network),
-                                betterCandidateHint = network.group.isConnected && result?.betterCandidateExists == true,
-                                onClick = { selectedKey = network.group.key },
-                                stability = stabilityNote(network, state),
-                            )
-                        }
+            if (others.isNotEmpty() && result != null) {
+                gapItem {
+                    val text = shareText(result, state.currentSeat?.name)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        SectionTitle(stringResource(R.string.others_title, others.size), Modifier.weight(1f))
+                        BlueTextButton(stringResource(R.string.share_button), { actions.share(text) }, icon = Icons.Rounded.Share)
                     }
                 }
+                others.forEachIndexed { i, network ->
+                    item(key = network.group.key) {
+                        val shape = MaterialTheme.shapes.large
+                        val rowShape = when {
+                            others.size == 1 -> shape
+                            i == 0 -> shape.copy(bottomStart = CornerSize(0.dp), bottomEnd = CornerSize(0.dp))
+                            i == others.lastIndex -> shape.copy(topStart = CornerSize(0.dp), topEnd = CornerSize(0.dp))
+                            else -> RectangleShape
+                        }
+                        NetworkRow(
+                            network = network,
+                            lastMeasurement = lastMeasurementFor(network),
+                            betterCandidateHint = network.group.isConnected && result.betterCandidateExists,
+                            onClick = { selectedKey = network.group.key },
+                            stability = stabilityNote(network, state),
+                            modifier = Modifier
+                                .animateItem()
+                                .clip(rowShape)
+                                .background(c.card),
+                        )
+                    }
+                }
+                item { Spacer(Modifier.height(12.dp)) }
             }
-            item { SecondaryButton(stringResource(R.string.advanced_entry), actions::openAdvanced) }
-            item { NotifyCard(state.notifyEnabled, state.notifyDenied, actions::setNotify, actions::openAppSettings) }
-            item {
+            gapItem { SecondaryButton(stringResource(R.string.advanced_entry), actions::openAdvanced) }
+            gapItem { NotifyCard(state.notifyEnabled, state.notifyDenied, actions::setNotify, actions::openAppSettings) }
+            gapItem {
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                     BlueTextButton(stringResource(R.string.about_entry), actions::openAbout)
                 }
             }
-            item { Spacer(Modifier.height(24.dp)) }
+            gapItem { Spacer(Modifier.height(24.dp)) }
         }
 
         val selected = result?.networks?.firstOrNull { it.group.key == selectedKey }
         if (selected != null) {
-            DetailSheet(selected, onDismiss = { selectedKey = null }, extra = { detailExtra(selected) }) { detailActions(selected) }
+            DetailSheet(selected, onDismiss = { selectedKey = null }, extra = { detailExtra(selected) }, more = { detailMore(selected) }) {
+                detailActions(selected)
+            }
         }
     }
+}
+
+/** A list item with the usual 12dp gap below it; list rows sit flush to form one card. */
+private fun LazyListScope.gapItem(content: @Composable () -> Unit) = item {
+    Box(Modifier.padding(bottom = 12.dp)) { content() }
 }
 
 @Composable
 private fun Header(state: MainUiState, onScan: () -> Unit) {
     val c = LocalWbColors.current
-    Row(Modifier.fillMaxWidth().padding(start = 4.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineSmall, color = c.textPrimary)
-            val age = when {
-                state.scanning -> stringResource(R.string.scanning)
-                state.resultsAgeMs != null -> ageText(state.resultsAgeMs)
-                else -> stringResource(R.string.no_results_yet)
+    var explain by remember { mutableStateOf(false) }
+    Column {
+        Row(Modifier.fillMaxWidth().padding(start = 4.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineSmall, color = c.textPrimary)
+                val age = when {
+                    state.scanning -> stringResource(R.string.scanning)
+                    state.resultsAgeMs != null -> ageText(state.resultsAgeMs)
+                    else -> stringResource(R.string.no_results_yet)
+                }
+                val limit = when {
+                    state.systemThrottleEnabled == false -> stringResource(R.string.throttle_off_short)
+                    state.cooldownMs > 0 -> stringResource(R.string.cooldown_short, mmss(state.cooldownMs))
+                    else -> stringResource(R.string.scans_left_short, state.scansLeft)
+                }
+                Row(
+                    Modifier.clickable { explain = !explain }.padding(vertical = 2.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        "$age · $limit",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (state.cooldownMs > 0) c.textSecondary else c.textTertiary,
+                    )
+                    Spacer(Modifier.width(4.dp))
+                    LineIcon(Icons.Rounded.Info, tint = c.textTertiary, size = 14.dp)
+                }
+                if (state.lastScanRefused) {
+                    Text(stringResource(R.string.scan_refused), style = MaterialTheme.typography.bodySmall, color = c.poor)
+                }
             }
-            val limit = when {
-                state.systemThrottleEnabled == false -> stringResource(R.string.throttle_off_short)
-                state.cooldownMs > 0 -> stringResource(R.string.cooldown_short, mmss(state.cooldownMs))
-                else -> stringResource(R.string.scans_left_short, state.scansLeft)
-            }
-            Text("$age · $limit", style = MaterialTheme.typography.bodySmall, color = c.textTertiary)
-            if (state.lastScanRefused) {
-                Text(stringResource(R.string.scan_refused), style = MaterialTheme.typography.bodySmall, color = c.poor)
-            }
+            BlueTextButton(
+                text = if (state.cooldownMs > 0) mmss(state.cooldownMs) else stringResource(R.string.scan_button),
+                onClick = onScan,
+                enabled = state.cooldownMs == 0L && !state.scanning,
+                icon = Icons.Rounded.Refresh,
+            )
         }
-        BlueTextButton(
-            text = if (state.cooldownMs > 0) mmss(state.cooldownMs) else stringResource(R.string.scan_button),
-            onClick = onScan,
-            enabled = state.cooldownMs == 0L && !state.scanning,
-        )
+        // The rule behind the limit: shown on tap, and always while waiting for the next scan.
+        if (explain || state.cooldownMs > 0) {
+            Text(
+                stringResource(R.string.scan_limit_explain),
+                style = MaterialTheme.typography.bodySmall,
+                color = c.textSecondary,
+                modifier = Modifier.padding(start = 4.dp, top = 4.dp, end = 4.dp),
+            )
+        }
     }
 }
 
-/** The recommendation: the top network, big, with the one thing to do about it. */
+/**
+ * The recommendation: the top network, big, with the one thing to do about it. A warning about
+ * the connected Wi-Fi sits inside as one line instead of a separate card above.
+ */
 @Composable
 private fun BestCard(
     best: ScoredNetwork,
     result: ScoringResult,
     lastMeasurement: String?,
     stability: Note?,
+    badReason: String?,
     onOpen: () -> Unit,
+    onCompare: () -> Unit,
     onSwitch: () -> Unit,
 ) {
     val c = LocalWbColors.current
     val connected = result.connected
+    val grade = scoreGrade(best.score)
     WbCard(Modifier.clickable(onClick = onOpen), padding = 24.dp) {
-        Text(stringResource(R.string.hero_label), style = MaterialTheme.typography.titleSmall, color = c.accent)
+        Text(stringResource(R.string.hero_label), style = MaterialTheme.typography.titleSmall, color = c.accentText)
         Spacer(Modifier.height(6.dp))
-        Row(verticalAlignment = Alignment.Bottom) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
@@ -236,37 +289,80 @@ private fun BestCard(
                     }
                 }
                 Text(networkSubtitle(best), style = MaterialTheme.typography.bodyMedium, color = c.textSecondary)
+                Text(
+                    stringResource(R.string.grade_line, grade.word, grade.use),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = scoreColor(best.score),
+                    modifier = Modifier.padding(top = 2.dp),
+                )
             }
-            ScoreText(best.score, big = true)
+            Spacer(Modifier.width(12.dp))
+            ScoreRing(best.score)
         }
         if (stability != null) {
-            Text(stability.text, style = MaterialTheme.typography.bodySmall, color = stability.color, modifier = Modifier.padding(top = 4.dp))
+            Text(stability.text, style = MaterialTheme.typography.bodySmall, color = stability.color, modifier = Modifier.padding(top = 6.dp))
+        } else if (lastMeasurement != null) {
+            Text(lastMeasurement, style = MaterialTheme.typography.bodySmall, color = c.textTertiary, modifier = Modifier.padding(top = 6.dp))
         }
-        val note = lastMeasurement ?: best.penalties.firstOrNull()?.let { penaltyText().describe(it) }
-        if (note != null) {
-            Text(note, style = MaterialTheme.typography.bodySmall, color = c.textTertiary, modifier = Modifier.padding(top = 4.dp))
-        }
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(16.dp))
         when {
-            best.group.isConnected -> Text(
-                "✓  " + stringResource(R.string.hero_connected_best),
-                style = MaterialTheme.typography.titleSmall,
-                color = c.good,
-            )
+            best.group.isConnected -> Row(verticalAlignment = Alignment.CenterVertically) {
+                LineIcon(Icons.Rounded.CheckCircle, tint = c.good)
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.hero_connected_best), style = MaterialTheme.typography.titleSmall, color = c.good)
+            }
             connected != null -> {
                 Text(
-                    stringResource(R.string.hero_gap, networkName(connected.group), best.score - connected.score),
+                    stringResource(R.string.hero_gap, best.score - connected.score),
                     style = MaterialTheme.typography.titleSmall,
                     color = c.textPrimary,
                 )
-                result.comparison()?.let {
-                    Spacer(Modifier.height(8.dp))
-                    ComparisonLines(it)
+                // Only the biggest reason here; the full list is in the detail sheet.
+                result.comparison()?.bestIsBetter?.firstOrNull()?.let { d ->
+                    Text(
+                        stringResource(R.string.hero_main_reason, differenceText().describe(d, stringResource(R.string.compare_other_now))),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = c.textSecondary,
+                        modifier = Modifier.padding(top = 4.dp),
+                    )
                 }
+            }
+        }
+        if (badReason != null && connected != null) {
+            Spacer(Modifier.height(12.dp))
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .background(c.page, MaterialTheme.shapes.medium)
+                    .padding(start = 14.dp, end = 6.dp, top = 10.dp),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    LineIcon(Icons.Rounded.Warning, tint = c.poor, size = 18.dp)
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        stringResource(R.string.bad_title, networkName(connected.group)),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = c.poor,
+                    )
+                }
+                Text(badReason, style = MaterialTheme.typography.bodySmall, color = c.textPrimary, modifier = Modifier.padding(top = 2.dp))
+                BlueTextButton(stringResource(R.string.compare_data_button), onCompare)
+            }
+        }
+        when {
+            best.group.isConnected && badReason != null -> {
+                Spacer(Modifier.height(12.dp))
+                PrimaryButton(stringResource(R.string.open_wifi_settings_full), onSwitch)
+            }
+            best.group.isConnected -> Unit
+            connected != null -> {
                 Spacer(Modifier.height(16.dp))
                 PrimaryButton(stringResource(R.string.hero_switch), onSwitch)
             }
-            else -> PrimaryButton(stringResource(R.string.hero_connect), onSwitch)
+            else -> {
+                Spacer(Modifier.height(4.dp))
+                PrimaryButton(stringResource(R.string.hero_connect), onSwitch)
+            }
         }
     }
 }
@@ -285,12 +381,18 @@ private fun PermissionScreen(denied: Boolean, actions: MainActions) {
     val c = LocalWbColors.current
     Column(Modifier.fillMaxSize().padding(24.dp)) {
         Spacer(Modifier.height(48.dp))
+        LineIcon(WifiIcon, tint = c.accentText, size = 48.dp)
+        Spacer(Modifier.height(16.dp))
         Text(stringResource(R.string.perm_title), style = MaterialTheme.typography.headlineMedium, color = c.textPrimary)
         Spacer(Modifier.height(16.dp))
         Text(stringResource(R.string.perm_body), style = MaterialTheme.typography.bodyLarge, color = c.textSecondary)
         if (denied) {
             Spacer(Modifier.height(16.dp))
-            Text(stringResource(R.string.perm_denied), style = MaterialTheme.typography.bodyMedium, color = c.poor)
+            Row(verticalAlignment = Alignment.Top) {
+                LineIcon(Icons.Rounded.Warning, tint = c.poor, size = 18.dp, modifier = Modifier.padding(top = 2.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.perm_denied), style = MaterialTheme.typography.bodyMedium, color = c.poor)
+            }
         }
         Spacer(Modifier.weight(1f))
         if (denied) {
@@ -339,22 +441,24 @@ private fun NotifyCard(enabled: Boolean, denied: Boolean, onToggle: (Boolean) ->
     }
 }
 
-/** "📍 창가" for a named seat, or a button to name the current one; opens a small dialog. */
+/** "지금 자리: 창가" with the pin icon for a named seat, or a button to name the current one; opens a small dialog. */
 @Composable
 private fun SeatChip(name: String?, onSave: (String) -> Unit) {
     val c = LocalWbColors.current
     var editing by remember { mutableStateOf(false) }
     Row(Modifier.padding(start = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         if (name != null) {
+            LineIcon(PinIcon, tint = c.accentText)
+            Spacer(Modifier.width(6.dp))
             Text(
-                "📍 " + stringResource(R.string.seat_here, name),
+                stringResource(R.string.seat_here, name),
                 style = MaterialTheme.typography.titleSmall,
                 color = c.textPrimary,
                 modifier = Modifier.weight(1f),
             )
             BlueTextButton(stringResource(R.string.seat_rename), { editing = true })
         } else {
-            BlueTextButton("📍 " + stringResource(R.string.seat_name_this), { editing = true })
+            BlueTextButton(stringResource(R.string.seat_name_this), { editing = true }, icon = PinIcon)
         }
     }
     if (editing) {

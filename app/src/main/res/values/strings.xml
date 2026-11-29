@@ -1,46 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">베스트 와이파이</string>
+    <string name="app_name">베스티파이</string>
 
     <!-- Permission screen -->
     <string name="perm_title">주변 와이파이를 보려면\n권한이 필요해요</string>
-    <string name="perm_body">안드로이드는 주변 와이파이 목록을 \'위치\' 권한(안드로이드 13부터는 \'근처 기기\' 권한)으로 보호해요. 와이파이 이름과 신호로 위치를 짐작할 수 있기 때문이에요.\n\n이 앱은 위치를 읽거나 저장하지 않아요. 모든 계산은 폰 안에서만 해요.</string>
+    <string name="perm_body">안드로이드는 주변 와이파이 목록을 \'위치\' 권한(안드로이드 13부터는 \'근처 기기\' 권한)으로 보호해요. 와이파이 이름과 신호로 위치를 짐작할 수 있기 때문이에요.\n\n위치는 읽지도, 저장하지도 않아요. 모든 계산은 폰 안에서만 해요.</string>
     <string name="perm_button">권한 허용하기</string>
-    <string name="perm_denied">권한이 거부됐어요. 설정에서 직접 허용해 주세요.</string>
+    <string name="perm_denied">권한이 거부됐어요. 설정 &gt; 앱 &gt; 베스티파이 &gt; 권한에서 \'위치\'(또는 \'근처 기기\')를 허용해 주세요.</string>
     <string name="open_app_settings">설정에서 허용하기</string>
 
     <!-- Notices -->
-    <string name="location_off">위치가 꺼져 있으면 안드로이드가 와이파이 목록을 주지 않아요.</string>
+    <string name="location_off">위치가 꺼져 있으면 안드로이드가 와이파이 목록을 주지 않아요</string>
     <string name="open_location_settings">위치 켜기</string>
-    <string name="wifi_off">와이파이가 꺼져 있어요.</string>
+    <string name="wifi_off">와이파이가 꺼져 있어요</string>
     <string name="open_wifi_settings">와이파이 켜기</string>
 
     <!-- Header -->
-    <string name="scan_button">다시 스캔</string>
+    <string name="scan_button">다시 찾기</string>
     <string name="scanning">스캔 중…</string>
     <string name="no_results_yet">아직 스캔 결과가 없어요</string>
     <string name="age_just_now">방금 기준</string>
     <string name="age_seconds">%1$d초 전 기준</string>
     <string name="age_minutes">%1$d분 전 기준</string>
-    <string name="scans_left_short">스캔 %1$d회 남음</string>
-    <string name="cooldown_short">%1$s 뒤 다시 스캔</string>
+    <string name="scans_left_short">다시 찾기 %1$d번 남음</string>
+    <string name="cooldown_short">%1$s 뒤에 다시 찾을 수 있어요</string>
     <string name="throttle_off_short">스캔 제한 없음</string>
-    <string name="scan_refused">안드로이드가 스캔을 거절했어요. 잠시 뒤에 다시 해 주세요.</string>
+    <string name="scan_refused">안드로이드가 찾기를 거절했어요. 잠시 뒤에 다시 눌러 주세요.</string>
 
     <!-- Best card -->
     <string name="hero_label">지금 이 자리 베스트</string>
-    <string name="hero_connected_best">지금 연결된 와이파이가 가장 좋아요</string>
-    <string name="hero_gap">지금 연결된 %1$s보다 %2$d점 높아요</string>
+    <string name="hero_connected_best">지금 쓰는 와이파이가 이 자리 최고예요</string>
+    <string name="hero_gap">지금 와이파이보다 %1$d점 높아요</string>
     <string name="hero_switch">이 와이파이로 바꾸기</string>
     <string name="hero_connect">이 와이파이에 연결하기</string>
 
     <!-- List -->
     <string name="others_title">다른 와이파이 %1$d개</string>
-    <string name="empty_list">잡히는 와이파이가 없어요</string>
+    <string name="empty_list">잡히는 와이파이가 없어요. 조금 옮겨서 다시 볼까요?</string>
     <string name="hidden_network">(숨김 네트워크)</string>
     <string name="connected">연결됨</string>
     <string name="better_candidate_short">더 나은 후보 있음</string>
-    <string name="ap_count">AP %1$d개</string>
+    <string name="ap_count">공유기 %1$d대</string>
     <string name="score_label">점</string>
     <string name="rank">%1$d위</string>
 
@@ -50,7 +50,7 @@
     <string name="detail_band">대역</string>
     <string name="detail_congestion">채널 혼잡도</string>
     <string name="detail_security">보안</string>
-    <string name="detail_weight">비중 %1$d%%</string>
+    <string name="detail_weight">영향 %1$s</string>
     <string name="points">%1$d점</string>
     <string name="points_lost">−%1$s점</string>
     <string name="detail_reasons">감점 이유</string>
@@ -136,11 +136,9 @@
     <string name="notif_bad_text_data">다른 와이파이를 고르거나 모바일 데이터를 쓰세요.</string>
     <string name="notify_card_title">앱을 닫아도 알려주기</string>
     <string name="notify_card_body">더 좋은 와이파이가 있거나 지금 와이파이에 인터넷이 안 되면 알림을 보내요. 와이파이에 연결할 때와 15분마다 확인해요.</string>
-    <string name="notify_card_permission">켜려면 위치 권한을 “항상 허용”으로 바꿔야 해요. 위치는 읽거나 저장하지 않아요.</string>
-    <string name="notify_explain_title">위치를 “항상 허용”으로 골라 주세요</string>
-    <string name="notify_explain_body">안드로이드는 앱이 닫혀 있을 때 와이파이 목록을 보려면 위치 권한을 “항상 허용”으로 받도록 정해 두었어요.
-
-다음 화면에서 “항상 허용”을 골라 주세요. 이 앱은 위치를 읽거나 저장하지 않고, 모든 계산은 폰 안에서만 해요.</string>
+    <string name="notify_card_permission">켜려면 위치 권한을 “항상 허용”으로 바꿔야 해요. 위치는 읽지도, 저장하지도 않아요.</string>
+    <string name="notify_explain_title">“더 좋은 와이파이 알림”을 켜려면</string>
+    <string name="notify_explain_body">앱을 닫았을 때도 주변 와이파이를 확인하려면, 안드로이드는 위치 권한을 “항상 허용”으로 받도록 정해 두었어요.\n\n“계속”을 누르면 설정 화면이 열려요. 거기서 “항상 허용”을 골라 주세요. 위치는 읽지도, 저장하지도 않고, 모든 계산은 폰 안에서만 해요.</string>
     <string name="notify_explain_continue">계속</string>
     <string name="notify_explain_cancel">취소</string>
     <string name="notify_denied">“항상 허용”과 알림 권한이 있어야 알림을 켤 수 있어요.</string>
@@ -165,12 +163,12 @@
     <string name="about_made_by">%1$s에서 만들었어요</string>
     <string name="about_open_source">광고 없는 오픈소스 앱이에요 (Apache-2.0).</string>
     <string name="about_contact">문의</string>
-    <string name="about_contact_subject">[베스트 와이파이] 문의</string>
+    <string name="about_contact_subject">[베스티파이] 문의</string>
     <string name="about_source">소스 코드</string>
     <string name="about_donate">후원하기</string>
     <string name="about_donate_value">커피 한 잔</string>
     <string name="about_privacy_title">개인정보</string>
-    <string name="privacy_1">위치(GPS)를 읽거나 저장하지 않아요. 위치 권한은 안드로이드가 와이파이 목록을 그 권한으로 보호해서 필요한 거예요.</string>
+    <string name="privacy_1">위치는 읽지도, 저장하지도 않아요. 안드로이드가 와이파이 목록을 위치 권한으로 보호해서 권한이 필요할 뿐이에요.</string>
     <string name="privacy_2">측정 기록과 자리 지문(주변 공유기 신호)은 이 폰 안에만 저장돼요. 어디로도 보내지 않아요.</string>
     <string name="privacy_3">“속도 측정”과 “모바일 데이터와 비교”를 누를 때만 Cloudflare 속도 측정 서버에 접속해요.</string>
     <string name="privacy_4">연결 안정성 확인은 공유기까지만 작은 연결을 보내요. 인터넷으로 나가지 않아요.</string>
@@ -183,7 +181,7 @@
     <string name="about_help_title">도움말</string>
     <string name="report_body">이상한 점이 있으면 알려주세요. 진단 정보에는 폰 기종, 안드로이드 버전, 점수와 개수만 들어가요. 와이파이 이름이나 주소는 넣지 않아요.</string>
     <string name="report_button">문제 신고하기 (이메일)</string>
-    <string name="report_subject">[베스트 와이파이 %1$s] 문제 신고</string>
+    <string name="report_subject">[베스티파이 %1$s] 문제 신고</string>
     <string name="report_template">어떤 일이 있었나요?\n\n어디서였나요? (카페, 집, 지하철 등)\n</string>
     <string name="copy_diagnostics">진단 정보 복사하기</string>
     <string name="copied">복사했어요</string>
@@ -230,7 +228,7 @@
     <string name="share_title">📶 지금 여기 와이파이 순위</string>
     <string name="share_title_seat">📶 %1$s 와이파이 순위</string>
     <string name="share_line">%1$d위 %2$s · %3$d점</string>
-    <string name="share_footer">베스트 와이파이로 확인했어요: %1$s</string>
+    <string name="share_footer">베스티파이로 확인했어요: %1$s</string>
     <string name="about_other_apps">다른 앱</string>
 
     <!-- Intro -->
@@ -238,9 +236,44 @@
     <string name="intro1_body">신호 세기, 속도가 빠른 대역, 채널이 붐비는 정도, 보안을 합쳐 0~100점으로 알려줘요. 왜 그 점수인지도 쉬운 말로 설명해요.</string>
     <string name="intro2_title">안 끊기는 와이파이를\n찾아줘요</string>
     <string name="intro2_body">연결된 와이파이가 자주 끊기는지 지켜보고 점수에 반영해요. 자리마다 기록을 기억해서, 다음에 같은 곳에 오면 지난번 결과를 보여줘요.</string>
-    <string name="intro3_title">위치도, 광고도,\n계정도 없어요</string>
-    <string name="intro3_body">안드로이드는 와이파이 목록을 위치 권한으로 보호해서 권한을 물어봐요. 이 앱은 위치를 저장하지 않고, 모든 기록은 폰 안에만 있어요.</string>
+    <string name="intro3_title">광고도, 계정도 없고\n위치는 저장하지 않아요</string>
+    <string name="intro3_body">안드로이드는 와이파이 목록을 위치 권한으로 보호해서 권한을 물어봐요. 위치는 읽지도, 저장하지도 않아요. 모든 기록은 폰 안에만 있어요.</string>
     <string name="intro_next">다음</string>
     <string name="intro_start">시작하기</string>
     <string name="intro_skip">건너뛰기</string>
+
+    <!-- Design 2026-11 -->
+    <string name="grade_good">좋아요</string>
+    <string name="grade_fair">괜찮아요</string>
+    <string name="grade_poor">아쉬워요</string>
+    <string name="use_good">영상통화도 OK</string>
+    <string name="use_fair">웹서핑·메신저 OK</string>
+    <string name="use_poor">자리를 옮겨 보세요</string>
+    <string name="grade_line">%1$s · %2$s</string>
+    <string name="signal_great">신호 강함</string>
+    <string name="signal_good">신호 좋음</string>
+    <string name="signal_fair">신호 보통</string>
+    <string name="signal_weak">신호 약함</string>
+    <string name="impact_big">영향 큼</string>
+    <string name="impact_mid">영향 중간</string>
+    <string name="impact_small">영향 작음</string>
+    <string name="chip_fast">빠름</string>
+    <string name="chip_quiet">덜 붐빔</string>
+    <string name="chip_unsteady">불안정</string>
+    <string name="chip_weak_security">보안 약함</string>
+    <string name="hero_main_reason">가장 큰 이유: %1$s</string>
+    <string name="scan_limit_explain">안드로이드는 앱이 와이파이를 2분에 4번까지만 찾게 해요. 배터리를 아끼려는 규칙이에요.</string>
+    <string name="privacy_line">위치는 읽지도, 저장하지도 않아요.</string>
+    <string name="notify_explain_later">나중에</string>
+    <string name="detail_strengths">좋은 점</string>
+    <string name="detail_weaknesses">아쉬운 점</string>
+    <string name="detail_more">자세히 (계산식, 공유기 목록, 그래프)</string>
+    <string name="stability_conclusion_drops">최근 %1$d분간 %2$d번 끊겼어요</string>
+    <string name="stability_conclusion_ok">최근 %1$d분간 끊기지 않았어요</string>
+    <string name="channel_conclusion_move">추천 채널: %1$d번 (지금 %2$d번보다 덜 붐벼요)</string>
+    <string name="channel_conclusion_best">지금 %1$d번 채널이 가장 한가해요</string>
+    <string name="channel_conclusion_quiet">가장 한가한 채널: %1$d번</string>
+    <string name="measure_faster">이전 기록보다 빨라요</string>
+    <string name="measure_slower">이전 기록보다 느려요</string>
+    <string name="intro_card_label">지금 이 자리 베스트</string>
 </resources>

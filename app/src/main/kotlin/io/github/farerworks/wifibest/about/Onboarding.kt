@@ -29,6 +29,15 @@ import androidx.compose.ui.unit.dp
 import io.github.farerworks.wifibest.R
 import io.github.farerworks.wifibest.ui.BlueTextButton
 import io.github.farerworks.wifibest.ui.PrimaryButton
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.vector.ImageVector
+import io.github.farerworks.wifibest.ui.LineIcon
+import io.github.farerworks.wifibest.ui.ScoreRing
+import io.github.farerworks.wifibest.ui.WifiIcon
 import io.github.farerworks.wifibest.ui.theme.LocalWbColors
 
 /** Whether the first-run intro has been shown. */
@@ -40,12 +49,12 @@ object OnboardingState {
     fun markDone(context: Context) = context.getSharedPreferences("app", Context.MODE_PRIVATE).edit().putBoolean(KEY, true).apply()
 }
 
-private data class Page(val emoji: String, val title: Int, val body: Int)
+private data class Page(val icon: ImageVector, val title: Int, val body: Int)
 
 private val PAGES = listOf(
-    Page("📶", R.string.intro1_title, R.string.intro1_body),
-    Page("🔁", R.string.intro2_title, R.string.intro2_body),
-    Page("🔒", R.string.intro3_title, R.string.intro3_body),
+    Page(WifiIcon, R.string.intro1_title, R.string.intro1_body),
+    Page(Icons.Rounded.Refresh, R.string.intro2_title, R.string.intro2_body),
+    Page(Icons.Rounded.Lock, R.string.intro3_title, R.string.intro3_body),
 )
 
 /** Three short pages shown once: what the score means, what the app watches, and privacy. */
@@ -67,21 +76,51 @@ fun OnboardingScreen(onDone: () -> Unit) {
                 BlueTextButton(stringResource(R.string.intro_skip), onDone)
             }
             Spacer(Modifier.height(48.dp))
-            Text(p.emoji, style = MaterialTheme.typography.displaySmall)
+            LineIcon(p.icon, tint = c.accentText, size = 40.dp)
             Spacer(Modifier.height(16.dp))
             Text(stringResource(p.title), style = MaterialTheme.typography.headlineMedium, color = c.textPrimary)
             Spacer(Modifier.height(16.dp))
             Text(stringResource(p.body), style = MaterialTheme.typography.bodyLarge, color = c.textSecondary)
             Spacer(Modifier.weight(1f))
+            SampleCard(page)
+            Spacer(Modifier.height(24.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 20.dp)) {
                 PAGES.indices.forEach { i ->
-                    Box(Modifier.size(8.dp).background(if (i == page) c.accent else c.track, CircleShape))
+                    Box(Modifier.size(8.dp).background(if (i == page) c.accentText else c.track, CircleShape))
                 }
             }
             PrimaryButton(
                 stringResource(if (page == PAGES.lastIndex) R.string.intro_start else R.string.intro_next),
                 onClick = { if (page == PAGES.lastIndex) onDone() else page++ },
             )
+        }
+    }
+}
+
+/** A sample of the top card, so the intro shows what the app will look like. */
+@Composable
+private fun SampleCard(page: Int) {
+    val c = LocalWbColors.current
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .background(c.page, MaterialTheme.shapes.large)
+            .padding(20.dp),
+    ) {
+        Text(stringResource(R.string.intro_card_label), style = MaterialTheme.typography.labelMedium, color = c.accentText)
+        Spacer(Modifier.height(4.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("MoonCafe_5G", style = MaterialTheme.typography.titleLarge, color = c.textPrimary)
+                Text("5GHz · " + stringResource(R.string.signal_great), style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
+                val line = when (page) {
+                    0 -> stringResource(R.string.grade_line, stringResource(R.string.grade_good), stringResource(R.string.use_good))
+                    1 -> stringResource(R.string.stability_conclusion_ok, 5)
+                    else -> stringResource(R.string.privacy_line)
+                }
+                Text(line, style = MaterialTheme.typography.titleSmall, color = if (page == 2) c.textPrimary else c.good, modifier = Modifier.padding(top = 2.dp))
+            }
+            ScoreRing(81, size = 56.dp)
         }
     }
 }

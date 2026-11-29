@@ -1,46 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Wi-Fi Best</string>
+    <string name="app_name">Bestifi</string>
 
     <!-- Permission screen -->
     <string name="perm_title">Allow access to see\nnearby Wi-Fi</string>
-    <string name="perm_body">Android protects the list of nearby Wi-Fi networks behind the location permission (and, from Android 13, the nearby devices permission), because network names and signals can reveal where you are.\n\nThis app never reads or stores your location. Everything is computed on the phone.</string>
+    <string name="perm_body">Android protects the list of nearby Wi-Fi networks behind the location permission (and, from Android 13, the nearby devices permission), because network names and signals can reveal where you are.\n\nYour location is never read or stored. Everything is computed on the phone.</string>
     <string name="perm_button">Allow</string>
-    <string name="perm_denied">Permission was denied. Please allow it in Settings.</string>
+    <string name="perm_denied">Permission was denied. Allow \'Location\' (or \'Nearby devices\') in Settings &gt; Apps &gt; Bestifi &gt; Permissions.</string>
     <string name="open_app_settings">Allow in Settings</string>
 
     <!-- Notices -->
-    <string name="location_off">Android returns no Wi-Fi list while location is off.</string>
+    <string name="location_off">Android returns no Wi-Fi list while location is off</string>
     <string name="open_location_settings">Turn on location</string>
-    <string name="wifi_off">Wi-Fi is off.</string>
+    <string name="wifi_off">Wi-Fi is off</string>
     <string name="open_wifi_settings">Turn on Wi-Fi</string>
 
     <!-- Header -->
-    <string name="scan_button">Scan again</string>
+    <string name="scan_button">Find again</string>
     <string name="scanning">Scanning…</string>
     <string name="no_results_yet">No scan results yet</string>
     <string name="age_just_now">As of just now</string>
     <string name="age_seconds">As of %1$d s ago</string>
     <string name="age_minutes">As of %1$d min ago</string>
-    <string name="scans_left_short">%1$d scans left</string>
-    <string name="cooldown_short">next scan in %1$s</string>
+    <string name="scans_left_short">%1$d searches left</string>
+    <string name="cooldown_short">you can search again in %1$s</string>
     <string name="throttle_off_short">no scan limit</string>
-    <string name="scan_refused">Android refused the scan. Try again shortly.</string>
+    <string name="scan_refused">Android refused the search. Please try again in a moment.</string>
 
     <!-- Best card -->
     <string name="hero_label">Best from where you are</string>
-    <string name="hero_connected_best">You are already on the best Wi-Fi</string>
-    <string name="hero_gap">%2$d points better than %1$s, your current Wi-Fi</string>
+    <string name="hero_connected_best">The Wi-Fi you are on is the best for this seat</string>
+    <string name="hero_gap">%1$d points better than your current Wi-Fi</string>
     <string name="hero_switch">Switch to this Wi-Fi</string>
     <string name="hero_connect">Connect to this Wi-Fi</string>
 
     <!-- List -->
     <string name="others_title">%1$d other networks</string>
-    <string name="empty_list">No Wi-Fi networks found</string>
+    <string name="empty_list">No Wi-Fi found. Move a little and look again?</string>
     <string name="hidden_network">(Hidden network)</string>
     <string name="connected">Connected</string>
     <string name="better_candidate_short">Better option available</string>
-    <string name="ap_count">%1$d APs</string>
+    <string name="ap_count">%1$d routers</string>
     <string name="score_label">pts</string>
     <string name="rank">#%1$d</string>
 
@@ -50,7 +50,7 @@
     <string name="detail_band">Band</string>
     <string name="detail_congestion">Channel congestion</string>
     <string name="detail_security">Security</string>
-    <string name="detail_weight">weight %1$d%%</string>
+    <string name="detail_weight">Impact: %1$s</string>
     <string name="points">%1$d pts</string>
     <string name="points_lost">−%1$s</string>
     <string name="detail_reasons">Why points were lost</string>
@@ -136,11 +136,9 @@
     <string name="notif_bad_text_data">Pick another Wi-Fi or use mobile data.</string>
     <string name="notify_card_title">Alert me even when the app is closed</string>
     <string name="notify_card_body">Sends a notification when a better Wi-Fi is around or your Wi-Fi has no internet. Checks when you join a Wi-Fi and every 15 minutes.</string>
-    <string name="notify_card_permission">Needs location set to “Allow all the time”. No location is read or stored.</string>
-    <string name="notify_explain_title">Please choose “Allow all the time”</string>
-    <string name="notify_explain_body">Android only lets an app see the Wi-Fi list while closed if location is set to “Allow all the time”.
-
-Please choose “Allow all the time” on the next screen. This app never reads or stores your location; everything stays on the phone.</string>
+    <string name="notify_card_permission">Needs location set to “Allow all the time”. Your location is never read or stored.</string>
+    <string name="notify_explain_title">To turn on “Better Wi-Fi alerts”</string>
+    <string name="notify_explain_body">To check nearby Wi-Fi while the app is closed, Android requires the location permission set to “Allow all the time”.\n\nTap “Continue” to open the settings screen, then choose “Allow all the time”. Your location is never read or stored, and everything is computed on the phone.</string>
     <string name="notify_explain_continue">Continue</string>
     <string name="notify_explain_cancel">Cancel</string>
     <string name="notify_denied">Alerts need “Allow all the time” and the notification permission.</string>
@@ -165,12 +163,12 @@ Please choose “Allow all the time” on the next screen. This app never reads 
     <string name="about_made_by">Made by %1$s</string>
     <string name="about_open_source">An ad-free open-source app (Apache-2.0).</string>
     <string name="about_contact">Contact</string>
-    <string name="about_contact_subject">[Wi-Fi Best] Question</string>
+    <string name="about_contact_subject">[Bestifi] Question</string>
     <string name="about_source">Source code</string>
     <string name="about_donate">Donate</string>
     <string name="about_donate_value">Buy a coffee</string>
     <string name="about_privacy_title">Privacy</string>
-    <string name="privacy_1">Never reads or stores your location (GPS). Android requires the location permission to see the Wi-Fi list.</string>
+    <string name="privacy_1">Your location is never read or stored. Android only requires the location permission because it protects the Wi-Fi list with it.</string>
     <string name="privacy_2">Measurements and seat fingerprints (nearby router signals) stay on this phone. Nothing is uploaded.</string>
     <string name="privacy_3">Connects to the Cloudflare speed test server only when you tap “Test speed” or “Compare with mobile data”.</string>
     <string name="privacy_4">Stability checks only reach your router, never the internet.</string>
@@ -183,7 +181,7 @@ Please choose “Allow all the time” on the next screen. This app never reads 
     <string name="about_help_title">Help</string>
     <string name="report_body">Tell us if something looks wrong. Diagnostics hold only the phone model, Android version, scores and counts; never network names or addresses.</string>
     <string name="report_button">Report a problem (email)</string>
-    <string name="report_subject">[Wi-Fi Best %1$s] Problem report</string>
+    <string name="report_subject">[Bestifi %1$s] Problem report</string>
     <string name="report_template">What happened?\n\nWhere? (cafe, home, subway...)\n</string>
     <string name="copy_diagnostics">Copy diagnostics</string>
     <string name="copied">Copied</string>
@@ -230,7 +228,7 @@ Please choose “Allow all the time” on the next screen. This app never reads 
     <string name="share_title">📶 Wi-Fi ranking here</string>
     <string name="share_title_seat">📶 Wi-Fi ranking at %1$s</string>
     <string name="share_line">#%1$d %2$s · %3$d pts</string>
-    <string name="share_footer">Checked with Wi-Fi Best: %1$s</string>
+    <string name="share_footer">Checked with Bestifi: %1$s</string>
     <string name="about_other_apps">Other apps</string>
 
     <!-- Intro -->
@@ -238,9 +236,44 @@ Please choose “Allow all the time” on the next screen. This app never reads 
     <string name="intro1_body">Signal, faster bands, channel crowding and security add up to a score from 0 to 100, with the reasons in plain words.</string>
     <string name="intro2_title">Find Wi-Fi that\ndoes not drop</string>
     <string name="intro2_body">The app watches whether your Wi-Fi keeps dropping and counts it in. It remembers each seat, so next time at the same place you see how it went.</string>
-    <string name="intro3_title">No location, no ads,\nno accounts</string>
-    <string name="intro3_body">Android protects the Wi-Fi list with the location permission, so the app asks for it. It never stores your location, and every record stays on the phone.</string>
+    <string name="intro3_title">No ads, no accounts,\nno stored location</string>
+    <string name="intro3_body">Android protects the Wi-Fi list with the location permission, so the app asks for it. Your location is never read or stored, and every record stays on the phone.</string>
     <string name="intro_next">Next</string>
     <string name="intro_start">Get started</string>
     <string name="intro_skip">Skip</string>
+
+    <!-- Design 2026-11 -->
+    <string name="grade_good">Good</string>
+    <string name="grade_fair">Okay</string>
+    <string name="grade_poor">Weak</string>
+    <string name="use_good">Video calls OK</string>
+    <string name="use_fair">Browsing and chat OK</string>
+    <string name="use_poor">Try another seat</string>
+    <string name="grade_line">%1$s · %2$s</string>
+    <string name="signal_great">strong signal</string>
+    <string name="signal_good">good signal</string>
+    <string name="signal_fair">fair signal</string>
+    <string name="signal_weak">weak signal</string>
+    <string name="impact_big">big impact</string>
+    <string name="impact_mid">medium impact</string>
+    <string name="impact_small">small impact</string>
+    <string name="chip_fast">Fast</string>
+    <string name="chip_quiet">Less busy</string>
+    <string name="chip_unsteady">Unsteady</string>
+    <string name="chip_weak_security">Weak security</string>
+    <string name="hero_main_reason">Main reason: %1$s</string>
+    <string name="scan_limit_explain">Android lets an app search for Wi-Fi only 4 times every 2 minutes, to save battery.</string>
+    <string name="privacy_line">Your location is never read or stored.</string>
+    <string name="notify_explain_later">Later</string>
+    <string name="detail_strengths">Strengths</string>
+    <string name="detail_weaknesses">Weak spots</string>
+    <string name="detail_more">More (formula, routers, charts)</string>
+    <string name="stability_conclusion_drops">Dropped %2$d times in the last %1$d min</string>
+    <string name="stability_conclusion_ok">No drops in the last %1$d min</string>
+    <string name="channel_conclusion_move">Suggested channel: %1$d (less busy than your %2$d)</string>
+    <string name="channel_conclusion_best">Your channel %1$d is the least busy</string>
+    <string name="channel_conclusion_quiet">Least busy channel: %1$d</string>
+    <string name="measure_faster">Faster than last time</string>
+    <string name="measure_slower">Slower than last time</string>
+    <string name="intro_card_label">Best for this seat</string>
 </resources>

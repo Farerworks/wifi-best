@@ -22,7 +22,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.farerworks.wifibest.R
 import io.github.farerworks.wifibest.scoring.ScoredNetwork
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextAlign
 import io.github.farerworks.wifibest.ui.theme.LocalWbColors
+import io.github.farerworks.wifibest.ui.theme.ScoreSmall
 import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -31,6 +36,7 @@ fun DetailSheet(
     network: ScoredNetwork,
     onDismiss: () -> Unit,
     extra: @Composable () -> Unit = {},
+    more: @Composable () -> Unit = {},
     actions: @Composable () -> Unit = {},
 ) {
     @Suppress("DEPRECATION") // The replacement is not in every Material 3 version this builds with.
@@ -41,17 +47,23 @@ fun DetailSheet(
         containerColor = LocalWbColors.current.card,
         shape = MaterialTheme.shapes.extraLarge,
     ) {
-        DetailContent(network, actions, extra)
+        DetailContent(network, actions, extra, more)
     }
 }
 
 /** The sheet's body; internal so screenshot tests can render it without the sheet animation. */
 @Composable
-internal fun DetailContent(network: ScoredNetwork, actions: @Composable () -> Unit, extra: @Composable () -> Unit = {}) {
+internal fun DetailContent(
+    network: ScoredNetwork,
+    actions: @Composable () -> Unit,
+    extra: @Composable () -> Unit = {},
+    more: @Composable () -> Unit = {},
+) {
     val c = LocalWbColors.current
     val b = network.breakdown
     val w = b.weights
     val group = network.group
+    val grade = scoreGrade(network.score)
     Column(
         Modifier
             .fillMaxWidth()
@@ -59,8 +71,8 @@ internal fun DetailContent(network: ScoredNetwork, actions: @Composable () -> Un
             .padding(horizontal = 24.dp)
             .padding(bottom = 32.dp),
     ) {
-        Text(stringResource(R.string.rank, network.rank), style = MaterialTheme.typography.titleSmall, color = c.accent)
-        Row(verticalAlignment = Alignment.Bottom) {
+        Text(stringResource(R.string.rank, network.rank), style = MaterialTheme.typography.titleSmall, color = c.accentText)
+        Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(networkName(group), style = MaterialTheme.typography.headlineMedium, color = c.textPrimary)
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -70,88 +82,149 @@ internal fun DetailContent(network: ScoredNetwork, actions: @Composable () -> Un
                         Pill(stringResource(R.string.connected), strong = true)
                     }
                 }
+                Text(
+                    stringResource(R.string.grade_line, grade.word, grade.use),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = scoreColor(network.score),
+                    modifier = Modifier.padding(top = 2.dp),
+                )
             }
-            ScoreText(network.score, big = true)
+            Spacer(Modifier.width(12.dp))
+            ScoreRing(network.score)
         }
         Spacer(Modifier.height(20.dp))
         actions()
 
-        Divider()
-        Heading(stringResource(R.string.detail_score_breakdown))
-        SubScoreRow(stringResource(R.string.detail_signal), b.rssiScore, w.rssi)
-        SubScoreRow(stringResource(R.string.detail_band), b.bandScore, w.band)
-        SubScoreRow(stringResource(R.string.detail_congestion), b.congestionScore, w.congestion)
-        SubScoreRow(stringResource(R.string.detail_security), b.securityScore, w.security)
-        b.stabilityScore?.let {
-            val label = stringResource(R.string.stability_title) +
-                if (b.stability?.fromHistory == true) " " + stringResource(R.string.history_stability_suffix) else ""
-            SubScoreRow(label, it, w.stability)
+        // Strengths and weak spots: each part as a short bar, with its weight in words.
+        val stabilityLabel = stringResource(R.string.stability_title) +
+            if (b.stability?.fromHistory == true) " " + stringResource(R.string.history_stability_suffix) else ""
+        val parts = buildList {
+            add(Part(stringResource(R.string.detail_signal), b.rssiScore, w.rssi))
+            add(Part(stringResource(R.string.detail_band), b.bandScore, w.band))
+            add(Part(stringResource(R.string.detail_congestion), b.congestionScore, w.congestion))
+            add(Part(stringResource(R.string.detail_security), b.securityScore, w.security))
+            b.stabilityScore?.let { add(Part(stabilityLabel, it, w.stability)) }
+        }
+        val (good, weak) = parts.partition { it.score >= 75 }
+        if (good.isNotEmpty()) {
+            Divider()
+            Heading(stringResource(R.string.detail_strengths))
+            good.sortedByDescending { it.weight }.forEach { PartRow(it) }
+        }
+        if (weak.isNotEmpty()) {
+            Divider()
+            Heading(stringResource(R.string.detail_weaknesses))
+            weak.sortedByDescending { it.weight }.forEach { PartRow(it) }
         }
 
-        val extraShown = network.group.isConnected
-        if (extraShown) {
+        if (network.group.isConnected) {
             Divider()
             extra()
         }
 
-        Divider()
-        Heading(stringResource(R.string.detail_reasons))
-        if (network.penalties.isEmpty()) {
-            Text(stringResource(R.string.detail_no_reasons), style = MaterialTheme.typography.bodyMedium, color = c.good)
-        } else {
-            val text = penaltyText()
-            network.penalties.forEach {
+        Divider(bottom = 0.dp)
+        Collapsible(stringResource(R.string.detail_more)) {
+            Spacer(Modifier.height(8.dp))
+            Heading(stringResource(R.string.detail_reasons))
+            if (network.penalties.isEmpty()) {
+                Text(stringResource(R.string.detail_no_reasons), style = MaterialTheme.typography.bodyMedium, color = c.good)
+            } else {
+                val text = penaltyText()
+                network.penalties.forEach {
+                    InfoRow(
+                        label = text.describe(it),
+                        value = stringResource(R.string.points_lost, "%.1f".format(it.pointsLost)),
+                        valueColor = c.poor,
+                    )
+                }
+            }
+
+            Divider()
+            Heading(stringResource(R.string.detail_congestion))
+            val load = "%.2f".format(b.congestion.load).trimEnd('0').trimEnd('.')
+            Text(
+                stringResource(
+                    R.string.detail_congestion_basis,
+                    b.congestion.sameChannelCount,
+                    b.congestion.adjacentChannelCount,
+                    load,
+                    b.congestionScore.roundToInt(),
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+                color = c.textPrimary,
+            )
+            Text(
+                stringResource(R.string.detail_congestion_basis_note),
+                style = MaterialTheme.typography.bodySmall,
+                color = c.textTertiary,
+                modifier = Modifier.padding(top = 6.dp),
+            )
+
+            Divider()
+            Heading(stringResource(R.string.detail_access_points_count, group.apCount))
+            group.accessPoints.sortedByDescending { it.rssiDbm }.forEach { ap ->
+                val tags = buildList {
+                    if (ap.bssid == network.bestAccessPoint.bssid && group.apCount > 1) add(stringResource(R.string.detail_best_ap))
+                    if (ap.isConnected) add(stringResource(R.string.connected))
+                }
                 InfoRow(
-                    label = text.describe(it),
-                    value = stringResource(R.string.points_lost, "%.1f".format(it.pointsLost)),
-                    valueColor = c.poor,
+                    label = stringResource(R.string.detail_ap_label, ap.band.label, ap.channel) +
+                        tags.joinToString("") { " · $it" },
+                    sub = "${ap.bssid} · ${ap.security.name}",
+                    value = "${ap.rssiDbm}dBm",
                 )
             }
-        }
 
-        Divider()
-        Heading(stringResource(R.string.detail_congestion))
-        val load = "%.2f".format(b.congestion.load).trimEnd('0').trimEnd('.')
-        Text(
-            stringResource(
-                R.string.detail_congestion_basis,
-                b.congestion.sameChannelCount,
-                b.congestion.adjacentChannelCount,
-                load,
-                b.congestionScore.roundToInt(),
-            ),
-            style = MaterialTheme.typography.bodyMedium,
-            color = c.textPrimary,
-        )
-        Text(
-            stringResource(R.string.detail_congestion_basis_note),
-            style = MaterialTheme.typography.bodySmall,
-            color = c.textTertiary,
-            modifier = Modifier.padding(top = 6.dp),
-        )
-
-        Divider()
-        Heading(stringResource(R.string.detail_access_points_count, group.apCount))
-        group.accessPoints.sortedByDescending { it.rssiDbm }.forEach { ap ->
-            val tags = buildList {
-                if (ap.bssid == network.bestAccessPoint.bssid && group.apCount > 1) add(stringResource(R.string.detail_best_ap))
-                if (ap.isConnected) add(stringResource(R.string.connected))
+            if (network.group.isConnected) {
+                Divider()
+                more()
             }
-            InfoRow(
-                label = stringResource(R.string.detail_ap_label, ap.band.label, ap.channel) +
-                    tags.joinToString("") { " · $it" },
-                sub = "${ap.bssid} · ${ap.security.name}",
-                value = "${ap.rssiDbm}dBm",
-            )
         }
     }
 }
 
+private data class Part(val label: String, val score: Double, val weight: Double)
+
+/** Name and weight on the left, a 0-100 bar and the points on the right. */
 @Composable
-private fun Divider() {
+private fun PartRow(p: Part) {
+    val c = LocalWbColors.current
+    val score = p.score.roundToInt()
+    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(p.label, style = MaterialTheme.typography.bodyMedium, color = c.textPrimary)
+            Text(impactWord(p.weight), style = MaterialTheme.typography.bodySmall, color = c.textTertiary)
+        }
+        Box(
+            Modifier
+                .width(88.dp)
+                .height(6.dp)
+                .clip(CircleShape)
+                .background(c.track),
+        ) {
+            Box(
+                Modifier
+                    .fillMaxWidth((score / 100f).coerceIn(0.02f, 1f))
+                    .height(6.dp)
+                    .clip(CircleShape)
+                    .background(scoreColor(score)),
+            )
+        }
+        Text(
+            "$score",
+            style = ScoreSmall.copy(fontSize = MaterialTheme.typography.titleSmall.fontSize),
+            color = scoreColor(score),
+            textAlign = TextAlign.End,
+            modifier = Modifier.width(40.dp),
+        )
+    }
+}
+
+@Composable
+private fun Divider(bottom: androidx.compose.ui.unit.Dp = 20.dp) {
     Spacer(
         Modifier
-            .padding(vertical = 20.dp)
+            .padding(top = 20.dp, bottom = bottom)
             .fillMaxWidth()
             .height(1.dp)
             .background(LocalWbColors.current.track),
@@ -165,15 +238,5 @@ private fun Heading(text: String) {
         style = MaterialTheme.typography.titleMedium,
         color = LocalWbColors.current.textPrimary,
         modifier = Modifier.padding(bottom = 4.dp),
-    )
-}
-
-@Composable
-private fun SubScoreRow(label: String, score: Double, weight: Double) {
-    InfoRow(
-        label = label,
-        sub = stringResource(R.string.detail_weight, (weight * 100).roundToInt()),
-        value = stringResource(R.string.points, score.roundToInt()),
-        valueColor = scoreColor(score.roundToInt()),
     )
 }

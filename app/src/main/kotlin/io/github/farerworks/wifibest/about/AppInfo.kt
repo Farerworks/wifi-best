@@ -25,7 +25,7 @@ data class LicenseEntry(val name: String, val license: String, val url: String)
 
 object Licenses {
     val ENTRIES = listOf(
-        LicenseEntry("Wi-Fi Best (this app)", "Apache License 2.0", AppInfo.SOURCE_URL),
+        LicenseEntry("Bestifi (this app)", "Apache License 2.0", AppInfo.SOURCE_URL),
         LicenseEntry("Pretendard", "SIL Open Font License 1.1", "https://github.com/orioncactus/pretendard"),
         LicenseEntry("Kotlin, kotlinx.coroutines", "Apache License 2.0", "https://github.com/JetBrains/kotlin"),
         LicenseEntry("AndroidX (Core, Activity, Lifecycle)", "Apache License 2.0", "https://developer.android.com/jetpack/androidx"),
@@ -44,7 +44,7 @@ object Diagnostics {
         val result = state.result
         val connected = result?.connected
         val lines = mutableListOf(
-            "Wi-Fi Best $appVersion",
+            "Bestifi $appVersion",
             "Android $androidVersion (API $sdkInt), $device",
             "permissions=${state.permissionsGranted} location=${state.locationEnabled} wifi=${state.wifiEnabled}",
             "throttle=${state.systemThrottleEnabled} scansLeft=${state.scansLeft} resultsAgeMs=${state.resultsAgeMs}",

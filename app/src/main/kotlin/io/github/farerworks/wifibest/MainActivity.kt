@@ -105,10 +105,10 @@ class MainActivity : ComponentActivity(), MainActions, AboutActions {
                             onOpenWifiSettings = ::openWifiSettings,
                         )
                     },
-                    detailExtra = { network ->
-                        ComparisonSection(state.result, network)
-                        HomeSection(state.result, network)
+                    detailExtra = { network -> ComparisonSection(state.result, network) },
+                    detailMore = {
                         StabilitySection(state)
+                        HomeSection(state.result, it)
                     },
                 )
                 if (showBackgroundExplain.value) {
@@ -125,7 +125,7 @@ class MainActivity : ComponentActivity(), MainActions, AboutActions {
                         },
                         dismissButton = {
                             TextButton(onClick = { showBackgroundExplain.value = false }) {
-                                Text(stringResource(R.string.notify_explain_cancel))
+                                Text(stringResource(R.string.notify_explain_later))
                             }
                         },
                     )
@@ -244,7 +244,7 @@ class MainActivity : ComponentActivity(), MainActions, AboutActions {
 
     override fun copyText(text: String) {
         val clipboard = getSystemService(android.content.ClipboardManager::class.java)
-        clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Wi-Fi Best", text))
+        clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Bestifi", text))
         android.widget.Toast.makeText(this, R.string.copied, android.widget.Toast.LENGTH_SHORT).show()
     }
 

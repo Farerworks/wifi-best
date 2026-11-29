@@ -139,10 +139,10 @@ class ScreenshotTest {
                     DetailContent(
                         network,
                         actions = { DetailActions(network, state, onConnect = {}, onMeasure = {}, onCompareData = {}, onOpenWifiSettings = {}) },
-                        extra = {
-                            io.github.farerworks.wifibest.ui.ComparisonSection(state.result, network)
-                            io.github.farerworks.wifibest.ui.HomeSection(state.result, network)
+                        extra = { io.github.farerworks.wifibest.ui.ComparisonSection(state.result, network) },
+                        more = {
                             io.github.farerworks.wifibest.ui.StabilitySection(state)
+                            io.github.farerworks.wifibest.ui.HomeSection(state.result, network)
                         },
                     )
                 }

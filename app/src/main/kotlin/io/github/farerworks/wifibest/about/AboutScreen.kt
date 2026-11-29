@@ -43,6 +43,10 @@ import io.github.farerworks.wifibest.ui.BlueTextButton
 import io.github.farerworks.wifibest.ui.SecondaryButton
 import io.github.farerworks.wifibest.ui.SectionTitle
 import io.github.farerworks.wifibest.ui.WbCard
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import io.github.farerworks.wifibest.ui.LineIcon
 import io.github.farerworks.wifibest.ui.theme.LocalWbColors
 
 /** What the about screen asks the activity to do. */
@@ -81,7 +85,7 @@ fun AboutScreen(state: MainUiState, actions: AboutActions, onBack: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                BlueTextButton("← " + stringResource(R.string.back), onBack)
+                BlueTextButton(stringResource(R.string.back), onBack, icon = Icons.AutoMirrored.Rounded.ArrowBack)
             }
 
             // Who made it
@@ -227,7 +231,7 @@ private fun LinkRow(label: String, value: String, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(label, style = MaterialTheme.typography.bodyMedium, color = c.textSecondary, modifier = Modifier.weight(1f))
-        Text(value, style = MaterialTheme.typography.titleSmall, color = c.accent)
+        Text(value, style = MaterialTheme.typography.titleSmall, color = c.accentText)
     }
 }
 
@@ -242,7 +246,7 @@ private fun MenuRow(label: String, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(label, style = MaterialTheme.typography.titleSmall, color = c.textPrimary, modifier = Modifier.weight(1f))
-        Text("›", style = MaterialTheme.typography.titleMedium, color = c.textTertiary)
+        LineIcon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, tint = c.textTertiary)
     }
 }
 

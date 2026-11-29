@@ -180,7 +180,7 @@ fun ScoringResult.showSeoulTip(): Boolean {
 fun SeoulTip() {
     val c = LocalWbColors.current
     WbCard(padding = 16.dp) {
-        Text(stringResource(R.string.tip_seoul_title), style = MaterialTheme.typography.titleSmall, color = c.accent)
+        Text(stringResource(R.string.tip_seoul_title), style = MaterialTheme.typography.titleSmall, color = c.accentText)
         Spacer(Modifier.height(4.dp))
         Text(stringResource(R.string.tip_seoul_body), style = MaterialTheme.typography.bodyMedium, color = c.textPrimary)
     }

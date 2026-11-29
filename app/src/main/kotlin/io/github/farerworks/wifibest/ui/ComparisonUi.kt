@@ -19,6 +19,9 @@ import io.github.farerworks.wifibest.scoring.DifferenceText
 import io.github.farerworks.wifibest.scoring.NetworkComparer
 import io.github.farerworks.wifibest.scoring.ScoredNetwork
 import io.github.farerworks.wifibest.scoring.ScoringResult
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Build
+import androidx.compose.material.icons.rounded.Check
 import io.github.farerworks.wifibest.ui.theme.LocalWbColors
 import kotlin.math.roundToInt
 
@@ -48,7 +51,7 @@ fun ComparisonLines(comparison: Comparison, max: Int = 3) {
     Column {
         comparison.bestIsBetter.take(max).forEach { d ->
             Row(Modifier.padding(vertical = 3.dp)) {
-                Text("✓", style = MaterialTheme.typography.bodyMedium, color = c.accent)
+                LineIcon(Icons.Rounded.Check, tint = c.accentText, size = 18.dp, modifier = Modifier.padding(top = 2.dp))
                 Spacer(Modifier.width(8.dp))
                 Text(text.describe(d, now), style = MaterialTheme.typography.bodyMedium, color = c.textPrimary)
             }
@@ -81,7 +84,7 @@ fun ComparisonSection(result: ScoringResult?, network: ScoredNetwork) {
             InfoRow(
                 label = text.describe(d, stringResource(R.string.compare_other_now)),
                 value = stringResource(R.string.points_gained, d.impact.roundToInt().coerceAtLeast(1)),
-                valueColor = c.accent,
+                valueColor = c.accentText,
             )
         }
         if (comparison.currentIsBetter.isNotEmpty()) {
@@ -121,7 +124,7 @@ fun HomeSection(result: ScoringResult?, network: ScoredNetwork) {
         Spacer(Modifier.height(8.dp))
         tips.forEach { tip ->
             Row(Modifier.padding(vertical = 4.dp)) {
-                Text("💡", style = MaterialTheme.typography.bodyMedium)
+                LineIcon(Icons.Rounded.Build, tint = c.textSecondary, size = 18.dp, modifier = Modifier.padding(top = 2.dp))
                 Spacer(Modifier.width(8.dp))
                 Text(text.describe(tip), style = MaterialTheme.typography.bodyMedium, color = c.textPrimary)
             }

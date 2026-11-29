@@ -26,7 +26,33 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.KeyboardArrowUp
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.sp
 import io.github.farerworks.wifibest.ui.theme.LocalWbColors
+import io.github.farerworks.wifibest.ui.theme.ScoreBig
 
 /** White rounded card on the grey page. */
 @Composable
@@ -70,7 +96,7 @@ fun SecondaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modi
         shape = MaterialTheme.shapes.medium,
         colors = ButtonDefaults.buttonColors(
             containerColor = c.accentSoft,
-            contentColor = c.accent,
+            contentColor = c.accentText,
             disabledContainerColor = c.track,
             disabledContentColor = c.textTertiary,
         ),
@@ -81,10 +107,92 @@ fun SecondaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modi
 }
 
 @Composable
-fun BlueTextButton(text: String, onClick: () -> Unit, enabled: Boolean = true) {
+fun BlueTextButton(text: String, onClick: () -> Unit, enabled: Boolean = true, icon: ImageVector? = null) {
     val c = LocalWbColors.current
+    val color = if (enabled) c.accentText else c.textTertiary
     TextButton(onClick = onClick, enabled = enabled) {
-        Text(text, style = MaterialTheme.typography.labelMedium, color = if (enabled) c.accent else c.textTertiary)
+        if (icon != null) {
+            LineIcon(icon, tint = color, size = 18.dp)
+            Spacer(Modifier.width(6.dp))
+        }
+        Text(text, style = MaterialTheme.typography.labelMedium, color = color)
+    }
+}
+
+/**
+ * The score as a ring filled to the score, in the score colour, with the number inside.
+ * Fills from 0 over 600 ms when first shown and when the score changes; with system animations
+ * off, Compose skips straight to the end.
+ */
+@Composable
+fun ScoreRing(score: Int, modifier: Modifier = Modifier, size: Dp = 64.dp) {
+    val c = LocalWbColors.current
+    val color = scoreColor(score)
+    val progress = remember { Animatable(0f) }
+    LaunchedEffect(score) { progress.animateTo(score / 100f, tween(600, easing = FastOutSlowInEasing)) }
+    Box(modifier.size(size).semantics(mergeDescendants = true) {}, contentAlignment = Alignment.Center) {
+        Canvas(Modifier.size(size)) {
+            val stroke = this.size.minDimension * 0.1f
+            val inset = stroke / 2
+            val arcSize = Size(this.size.width - stroke, this.size.height - stroke)
+            drawArc(c.track, 0f, 360f, false, Offset(inset, inset), arcSize, style = Stroke(stroke))
+            drawArc(color, -90f, 360f * progress.value, false, Offset(inset, inset), arcSize, style = Stroke(stroke, cap = StrokeCap.Round))
+        }
+        Text("$score", style = ScoreBig.copy(fontSize = (size.value * 0.4f).sp, lineHeight = (size.value * 0.46f).sp), color = color)
+    }
+}
+
+/** Small summary tag on a list row, e.g. "빠름". */
+@Composable
+fun Chip(text: String, color: androidx.compose.ui.graphics.Color? = null) {
+    val c = LocalWbColors.current
+    Text(
+        text,
+        style = MaterialTheme.typography.labelSmall,
+        color = color ?: c.textSecondary,
+        modifier = Modifier
+            .background(c.page, MaterialTheme.shapes.small)
+            .padding(horizontal = 7.dp, vertical = 2.dp),
+    )
+}
+
+/** Empty and error states share one frame: icon, one line of reason, one button. */
+@Composable
+fun EmptyState(icon: ImageVector, message: String, actionLabel: String?, onAction: () -> Unit = {}, extra: String? = null) {
+    val c = LocalWbColors.current
+    WbCard(padding = 24.dp) {
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+            LineIcon(icon, tint = c.textTertiary, size = 48.dp)
+            Spacer(Modifier.height(12.dp))
+            Text(message, style = MaterialTheme.typography.titleSmall, color = c.textPrimary, textAlign = TextAlign.Center)
+            if (extra != null) {
+                Spacer(Modifier.height(4.dp))
+                Text(extra, style = MaterialTheme.typography.bodySmall, color = c.textTertiary, textAlign = TextAlign.Center)
+            }
+            if (actionLabel != null) {
+                Spacer(Modifier.height(16.dp))
+                SecondaryButton(actionLabel, onAction)
+            }
+        }
+    }
+}
+
+/** "자세히" row that unfolds its content: the honest numbers stay, folded away. */
+@Composable
+fun Collapsible(title: String, content: @Composable ColumnScope.() -> Unit) {
+    val c = LocalWbColors.current
+    var open by rememberSaveable { mutableStateOf(false) }
+    Column(Modifier.fillMaxWidth()) {
+        Row(
+            Modifier.fillMaxWidth().clickable { open = !open }.padding(vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(title, style = MaterialTheme.typography.titleSmall, color = c.accentText, modifier = Modifier.weight(1f))
+            LineIcon(if (open) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown, tint = c.accentText)
+        }
+        AnimatedVisibility(open, enter = expandVertically(tween(200)) + fadeIn(tween(200)), exit = shrinkVertically(tween(200)) + fadeOut(tween(200))) {
+            Column(content = content)
+        }
     }
 }
 
@@ -128,7 +236,7 @@ fun SignalBars(score: Double, modifier: Modifier = Modifier, size: Dp = 22.dp) {
             for (i in 0 until 4) {
                 val h = this.size.height * (0.3f + 0.7f * (i + 1) / 4f)
                 drawRoundRect(
-                    color = if (i < filled) c.accent else c.track,
+                    color = if (i < filled) c.accentText else c.track,
                     topLeft = Offset(i * (barW + gap), this.size.height - h),
                     size = Size(barW, h),
                     cornerRadius = CornerRadius(barW / 3),
@@ -145,7 +253,7 @@ fun Pill(text: String, strong: Boolean = false) {
     Text(
         text,
         style = MaterialTheme.typography.labelSmall,
-        color = if (strong) c.accent else c.textSecondary,
+        color = if (strong) c.accentText else c.textSecondary,
         modifier = Modifier
             .background(if (strong) c.accentSoft else c.page, MaterialTheme.shapes.small)
             .padding(horizontal = 8.dp, vertical = 3.dp),

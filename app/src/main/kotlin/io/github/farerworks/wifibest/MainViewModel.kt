@@ -56,6 +56,8 @@ data class MainUiState(
     val measuring: Boolean = false,
     /** Result of the speed test run in this session, keyed like [lastMeasurements]. */
     val sessionResult: Pair<String, SpeedResult>? = null,
+    /** Download speed stored for that network before this session's test, to say faster or slower. */
+    val previousMbps: Double? = null,
     /** Live record of the connected Wi-Fi. */
     val monitor: MonitorState = MonitorState(),
     /** Stability of the connected Wi-Fi so far; [StabilityStats.isReliable] is false for the first 30 s. */
@@ -226,7 +228,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun measure(network: ScoredNetwork) {
         val connectedAp = network.group.accessPoints.firstOrNull { it.isConnected } ?: return
         if (_state.value.measuring) return
-        _state.update { it.copy(measuring = true, sessionResult = null) }
+        val before = _state.value.lastMeasurements[network.group.key]?.downloadMbps
+        _state.update { it.copy(measuring = true, sessionResult = null, previousMbps = before) }
         viewModelScope.launch {
             val result = speedTester.run()
             if (result.downloadMbps != null || result.pingMs != null) {

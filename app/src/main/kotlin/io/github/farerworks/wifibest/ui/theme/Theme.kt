@@ -26,9 +26,9 @@ import androidx.compose.ui.unit.sp
 import io.github.farerworks.wifibest.R
 
 /*
- * Visual style: a white (or near-black) page of rounded cards, one blue accent, large bold
- * headings, grey secondary text and one full-width main button per screen. The palette is the
- * app's own. Font: Pretendard (SIL Open Font License, see third_party/pretendard).
+ * Visual style (docs/design/DIRECTION.md): a light grey (or near-black) page of rounded cards,
+ * two colours only (cobalt blue and a deep ink), plus the three score colours. Large bold
+ * headings, grey secondary text and one full-width main button per screen. Font: Pretendard (SIL Open Font License, see third_party/pretendard).
  */
 
 val Pretendard = FontFamily(
@@ -46,7 +46,10 @@ data class WbColors(
     val textPrimary: Color,
     val textSecondary: Color,
     val textTertiary: Color,
+    /** Background of the main buttons; white text sits on it. */
     val accent: Color,
+    /** Blue text and small blue marks on the page or a card (lighter in dark mode for contrast). */
+    val accentText: Color,
     val accentSoft: Color,
     val onAccent: Color,
     val track: Color,
@@ -58,11 +61,12 @@ data class WbColors(
 private val Light = WbColors(
     page = Color(0xFFF3F4F6),
     card = Color(0xFFFFFFFF),
-    textPrimary = Color(0xFF17191C),
+    textPrimary = Color(0xFF141C2E),
     textSecondary = Color(0xFF5B6470),
     textTertiary = Color(0xFF9199A3),
-    accent = Color(0xFF2C6BEE),
-    accentSoft = Color(0xFFEAF1FE),
+    accent = Color(0xFF2150D8),
+    accentText = Color(0xFF2150D8),
+    accentSoft = Color(0xFFE8EEFC),
     onAccent = Color(0xFFFFFFFF),
     track = Color(0xFFE3E6EA),
     good = Color(0xFF12A150),
@@ -76,8 +80,9 @@ private val Dark = WbColors(
     textPrimary = Color(0xFFF1F3F5),
     textSecondary = Color(0xFFA3ABB5),
     textTertiary = Color(0xFF6B737D),
-    accent = Color(0xFF4C8DFF),
-    accentSoft = Color(0xFF1C2A45),
+    accent = Color(0xFF3D6BEB),
+    accentText = Color(0xFF7FA2F7),
+    accentSoft = Color(0xFF1A2747),
     onAccent = Color(0xFFFFFFFF),
     track = Color(0xFF2D3036),
     good = Color(0xFF3DD68C),
@@ -116,6 +121,10 @@ private val AppTypography = Typography(
     labelMedium = style(13, FontWeight.SemiBold, 18),
     labelSmall = style(12, FontWeight.SemiBold, 16),
 )
+
+/** Score numbers: fixed-width digits so a changing score does not shift the layout. */
+val ScoreBig = TextStyle(fontFamily = Pretendard, fontSize = 40.sp, fontWeight = FontWeight.Bold, lineHeight = 44.sp, fontFeatureSettings = "tnum")
+val ScoreSmall = TextStyle(fontFamily = Pretendard, fontSize = 20.sp, fontWeight = FontWeight.Bold, lineHeight = 28.sp, fontFeatureSettings = "tnum")
 
 private val AppShapes = Shapes(
     small = RoundedCornerShape(8.dp),

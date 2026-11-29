@@ -20,6 +20,11 @@ import io.github.farerworks.wifibest.measure.MeasurementText
 import io.github.farerworks.wifibest.measure.MeasurementText.AgeUnit
 import io.github.farerworks.wifibest.measure.SpeedResult
 import io.github.farerworks.wifibest.scoring.ScoredNetwork
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import io.github.farerworks.wifibest.ui.theme.LocalWbColors
 
 /** "지난 실측: 85 Mbps (3일 전)", or null when there is no stored download speed. */
@@ -36,9 +41,9 @@ fun lastMeasurementText(m: Measurement?, nowMs: Long = System.currentTimeMillis(
     return stringResource(R.string.last_measured, MeasurementText.mbps(mbps), ago)
 }
 
-/** Speed test result as two big numbers, or the failure message. */
+/** Speed test result as two big numbers counting up, or the failure message. */
 @Composable
-private fun SpeedResultBox(result: SpeedResult) {
+private fun SpeedResultBox(result: SpeedResult, previousMbps: Double?) {
     val c = LocalWbColors.current
     if (result.downloadMbps == null && result.pingMs == null) {
         Text(stringResource(R.string.measure_failed), style = MaterialTheme.typography.bodyMedium, color = c.poor)
@@ -50,12 +55,24 @@ private fun SpeedResultBox(result: SpeedResult) {
             .background(c.page, MaterialTheme.shapes.medium)
             .padding(16.dp),
     ) {
-        Stat(
-            stringResource(R.string.measure_download),
-            result.downloadMbps?.let { MeasurementText.mbps(it) } ?: stringResource(R.string.measure_unknown),
-            "Mbps",
-            Modifier.weight(1f),
-        )
+        val mbps = result.downloadMbps
+        val shown = remember(result) { Animatable(0f) }
+        LaunchedEffect(result) { if (mbps != null) shown.animateTo(mbps.toFloat(), tween(800, easing = FastOutSlowInEasing)) }
+        Column(Modifier.weight(1f)) {
+            Stat(
+                stringResource(R.string.measure_download),
+                if (mbps != null) MeasurementText.mbps(shown.value.toDouble()) else stringResource(R.string.measure_unknown),
+                "Mbps",
+                Modifier,
+            )
+            if (mbps != null && previousMbps != null && previousMbps > 0) {
+                val ratio = mbps / previousMbps
+                when {
+                    ratio >= 1.1 -> Text(stringResource(R.string.measure_faster), style = MaterialTheme.typography.bodySmall, color = c.good)
+                    ratio <= 0.9 -> Text(stringResource(R.string.measure_slower), style = MaterialTheme.typography.bodySmall, color = c.fair)
+                }
+            }
+        }
         Stat(
             stringResource(R.string.measure_latency),
             result.pingMs?.toString() ?: stringResource(R.string.measure_unknown),
@@ -98,7 +115,7 @@ fun DetailActions(
         }
         if (network.group.isConnected) {
             state.sessionResult?.takeIf { it.first == network.group.key }?.let { (_, result) ->
-                SpeedResultBox(result)
+                SpeedResultBox(result, state.previousMbps)
                 Spacer(Modifier.height(12.dp))
             }
             PrimaryButton(
@@ -106,6 +123,13 @@ fun DetailActions(
                 onClick = { onMeasure(network) },
                 enabled = !state.measuring,
             )
+            if (state.measuring) {
+                androidx.compose.material3.LinearProgressIndicator(
+                    color = c.accent,
+                    trackColor = c.track,
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                )
+            }
             Note(stringResource(R.string.measure_note))
             Spacer(Modifier.height(12.dp))
             DataCompareBlock(network, state, onCompareData, onOpenWifiSettings)

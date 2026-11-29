@@ -18,15 +18,30 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.farerworks.wifibest.R
 import io.github.farerworks.wifibest.scoring.ScoredNetwork
+import io.github.farerworks.wifibest.scoring.Penalty
 import io.github.farerworks.wifibest.ui.theme.LocalWbColors
+import io.github.farerworks.wifibest.ui.theme.ScoreBig
+import io.github.farerworks.wifibest.ui.theme.ScoreSmall
 
-/** "5GHz · AP 3개 · -52dBm" */
+/** "5GHz · 신호 좋음 · 공유기 3대": words, not dBm; the numbers stay in the detail sheet. */
 @Composable
 fun networkSubtitle(network: ScoredNetwork): String {
-    val parts = mutableListOf(network.bestAccessPoint.band.label)
+    val parts = mutableListOf(network.bestAccessPoint.band.label, signalWord(network.breakdown.rssiScore))
     if (network.group.apCount > 1) parts += stringResource(R.string.ap_count, network.group.apCount)
-    parts += "${network.group.strongest.rssiDbm}dBm"
     return parts.joinToString(" · ")
+}
+
+/** Up to two short tags for a list row: what stands out about this network. */
+@Composable
+fun summaryChips(network: ScoredNetwork): List<Pair<String, androidx.compose.ui.graphics.Color?>> {
+    val c = LocalWbColors.current
+    val b = network.breakdown
+    val tags = mutableListOf<Pair<String, androidx.compose.ui.graphics.Color?>>()
+    if (network.penalties.any { it is Penalty.FrequentDrops || it is Penalty.LostChecks }) tags += stringResource(R.string.chip_unsteady) to c.poor
+    if (network.penalties.any { it is Penalty.NoEncryption || it is Penalty.LegacyEncryption }) tags += stringResource(R.string.chip_weak_security) to c.fair
+    if (b.bandScore >= 80 && b.rssiScore >= 50) tags += stringResource(R.string.chip_fast) to null
+    if (b.congestionScore >= 80) tags += stringResource(R.string.chip_quiet) to null
+    return tags.take(2)
 }
 
 /** One row of the ranked list: signal bars, name, details on the left; score on the right. */
@@ -38,11 +53,12 @@ fun NetworkRow(
     onClick: () -> Unit,
     /** Stability status, shown for the connected network. */
     stability: Note? = null,
+    modifier: Modifier = Modifier,
 ) {
     val c = LocalWbColors.current
     val group = network.group
     Row(
-        Modifier
+        modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
             .padding(horizontal = 20.dp, vertical = 14.dp),
@@ -69,6 +85,12 @@ fun NetworkRow(
                 if (group.isConnected) Pill(stringResource(R.string.connected), strong = true)
             }
             Text(networkSubtitle(network), style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
+            val chips = summaryChips(network)
+            if (chips.isNotEmpty()) {
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.padding(top = 3.dp)) {
+                    chips.forEach { (text, color) -> Chip(text, color) }
+                }
+            }
             if (stability != null) {
                 Text(stability.text, style = MaterialTheme.typography.bodySmall, color = stability.color, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
@@ -98,7 +120,7 @@ fun ScoreText(score: Int, big: Boolean = false) {
     Row(verticalAlignment = Alignment.Bottom) {
         Text(
             "$score",
-            style = if (big) MaterialTheme.typography.displaySmall else MaterialTheme.typography.titleLarge,
+            style = if (big) ScoreBig else ScoreSmall,
             color = scoreColor(score),
         )
         Text(

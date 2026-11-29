@@ -44,6 +44,14 @@ import io.github.farerworks.wifibest.scoring.Band
 import io.github.farerworks.wifibest.ui.BlueTextButton
 import io.github.farerworks.wifibest.ui.SectionTitle
 import io.github.farerworks.wifibest.ui.WbCard
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import io.github.farerworks.wifibest.ui.theme.LocalWbColors
 
 /** Tools for people who want more than the score: the channel picture and a live signal meter. */
@@ -65,7 +73,7 @@ fun AdvancedScreen(state: MainUiState, onBack: () -> Unit) {
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            BlueTextButton("← " + stringResource(R.string.back), onBack)
+            BlueTextButton(stringResource(R.string.back), onBack, icon = Icons.AutoMirrored.Rounded.ArrowBack)
             Text(stringResource(R.string.advanced_title), style = MaterialTheme.typography.headlineSmall, color = c.textPrimary)
 
             SeatFinder(state)
@@ -91,6 +99,8 @@ fun AdvancedScreen(state: MainUiState, onBack: () -> Unit) {
                 if (aps.isEmpty()) {
                     Text(stringResource(R.string.channel_graph_empty), style = MaterialTheme.typography.bodyMedium, color = c.textTertiary)
                 } else {
+                    ChannelConclusion(aps, band)
+                    Spacer(Modifier.height(8.dp))
                     ChannelGraph(aps, band)
                 }
                 Text(
@@ -102,6 +112,42 @@ fun AdvancedScreen(state: MainUiState, onBack: () -> Unit) {
             }
         }
     }
+}
+
+/** Channels worth suggesting: the three that do not overlap on 2.4 GHz, the common ones elsewhere. */
+private fun candidates(band: Band) = when (band) {
+    Band.GHZ_2_4 -> listOf(1, 6, 11)
+    Band.GHZ_5 -> listOf(36, 40, 44, 48, 149, 153, 157, 161)
+    Band.GHZ_6 -> listOf(5, 21, 37, 53, 69, 85, 101, 117)
+}
+
+/**
+ * How busy a channel is: each access point counts by how close it sits, weighted by signal so a
+ * faint far-away router matters less. On 2.4 GHz, channels within 4 of each other overlap.
+ */
+internal fun channelLoad(channel: Int, aps: List<AccessPoint>, band: Band): Double = aps.sumOf { ap ->
+    val gap = kotlin.math.abs(ap.channel - channel)
+    val overlap = if (band == Band.GHZ_2_4) (1.0 - gap / 5.0).coerceAtLeast(0.0) else if (gap < 4) 1.0 else 0.0
+    val strength = ((ap.rssiDbm + 95).coerceIn(0, 65)) / 65.0
+    overlap * (0.3 + 0.7 * strength)
+}
+
+/** The graph's conclusion in one line: the least busy channel, compared with the connected one. */
+@Composable
+private fun ChannelConclusion(aps: List<AccessPoint>, band: Band) {
+    val c = LocalWbColors.current
+    val connected = aps.firstOrNull { it.isConnected }
+    // Leave the connected router itself out, so its own signal does not make its channel look busy.
+    val others = aps.filter { it.bssid != connected?.bssid }
+    val best = candidates(band).minByOrNull { channelLoad(it, others, band) } ?: return
+    val text = when {
+        connected == null -> stringResource(R.string.channel_conclusion_quiet, best)
+        connected.channel == best ||
+            channelLoad(connected.channel, others, band) <= channelLoad(best, others, band) + 0.3 ->
+            stringResource(R.string.channel_conclusion_best, connected.channel)
+        else -> stringResource(R.string.channel_conclusion_move, best, connected.channel)
+    }
+    Text(text, style = MaterialTheme.typography.titleSmall, color = c.textPrimary)
 }
 
 /** Channel range drawn for each band: 2.4 GHz 1-14, 5 GHz 36-165, 6 GHz 1-233. */
@@ -150,7 +196,7 @@ private fun ChannelGraph(aps: List<AccessPoint>, band: Band) {
         // Name only the connected network and the three strongest, so labels do not pile up.
         val labelled = (aps.sortedByDescending { it.rssiDbm }.take(3) + aps.filter { it.isConnected }).map { it.bssid }.toSet()
         aps.sortedBy { it.rssiDbm }.forEachIndexed { i, ap ->
-            val color = if (ap.isConnected) c.accent else palette[i % palette.size]
+            val color = if (ap.isConnected) c.accentText else palette[i % palette.size]
             val left = x(ap.channel - halfWidth(band))
             val right = x(ap.channel + halfWidth(band))
             val top = y(ap.rssiDbm)
@@ -162,7 +208,7 @@ private fun ChannelGraph(aps: List<AccessPoint>, band: Band) {
             drawPath(path, color, style = Stroke(width = if (ap.isConnected) 4f else 2f))
             if (ap.bssid !in labelled) return@forEachIndexed
             val name = (ap.ssid ?: "?").take(12)
-            val layout = measurer.measure(name, labelStyle.copy(color = if (ap.isConnected) c.accent else c.textSecondary))
+            val layout = measurer.measure(name, labelStyle.copy(color = if (ap.isConnected) c.accentText else c.textSecondary))
             drawText(layout, topLeft = Offset((x(ap.channel.toFloat()) - layout.size.width / 2f).coerceIn(0f, size.width - layout.size.width), (top - layout.size.height - 2f).coerceAtLeast(0f)))
         }
     }
@@ -176,12 +222,30 @@ private fun ChannelGraph(aps: List<AccessPoint>, band: Band) {
 private fun SeatFinder(state: MainUiState) {
     val c = LocalWbColors.current
     SectionTitle(stringResource(R.string.seat_finder_title))
-    WbCard(padding = 20.dp) {
-        val samples = state.monitor.samples.filter { it.rssiDbm != null }
-        val now = samples.lastOrNull()?.rssiDbm
+    val samples = state.monitor.samples.filter { it.rssiDbm != null }
+    val now = samples.lastOrNull()?.rssiDbm
+    val level = now?.let { meterLevel(it) }
+    val haptics = LocalHapticFeedback.current
+    var lastLevel by remember { mutableStateOf<Int?>(null) }
+    LaunchedEffect(level) {
+        val before = lastLevel
+        if (level != null && before != null && level > before) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+        lastLevel = level
+    }
+    val tint by animateColorAsState(
+        if (now == null) c.card else meterColor(now).copy(alpha = 0.12f).compositeOver(c.card),
+        tween(300),
+        label = "seat",
+    )
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .background(tint, MaterialTheme.shapes.large)
+            .padding(20.dp),
+    ) {
         if (state.monitor.key == null || now == null) {
             Text(stringResource(R.string.seat_finder_need_wifi), style = MaterialTheme.typography.bodyMedium, color = c.textSecondary)
-            return@WbCard
+            return@Column
         }
         val best = samples.takeLast(60).maxOf { it.rssiDbm!! }
         Text(state.monitor.key, style = MaterialTheme.typography.titleSmall, color = c.textSecondary)
@@ -206,7 +270,7 @@ private fun SeatFinder(state: MainUiState) {
                 val x = size.width * i / (recent.size - 1).toFloat()
                 if (i == 0) path.moveTo(x, y(s.rssiDbm!!)) else path.lineTo(x, y(s.rssiDbm!!))
             }
-            drawPath(path, c.accent, style = Stroke(width = 4f))
+            drawPath(path, c.accentText, style = Stroke(width = 4f))
         }
         Text(
             stringResource(R.string.seat_finder_note),
@@ -225,6 +289,14 @@ private fun meterColor(rssi: Int): Color {
         rssi >= -70 -> c.fair
         else -> c.poor
     }
+}
+
+/** 0 (weak) to 3 (great), the same steps as [meterWord]. */
+private fun meterLevel(rssi: Int) = when {
+    rssi >= -55 -> 3
+    rssi >= -67 -> 2
+    rssi >= -75 -> 1
+    else -> 0
 }
 
 private fun meterWord(rssi: Int) = when {

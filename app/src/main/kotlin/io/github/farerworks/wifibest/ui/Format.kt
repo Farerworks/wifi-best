@@ -44,3 +44,34 @@ fun mmss(ms: Long): String {
     val total = ((ms + 999) / 1000).toInt()
     return "%d:%02d".format(total / 60, total % 60)
 }
+
+/** The word and the "what you can do" line for a score; the same three bands everywhere. */
+data class Grade(val word: String, val use: String)
+
+@Composable
+fun scoreGrade(score: Int): Grade = when {
+    score >= 75 -> Grade(stringResource(R.string.grade_good), stringResource(R.string.use_good))
+    score >= 50 -> Grade(stringResource(R.string.grade_fair), stringResource(R.string.use_fair))
+    else -> Grade(stringResource(R.string.grade_poor), stringResource(R.string.use_poor))
+}
+
+/** Signal strength (sub-score 0-100) as a word, so lists do not need dBm. */
+@Composable
+fun signalWord(rssiScore: Double): String = stringResource(
+    when {
+        rssiScore >= 75 -> R.string.signal_great
+        rssiScore >= 50 -> R.string.signal_good
+        rssiScore >= 25 -> R.string.signal_fair
+        else -> R.string.signal_weak
+    },
+)
+
+/** How much a part counts, in words instead of "비중 45%". */
+@Composable
+fun impactWord(weight: Double): String = stringResource(
+    when {
+        weight >= 0.3 -> R.string.impact_big
+        weight >= 0.15 -> R.string.impact_mid
+        else -> R.string.impact_small
+    },
+)

@@ -86,6 +86,15 @@ fun StabilitySection(state: MainUiState) {
             style = MaterialTheme.typography.bodySmall,
             color = c.textTertiary,
         )
+        // The charts' conclusion in one line, so nobody has to read the bars.
+        val minutes = minutesWatched(stats).coerceAtMost(stats.windowMinutes)
+        Text(
+            if (stats.drops > 0) stringResource(R.string.stability_conclusion_drops, minutes, stats.drops)
+            else stringResource(R.string.stability_conclusion_ok, minutes),
+            style = MaterialTheme.typography.titleSmall,
+            color = if (stats.drops > 0) c.poor else c.good,
+            modifier = Modifier.padding(top = 6.dp),
+        )
         Spacer(Modifier.height(12.dp))
 
         val now = state.monitor.samples.lastOrNull()?.timeMs ?: 0L
