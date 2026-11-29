@@ -12,7 +12,7 @@ Farerworks Studio의 첫 제품이에요. 오픈소스(Apache-2.0)이고, 광고
 
 ```
 v0.9.0 (지금) → 이름·디자인·문구 적용 → 새 기능 4가지 → 1.0 → IzzyOnDroid·F-Droid 출시 → (나중) 구글 플레이
-  ✅ 기능 완성      🔄 디자인 확정 중         ⬜            ⬜         ⬜                       ⬜ 테스터 12명·14일
+  ✅ 기능 완성      🔄 디자인 확정, 적용 시작   ⬜            ⬜         ⬜                       ⬜ 테스터 12명·14일
 ```
 
 - 앱 기능(점수, 안정성, 비교, 알림, 자리 기억, 공유기 점검, 채널 그래프, 자리 찾기)은 v0.9.0에서 다 들어갔어요.
@@ -26,6 +26,7 @@ v0.9.0 (지금) → 이름·디자인·문구 적용 → 새 기능 4가지 → 
 | 앱 이름 | 베스티파이 / Bestifi (판정 "조심": 비슷한 상표 BESTie가 있어요) | [NAMING.md](NAMING.md) |
 | 내부 패키지 이름 | `io.github.farerworks.wifibest`, 바꾸지 않아요 | 바꾸면 폰에서 다른 앱이 돼요 |
 | 디자인 원칙 | 결론 먼저, 점수 숫자 크게, 색은 두 개만(코발트 파랑), 자세한 건 접어 두기 | [design/DIRECTION.md](design/DIRECTION.md) |
+| 앱 아이콘 | C1 "자리 핀 + 와이파이" (코발트 바탕, 흰 핀) | [design/icon-concept-c.html](design/icon-concept-c.html) |
 | 참고한 앱 | WiFiman, NetSpot, WiFi Analyzer, Speedtest, 1.1.1.1, 토스 등 | [design/REFERENCES.md](design/REFERENCES.md) |
 | 배포 | 오픈소스 스토어 먼저(IzzyOnDroid → F-Droid), 구글 플레이는 나중에 | [references/STORE_AND_LAUNCH.md](references/STORE_AND_LAUNCH.md) |
 | 문구 | 쉬운 말로 바꾸기 5가지를 디자인 적용 때 같이 해요 | [references/COPY_AND_PERMISSIONS.md](references/COPY_AND_PERMISSIONS.md) |
@@ -34,7 +35,6 @@ v0.9.0 (지금) → 이름·디자인·문구 적용 → 새 기능 4가지 → 
 
 ## 아직 정할 것 (본부 결정)
 
-- [ ] 앱 아이콘: A 점수 링 / B 별 와이파이 / C 자리 핀 (디자인 논의 세션에서 고르기)
 - [ ] 영문 표기: `Bestifi`로 할지 `BestiFi`로 할지 (디자인 문서는 BestiFi로 적혀 있어요)
 - [ ] 도메인 `bestifi.app` 사기
 - [ ] 저장소 공개 시점, 그리고 저장소 이름을 바꿀지 (지금은 비공개 `Farerworks/wifi-best`)
@@ -47,8 +47,8 @@ Claude 앱 사이드바의 **"베스티파이"** 묶음 안에 있어요.
 
 | 세션 | 역할 | 상태 |
 |---|---|---|
-| **1 본부실 [BF]** | 본부: 전략 총괄, 앱 코드 수정, 빌드, 출시 | 디자인 문서를 기다리는 중 |
-| 2 디자인실 [BF] | 디자인 방향 정하기 | 앱 아이콘만 남음 (시안 3개: [design/icon-concepts.html](design/icon-concepts.html)) → [design/DIRECTION.md](design/DIRECTION.md) |
+| **1 본부실 [BF]** | 본부: 전략 총괄, 앱 코드 수정, 빌드, 출시 | 디자인 적용 준비 완료 (13단계 + 문구 5가지 + 이름) |
+| 2 디자인실 [BF] | 디자인 방향 정하기 | 끝남 (아이콘 C1 확정) → [design/DIRECTION.md](design/DIRECTION.md) |
 | 3 자료실 [BF] | 잘 만든 앱, 경쟁 기능, 문구, 스토어, 오픈소스 운영 조사 | 끝남 → [design/REFERENCES.md](design/REFERENCES.md), [references/](references/) |
 | 4 홍보실 [BF] | 계정 소개 글, 첫 글 초안, 출시 체크리스트 | 초안 완성 (글 ③의 이름 후보 목록만 비어 있음) → [launch/PROMO.md](launch/PROMO.md), [launch/LAUNCH.md](launch/LAUNCH.md) |
 | 5 작명실 [BF] | 이름 후보와 상표·도메인 확인 | 끝남 → [NAMING.md](NAMING.md) |
@@ -66,8 +66,8 @@ Claude 앱 사이드바의 **"베스티파이"** 묶음 안에 있어요.
 
 ## 다음에 할 일 (순서대로)
 
-1. 앱 아이콘 확정 → 본부에서 [DIRECTION.md의 구현 순서](design/DIRECTION.md) 13단계 진행 (문구 고치기 포함)
-2. 화면 이름을 베스티파이로 바꾸고 새 앱 아이콘 넣기
+1. ✅ 앱 아이콘 확정 (C1) → 본부에서 [DIRECTION.md의 구현 순서](design/DIRECTION.md) 13단계 진행 (문구 고치기 포함) ← **지금 여기**
+2. 화면 이름을 베스티파이로 바꾸고 새 앱 아이콘(자리 핀 + 와이파이) 넣기
 3. 새 기능 4가지: 업로드·응답 속도, 위젯, 기록 화면, 수상한 와이파이 경고
 4. 9:16 스크린샷과 featureGraphic 만들기 → 1.0
 5. IzzyOnDroid와 F-Droid에 신청하고, 스레드·인스타·GeekNews·디스콰이엇에 소개하기
@@ -84,7 +84,7 @@ Claude 앱 사이드바의 **"베스티파이"** 묶음 안에 있어요.
 | [NAMING.md](NAMING.md) | 이름 결정과 상표·도메인 확인 결과 |
 | [design/DIRECTION.md](design/DIRECTION.md) | 디자인 방향과 구현 순서 |
 | [design/REFERENCES.md](design/REFERENCES.md) | 참고한 앱 조사 |
-| [design/color-options.html](design/color-options.html), [design/icon-concepts.html](design/icon-concepts.html) | 색 후보와 앱 아이콘 시안 (브라우저로 열어요) |
+| [design/color-options.html](design/color-options.html), [design/icon-concepts.html](design/icon-concepts.html), [design/icon-concept-c.html](design/icon-concept-c.html) | 색 후보, 앱 아이콘 시안, 확정 아이콘 C1 (브라우저로 열어요) |
 | [privacy.md](privacy.md) | 개인정보 처리방침 |
 | [SCAN_THROTTLING.md](SCAN_THROTTLING.md) | 안드로이드 와이파이 스캔 제한 설명 (기술) |
 | [../CHANGELOG.md](../CHANGELOG.md) | 버전별 바뀐 점 |

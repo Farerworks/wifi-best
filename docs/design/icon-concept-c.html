@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>아이콘 C 다듬기</title>
+<style>
+body{margin:0;background:#F3F4F6;font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#141C2E}
+h1{font-size:20px;margin:20px 16px 4px}
+p.note{margin:0 16px 16px;color:#5B6470;font-size:14px;line-height:1.5}
+.row{display:flex;flex-wrap:wrap;gap:16px;padding:0 16px 24px}
+.box{background:#fff;border-radius:20px;padding:16px;width:320px;box-sizing:border-box}
+.k{font-weight:800;font-size:16px}
+.d{font-size:13px;color:#5B6470;margin:4px 0 12px;min-height:36px;line-height:1.45}
+.sizes{display:flex;align-items:flex-end;gap:12px}
+.lab{font-size:11px;color:#9199A3;margin-top:4px;text-align:center}
+.home{display:flex;gap:8px;margin-top:12px}
+.home div{border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px}
+svg{display:block}
+</style></head><body>
+<h1>아이콘 C (자리 핀 + 와이파이) 다듬기</h1>
+<p class="note">왼쪽부터 큰 것 · 둥근 모양으로 잘렸을 때(폰마다 다름) · 실제 크기 48px · 테마 아이콘(흑백). 아래는 밝은/어두운 홈 화면.</p>
+<div class="row" id="row"></div>
+<script>
+const B='#2150D8';
+const arcs=(cx,cy,rs,sw,col)=>rs.map(r=>{const s=r*0.7071;return `<path d="M${cx-s} ${cy-s} A${r} ${r} 0 0 1 ${cx+s} ${cy-s}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round"/>`}).join('');
+const star=(cx,cy,r,col)=>`<path d="M${cx} ${cy-r} Q${cx+r*.17} ${cy-r*.17} ${cx+r} ${cy} Q${cx+r*.17} ${cy+r*.17} ${cx} ${cy+r} Q${cx-r*.17} ${cy+r*.17} ${cx-r} ${cy} Q${cx-r*.17} ${cy-r*.17} ${cx} ${cy-r}Z" fill="${col}"/>`;
+// each glyph(fg, cut): fg = main shape colour, cut = colour of the marks inside
+const variants=[
+ {k:"C1. 정돈형",d:"핀을 조금 키우고 가운데로. 와이파이 줄을 굵게 해서 작게 봐도 또렷해요.",
+  g:(fg,cut)=>`<path d="M50 84 C40.5 72.5 23 60 23 42 A27 27 0 0 1 77 42 C77 60 59.5 72.5 50 84Z" fill="${fg}"/>`
+   +arcs(50,52,[7.5,15,22],5.2,cut)+`<circle cx="50" cy="52" r="4" fill="${cut}"/>`},
+ {k:"C2. 핀 + 별",d:"와이파이 점 자리에 별. '내 자리' + '최고'를 한 번에. 줄은 두 개로 줄여 단순하게.",
+  g:(fg,cut)=>`<path d="M50 84 C40.5 72.5 23 60 23 42 A27 27 0 0 1 77 42 C77 60 59.5 72.5 50 84Z" fill="${fg}"/>`
+   +arcs(50,54,[12.5,21.5],5.2,cut)+star(50,54,7.5,cut)},
+ {k:"C3. 가벼운 선",d:"핀을 선으로만 그리고 바닥에 작은 그림자. 더 가볍고 친근하지만 작으면 조금 약해요.",
+  g:(fg,cut)=>`<ellipse cx="50" cy="86" rx="11" ry="3" fill="${fg}" opacity=".45"/>`
+   +`<path d="M50 80 C41 69 25 57 25 40 A25 25 0 0 1 75 40 C75 57 59 69 50 80Z" fill="none" stroke="${fg}" stroke-width="6" stroke-linejoin="round"/>`
+   +arcs(50,49,[6,12,18],4.6,fg)+`<circle cx="50" cy="49" r="3.6" fill="${fg}"/>`},
+];
+const sq=(g,n)=>`<svg width="${n}" height="${n}" viewBox="0 0 100 100"><rect width="100" height="100" rx="24" fill="${B}"/>${g('#fff',B)}</svg>`;
+const ci=(g,n)=>`<svg width="${n}" height="${n}" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="${B}"/><g transform="translate(50 50) scale(.9) translate(-50 -50)">${g('#fff',B)}</g></svg>`;
+const mono=(g,n)=>`<svg width="${n}" height="${n}" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="#D6DEE8"/><g transform="translate(50 50) scale(.9) translate(-50 -50)">${g('#2A3442','#D6DEE8')}</g></svg>`;
+const row=document.getElementById('row');
+for(const v of variants){
+ row.insertAdjacentHTML('beforeend',`<div class="box"><div class="k">${v.k}</div><div class="d">${v.d}</div>
+ <div class="sizes"><div>${sq(v.g,104)}</div><div>${ci(v.g,60)}<div class="lab">둥근</div></div><div>${sq(v.g,48)}<div class="lab">48px</div></div><div>${mono(v.g,48)}<div class="lab">흑백</div></div></div>
+ <div class="home"><div style="background:#DCE6F2">${sq(v.g,44)}베스티파이</div><div style="background:#1E2128;color:#eee">${sq(v.g,44)}베스티파이</div><div style="background:#1E2128;color:#eee">${sq(v.g,28)}<span>작게</span></div></div></div>`);
+}
+</script>
+</body></html>

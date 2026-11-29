@@ -8,7 +8,6 @@
 
 | 무엇 | 선택지 | 어디서 정하나 |
 |---|---|---|
-| 앱 아이콘 | A 점수 링 + 와이파이 (세션 추천) / B 별 와이파이 / C 자리 핀 | 2 디자인실 → [design/icon-concepts.html](design/icon-concepts.html) |
 | 영문 표기 | `Bestifi` / `BestiFi` | 본부 |
 | 도메인 | `bestifi.app` 구매 여부 | 본부 |
 | 저장소 공개 시점과 이름 | 지금은 비공개 `Farerworks/wifi-best` | 본부 |
@@ -21,6 +20,7 @@
 
 | 결정 | 이유 | 자세히 |
 |---|---|---|
+| 앱 아이콘은 **C1 "자리 핀 + 와이파이"**: 코발트 바탕에 흰 지도 핀, 핀 머리 안에 와이파이 모양. 점수 링은 앱 안에서만 써요 | "내 자리에서 잡히는 최고의 와이파이"라는 앱의 뜻이 아이콘 하나로 바로 보여요 | [design/DIRECTION.md](design/DIRECTION.md) 7장, [design/icon-concept-c.html](design/icon-concept-c.html) |
 | 홍보는 **스튜디오 계정 하나**(Farerworks Studio)로 해요. 앱 전용 계정은 나중에 사용자가 많아지면 만들어요 | 과정을 보여 주는 홍보는 사람(스튜디오)을 따라오는 방식이라, 계정 하나에 모으는 게 유리해요. 앞으로 만들 앱들도 같은 계정에서 보여 줄 수 있어요 | [launch/PROMO.md](launch/PROMO.md) |
 | 문구 고치기 5가지(dBm·AP 숫자 빼기, 스캔 제한 설명, 문제 문구에 할 일 붙이기, "항상 허용" 안내, 개인정보 문장 통일)는 **디자인 적용 때 같이** 해요 | 같은 화면을 두 번 고치지 않고 한 번에 끝내려고요 | [references/COPY_AND_PERMISSIONS.md](references/COPY_AND_PERMISSIONS.md) 7장 |
 | 출시 순서는 **오픈소스 스토어 먼저**: IzzyOnDroid → F-Droid, 구글 플레이는 나중에 | 빨리 "써 볼 수 있는 링크"를 만들어서 GeekNews, 디스콰이엇에 소개하기 위해서예요 | [references/STORE_AND_LAUNCH.md](references/STORE_AND_LAUNCH.md) 7장 |
