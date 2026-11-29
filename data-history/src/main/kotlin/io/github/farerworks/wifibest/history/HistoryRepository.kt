@@ -60,6 +60,9 @@ class HistoryRepository(private val dao: MeasurementDao, private val labels: Sea
     fun latestBySsid(): Flow<Map<String, Measurement>> =
         dao.latestSpeedPerSsid().map { rows -> rows.associate { it.ssid to it.toModel() } }
 
+    /** Every record, newest first. */
+    fun all(): Flow<List<Measurement>> = dao.all().map { rows -> rows.map { it.toModel() } }
+
     /** Every record with a fingerprint since [sinceEpochMs], newest first. */
     fun withFingerprintSince(sinceEpochMs: Long): Flow<List<Measurement>> =
         dao.withFingerprintSince(sinceEpochMs).map { rows -> rows.map { it.toModel() } }

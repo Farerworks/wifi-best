@@ -24,7 +24,14 @@ import io.github.farerworks.wifibest.about.AppInfo
 import io.github.farerworks.wifibest.about.CrashRecorder
 import io.github.farerworks.wifibest.about.OnboardingScreen
 import io.github.farerworks.wifibest.about.OnboardingState
-import io.github.farerworks.wifibest.advanced.AdvancedScreen
+import androidx.activity.compose.BackHandler
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.setValue
+import io.github.farerworks.wifibest.advanced.ToolsScreen
+import io.github.farerworks.wifibest.ui.AppTab
+import io.github.farerworks.wifibest.ui.AppTabs
+import io.github.farerworks.wifibest.ui.HistoryScreen
+import io.github.farerworks.wifibest.ui.NotifyCard
 import io.github.farerworks.wifibest.notify.AppVisibility
 import io.github.farerworks.wifibest.notify.BackgroundPermissions
 import io.github.farerworks.wifibest.notify.NotifyScheduler
@@ -40,8 +47,7 @@ import io.github.farerworks.wifibest.ui.StabilitySection
 import io.github.farerworks.wifibest.ui.theme.WifiBestTheme
 
 class MainActivity : ComponentActivity(), MainActions, AboutActions {
-    private val showAbout = mutableStateOf(false)
-    private val showAdvanced = mutableStateOf(false)
+    private val tab = mutableStateOf(AppTab.NOW)
     private val showIntro = mutableStateOf(false)
 
     private val viewModel: MainViewModel by viewModels()
@@ -57,6 +63,12 @@ class MainActivity : ComponentActivity(), MainActions, AboutActions {
 
     private val backgroundLocationLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { continueEnablingAlerts() }
+
+    /** Spreadsheet export: Android's own "save as" screen, so no storage permission is needed. */
+    private val exportLauncher =
+        registerForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
+            if (uri != null) viewModel.exportCsv(contentResolver, uri)
+        }
 
     private val permissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
@@ -80,37 +92,66 @@ class MainActivity : ComponentActivity(), MainActions, AboutActions {
                     })
                     return@WifiBestTheme
                 }
-                if (showAdvanced.value) {
-                    AdvancedScreen(state, onBack = { showAdvanced.value = false })
-                    return@WifiBestTheme
+                val main: @Composable () -> Unit = {
+                    MainScreen(
+                        state = state,
+                        actions = this@MainActivity,
+                        permissionDenied = denied,
+                        lastMeasurementFor = {
+                            recallText(state.seatRecall[it.group.key]) ?: lastMeasurementText(state.lastMeasurements[it.group.key])
+                        },
+                        detailActions = { network ->
+                            DetailActions(
+                                network,
+                                state,
+                                onConnect = ::openWifiPanel,
+                                onMeasure = viewModel::measure,
+                                onCompareData = viewModel::compareWithData,
+                                onOpenWifiSettings = ::openWifiSettings,
+                            )
+                        },
+                        detailExtra = { network -> ComparisonSection(state.result, network) },
+                        detailMore = {
+                            StabilitySection(state)
+                            HomeSection(state.result, it)
+                        },
+                    )
                 }
-                if (showAbout.value) {
-                    AboutScreen(state, this, onBack = { showAbout.value = false })
-                    return@WifiBestTheme
+                // Before the permission is granted there is nothing to put in the other tabs.
+                if (!state.permissionsGranted) {
+                    main()
+                } else {
+                    var current by tab
+                    if (current != AppTab.NOW) BackHandler { current = AppTab.NOW }
+                    AppTabs(current, onSelect = { current = it }) { t ->
+                        when (t) {
+                            AppTab.NOW -> main()
+                            AppTab.HISTORY -> HistoryScreen(
+                                state,
+                                onExport = { exportLauncher.launch("bestifi-records.csv") },
+                                onMeasure = { current = AppTab.TOOLS },
+                            )
+                            AppTab.TOOLS -> ToolsScreen(state) {
+                                val connected = state.result?.connected
+                                if (connected == null) {
+                                    Text(stringResource(R.string.tools_not_connected))
+                                } else {
+                                    DetailActions(
+                                        connected,
+                                        state,
+                                        onConnect = ::openWifiPanel,
+                                        onMeasure = viewModel::measure,
+                                        onCompareData = viewModel::compareWithData,
+                                        onOpenWifiSettings = ::openWifiSettings,
+                                    )
+                                }
+                            }
+                            AppTab.SETTINGS -> AboutScreen(state, this@MainActivity, onBack = {}, asTab = true) {
+                                NotifyCard(state.notifyEnabled, state.notifyDenied, ::setNotify, ::openAppSettings)
+                            }
+                        }
+                    }
                 }
-                MainScreen(
-                    state = state,
-                    actions = this,
-                    permissionDenied = denied,
-                    lastMeasurementFor = {
-                        recallText(state.seatRecall[it.group.key]) ?: lastMeasurementText(state.lastMeasurements[it.group.key])
-                    },
-                    detailActions = { network ->
-                        DetailActions(
-                            network,
-                            state,
-                            onConnect = ::openWifiPanel,
-                            onMeasure = viewModel::measure,
-                            onCompareData = viewModel::compareWithData,
-                            onOpenWifiSettings = ::openWifiSettings,
-                        )
-                    },
-                    detailExtra = { network -> ComparisonSection(state.result, network) },
-                    detailMore = {
-                        StabilitySection(state)
-                        HomeSection(state.result, it)
-                    },
-                )
                 if (showBackgroundExplain.value) {
                     AlertDialog(
                         onDismissRequest = { showBackgroundExplain.value = false },
@@ -218,7 +259,7 @@ class MainActivity : ComponentActivity(), MainActions, AboutActions {
     override fun confirmSeat() = viewModel.confirmSeat()
 
     override fun openAdvanced() {
-        showAdvanced.value = true
+        tab.value = AppTab.TOOLS
     }
 
     override fun share(text: String) {
@@ -230,7 +271,7 @@ class MainActivity : ComponentActivity(), MainActions, AboutActions {
     }
 
     override fun openAbout() {
-        showAbout.value = true
+        tab.value = AppTab.SETTINGS
     }
 
     override fun openUrl(url: String) {

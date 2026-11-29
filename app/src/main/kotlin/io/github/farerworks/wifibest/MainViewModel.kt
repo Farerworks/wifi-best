@@ -81,6 +81,10 @@ data class MainUiState(
     val canNameSeat: Boolean = false,
     /** The seat name the user confirmed (or just gave) this session; no need to ask again. */
     val confirmedSeatName: String? = null,
+    /** Every stored record, newest first, for the history tab. */
+    val records: List<io.github.farerworks.wifibest.history.Measurement> = emptyList(),
+    /** Every saved seat name with its fingerprints (one row per saved reading). */
+    val seatLabels: List<io.github.farerworks.wifibest.history.SeatLabel> = emptyList(),
 )
 
 class MainViewModel(app: Application) : AndroidViewModel(app) {
@@ -108,8 +112,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             history.latestBySsid().collect { latest -> _state.update { it.copy(lastMeasurements = latest) } }
         }
         viewModelScope.launch {
+            history.all().collect { all -> _state.update { it.copy(records = all) } }
+        }
+        viewModelScope.launch {
             history.seatLabels().collect { labels ->
                 seatLabels = labels
+                _state.update { it.copy(seatLabels = labels) }
                 recallSeat()
             }
         }
@@ -308,6 +316,18 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         if (trimmed.isEmpty()) return
         _state.update { it.copy(confirmedSeatName = trimmed) }
         viewModelScope.launch { history.addSeatLabel(trimmed, fp.encode()) }
+    }
+
+    /** Writes every record to [uri] (picked by the user in Android's save screen) as a CSV file. */
+    fun exportCsv(resolver: android.content.ContentResolver, uri: android.net.Uri) {
+        val st = _state.value
+        val text = io.github.farerworks.wifibest.measure.HistoryGroups.csv(
+            io.github.farerworks.wifibest.measure.HistoryGroups.seated(st.records, st.seatLabels),
+            { io.github.farerworks.wifibest.ui.csvTime(it) },
+        )
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            runCatching { resolver.openOutputStream(uri)?.use { it.write(text.toByteArray(Charsets.UTF_8)) } }
+        }
     }
 
     /** Deletes every stored record (speed tests, seats, stability). */

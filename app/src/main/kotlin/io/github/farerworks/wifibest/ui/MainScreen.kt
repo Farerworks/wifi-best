@@ -36,6 +36,8 @@ import io.github.farerworks.wifibest.R
 import io.github.farerworks.wifibest.scoring.ScoredNetwork
 import io.github.farerworks.wifibest.scoring.ScoringResult
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
@@ -100,7 +102,9 @@ fun MainScreen(
         val connected = result?.connected
         val badReason = badConnectionReason(state)
 
+        val listState = rememberLazyListState()
         LazyColumn(
+            state = listState,
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
             modifier = Modifier.fillMaxSize(),
         ) {
@@ -142,7 +146,7 @@ fun MainScreen(
                 }
             }
             if (best != null && result != null) {
-                gapItem {
+                gapItem(key = "best") {
                     BestCard(
                         best = best,
                         result = result,
@@ -187,14 +191,27 @@ fun MainScreen(
                 }
                 item { Spacer(Modifier.height(12.dp)) }
             }
-            gapItem { SecondaryButton(stringResource(R.string.advanced_entry), actions::openAdvanced) }
-            gapItem { NotifyCard(state.notifyEnabled, state.notifyDenied, actions::setNotify, actions::openAppSettings) }
             gapItem {
+                // The detailed tools moved to their own tab; point there from the end of the list.
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    BlueTextButton(stringResource(R.string.about_entry), actions::openAbout)
+                    BlueTextButton(stringResource(R.string.now_more_in_tools), actions::openAdvanced)
                 }
             }
-            gapItem { Spacer(Modifier.height(24.dp)) }
+            gapItem { Spacer(Modifier.height(if (best != null) 72.dp else 24.dp)) }
+        }
+
+        // When the top card has scrolled away, keep its switch button within thumb reach.
+        val bestVisible by remember {
+            derivedStateOf { listState.layoutInfo.visibleItemsInfo.any { it.key == "best" } || listState.firstVisibleItemIndex == 0 }
+        }
+        val showSwitchBar = best != null && !best.group.isConnected && !bestVisible
+        androidx.compose.animation.AnimatedVisibility(
+            visible = showSwitchBar,
+            enter = androidx.compose.animation.slideInVertically { it } + androidx.compose.animation.fadeIn(),
+            exit = androidx.compose.animation.slideOutVertically { it } + androidx.compose.animation.fadeOut(),
+            modifier = Modifier.align(Alignment.BottomCenter),
+        ) {
+            if (best != null) SwitchBar(networkName(best.group), best.score, actions::openWifiPanel)
         }
 
         val selected = result?.networks?.firstOrNull { it.group.key == selectedKey }
@@ -207,7 +224,7 @@ fun MainScreen(
 }
 
 /** A list item with the usual 12dp gap below it; list rows sit flush to form one card. */
-private fun LazyListScope.gapItem(content: @Composable () -> Unit) = item {
+private fun LazyListScope.gapItem(key: Any? = null, content: @Composable () -> Unit) = item(key = key) {
     Box(Modifier.padding(bottom = 12.dp)) { content() }
 }
 
@@ -439,9 +456,37 @@ fun AppLogo(size: androidx.compose.ui.unit.Dp) {
     }
 }
 
+/** Thin bar above the tab bar: the top network and its switch button, once the card is off screen. */
+@Composable
+private fun SwitchBar(name: String, score: Int, onSwitch: () -> Unit) {
+    val c = LocalWbColors.current
+    Row(
+        Modifier
+            .padding(horizontal = 12.dp, vertical = 8.dp)
+            .fillMaxWidth()
+            .background(c.card, MaterialTheme.shapes.large)
+            .padding(start = 18.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            stringResource(R.string.switch_bar, name, score),
+            style = MaterialTheme.typography.titleSmall,
+            color = c.textPrimary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        androidx.compose.material3.Button(
+            onClick = onSwitch,
+            shape = MaterialTheme.shapes.medium,
+            colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = c.accent, contentColor = c.onAccent),
+        ) { Text(stringResource(R.string.switch_bar_button), style = MaterialTheme.typography.labelLarge) }
+    }
+}
+
 /** Opt-in switch for alerts while the app is closed. */
 @Composable
-private fun NotifyCard(enabled: Boolean, denied: Boolean, onToggle: (Boolean) -> Unit, onOpenSettings: () -> Unit) {
+fun NotifyCard(enabled: Boolean, denied: Boolean, onToggle: (Boolean) -> Unit, onOpenSettings: () -> Unit) {
     val c = LocalWbColors.current
     WbCard(padding = 20.dp) {
         Row(verticalAlignment = Alignment.CenterVertically) {

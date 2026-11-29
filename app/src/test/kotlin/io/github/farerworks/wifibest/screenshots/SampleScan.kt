@@ -102,12 +102,31 @@ object SampleScan {
         currentSeat = io.github.farerworks.wifibest.history.SeatLabel(1, "창가", io.github.farerworks.wifibest.scoring.Fingerprint.of(accessPoints).encode()),
         canNameSeat = true,
         placeHistory = seatRecall(now).values.toList(),
+        records = sampleRecords(now),
+        seatLabels = listOf(
+            io.github.farerworks.wifibest.history.SeatLabel(1, "창가", io.github.farerworks.wifibest.scoring.Fingerprint.of(accessPoints).encode()),
+        ),
         dataComparison = "MoonCafe" to DataComparison(
             wifi = SpeedResult(downloadMbps = 3.1, pingMs = 48),
             data = SpeedResult(downloadMbps = 41.5, pingMs = 32),
             verdict = DataVerdict.DATA_BETTER,
         ),
     )
+
+    /** A few days of records: most at the named window seat, a couple at a seat without a name. */
+    private fun sampleRecords(now: Long): List<Measurement> {
+        val here = io.github.farerworks.wifibest.scoring.Fingerprint.of(accessPoints).encode()
+        val elsewhere = io.github.farerworks.wifibest.scoring.Fingerprint(mapOf("zz:00:00:00:00:01" to -50, "zz:00:00:00:00:02" to -62)).encode()
+        val steady = io.github.farerworks.wifibest.history.StabilitySummary(150, 300_000, 0.0, 6.0, 2.5, 0)
+        val flaky = io.github.farerworks.wifibest.history.StabilitySummary(150, 300_000, 0.07, 30.0, 6.0, 2)
+        return listOf(
+            Measurement("MoonCafe_5G", "a4:2b:b0:10:20:30", now - 20 * 60 * 1000, 92.4, 17, here, steady, uploadMbps = 31.0, loadedPingMs = 40),
+            Measurement("MoonCafe", "a4:2b:b0:13:23:33", now - 2 * 60 * 60 * 1000, 21.4, 34, here, flaky, uploadMbps = 6.2, loadedPingMs = 210),
+            Measurement("MoonCafe_5G", "a4:2b:b0:10:20:30", now - 3 * DAY, 85.3, 18, here, steady),
+            Measurement("Office-6E", "b0:00:00:00:00:01", now - 4 * DAY, 140.0, 12, elsewhere, steady, uploadMbps = 60.0),
+            Measurement("Office-6E", "b0:00:00:00:00:01", now - 4 * DAY - 3 * 60 * 60 * 1000, null, null, elsewhere, steady),
+        ).sortedByDescending { it.measuredAtEpochMs }
+    }
 
     /** Earlier visits to this café: the 5G network was fast and steady at this seat three days ago. */
     private fun seatRecall(now: Long): Map<String, io.github.farerworks.wifibest.measure.SeatRecall> {

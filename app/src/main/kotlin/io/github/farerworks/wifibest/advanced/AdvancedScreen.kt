@@ -24,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,6 +49,10 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Phone
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.draw.clip
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -59,7 +64,6 @@ import io.github.farerworks.wifibest.ui.theme.LocalWbColors
 fun AdvancedScreen(state: MainUiState, onBack: () -> Unit) {
     BackHandler(onBack = onBack)
     val c = LocalWbColors.current
-    var band by remember { mutableStateOf(Band.GHZ_2_4) }
     Box(
         Modifier
             .fillMaxSize()
@@ -79,38 +83,46 @@ fun AdvancedScreen(state: MainUiState, onBack: () -> Unit) {
             SeatFinder(state)
 
             SectionTitle(stringResource(R.string.channel_graph_title))
-            WbCard(padding = 16.dp) {
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Band.entries.forEach { b ->
-                        val selected = b == band
-                        Text(
-                            b.label,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = if (selected) c.onAccent else c.textSecondary,
-                            modifier = Modifier
-                                .background(if (selected) c.accent else c.page, MaterialTheme.shapes.small)
-                                .clickable { band = b }
-                                .padding(horizontal = 12.dp, vertical = 6.dp),
-                        )
-                    }
-                }
-                Spacer(Modifier.height(12.dp))
-                val aps = state.result?.networks?.flatMap { it.group.accessPoints }.orEmpty().filter { it.band == band }
-                if (aps.isEmpty()) {
-                    Text(stringResource(R.string.channel_graph_empty), style = MaterialTheme.typography.bodyMedium, color = c.textTertiary)
-                } else {
-                    ChannelConclusion(aps, band)
-                    Spacer(Modifier.height(8.dp))
-                    ChannelGraph(aps, band)
-                }
+            ChannelSection(state)
+        }
+    }
+}
+
+/** The channel graph card: band switch, one-line conclusion, the hills and how to read them. */
+@Composable
+private fun ChannelSection(state: MainUiState) {
+    val c = LocalWbColors.current
+    var band by rememberSaveable { mutableStateOf(Band.GHZ_2_4) }
+    WbCard(padding = 16.dp) {
+        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            Band.entries.forEach { b ->
+                val selected = b == band
                 Text(
-                    stringResource(R.string.channel_graph_note),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = c.textTertiary,
-                    modifier = Modifier.padding(top = 8.dp),
+                    b.label,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = if (selected) c.onAccent else c.textSecondary,
+                    modifier = Modifier
+                        .background(if (selected) c.accent else c.page, MaterialTheme.shapes.small)
+                        .clickable { band = b }
+                        .padding(horizontal = 12.dp, vertical = 6.dp),
                 )
             }
         }
+        Spacer(Modifier.height(12.dp))
+        val aps = state.result?.networks?.flatMap { it.group.accessPoints }.orEmpty().filter { it.band == band }
+        if (aps.isEmpty()) {
+            Text(stringResource(R.string.channel_graph_empty), style = MaterialTheme.typography.bodyMedium, color = c.textTertiary)
+        } else {
+            ChannelConclusion(aps, band)
+            Spacer(Modifier.height(8.dp))
+            ChannelGraph(aps, band)
+        }
+        Text(
+            stringResource(R.string.channel_graph_note),
+            style = MaterialTheme.typography.bodySmall,
+            color = c.textTertiary,
+            modifier = Modifier.padding(top = 8.dp),
+        )
     }
 }
 
@@ -304,4 +316,100 @@ private fun meterWord(rssi: Int) = when {
     rssi >= -67 -> R.string.meter_good
     rssi >= -75 -> R.string.meter_fair
     else -> R.string.meter_poor
+}
+
+/** The tools tab: four tools as cards; each opens its own page with a back button. */
+@Composable
+fun ToolsScreen(state: MainUiState, measure: @Composable () -> Unit) {
+    val c = LocalWbColors.current
+    var tool by rememberSaveable { mutableStateOf<String?>(null) }
+    if (tool != null) BackHandler { tool = null }
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(c.page)
+            .windowInsetsPadding(WindowInsets.safeDrawing),
+    ) {
+        Column(
+            Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            if (tool != null) {
+                BlueTextButton(stringResource(R.string.back), { tool = null }, icon = Icons.AutoMirrored.Rounded.ArrowBack)
+            }
+            val title = when (tool) {
+                "measure" -> R.string.tool_measure
+                "seat" -> R.string.seat_finder_title
+                "channel" -> R.string.channel_graph_title
+                else -> R.string.tab_tools
+            }
+            Text(
+                stringResource(title),
+                style = MaterialTheme.typography.headlineSmall,
+                color = c.textPrimary,
+                modifier = Modifier.padding(start = 4.dp, top = if (tool == null) 12.dp else 0.dp),
+            )
+            when (tool) {
+                "measure" -> WbCard { measure() }
+                "seat" -> {
+                    // Walking around with the phone: keep the screen on while this page is open.
+                    val view = androidx.compose.ui.platform.LocalView.current
+                    androidx.compose.runtime.DisposableEffect(Unit) {
+                        view.keepScreenOn = true
+                        onDispose { view.keepScreenOn = false }
+                    }
+                    SeatFinder(state)
+                }
+                "channel" -> ChannelSection(state)
+                else -> {
+                    val connected = state.result?.connected
+                    Text(
+                        if (connected != null) stringResource(R.string.tools_connected, io.github.farerworks.wifibest.ui.networkName(connected.group), connected.bestAccessPoint.band.label)
+                        else stringResource(R.string.tools_not_connected),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = c.textSecondary,
+                        modifier = Modifier.padding(start = 4.dp),
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        ToolCard(Icons.Rounded.PlayArrow, stringResource(R.string.tool_measure), stringResource(R.string.tool_measure_sub), Modifier.weight(1f)) { tool = "measure" }
+                        ToolCard(Icons.Rounded.Phone, stringResource(R.string.tool_data), stringResource(R.string.tool_data_sub), Modifier.weight(1f)) { tool = "measure" }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        ToolCard(io.github.farerworks.wifibest.ui.PinIcon, stringResource(R.string.seat_finder_title), stringResource(R.string.tool_seat_sub), Modifier.weight(1f)) { tool = "seat" }
+                        ToolCard(io.github.farerworks.wifibest.ui.WifiIcon, stringResource(R.string.channel_graph_title), stringResource(R.string.tool_channel_sub), Modifier.weight(1f)) { tool = "channel" }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ToolCard(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    title: String,
+    sub: String,
+    modifier: Modifier,
+    onClick: () -> Unit,
+) {
+    val c = LocalWbColors.current
+    Column(
+        modifier
+            .height(140.dp)
+            .clip(MaterialTheme.shapes.large)
+            .background(c.card)
+            .clickable(onClick = onClick)
+            .padding(16.dp),
+    ) {
+        Box(
+            Modifier.size(40.dp).clip(MaterialTheme.shapes.medium).background(c.accentSoft),
+            contentAlignment = Alignment.Center,
+        ) { io.github.farerworks.wifibest.ui.LineIcon(icon, tint = c.accentText, size = 22.dp) }
+        Spacer(Modifier.weight(1f))
+        Text(title, style = MaterialTheme.typography.titleSmall, color = c.textPrimary)
+        Text(sub, style = MaterialTheme.typography.bodySmall, color = c.textTertiary)
+    }
 }

@@ -58,8 +58,15 @@ interface AboutActions {
 }
 
 @Composable
-fun AboutScreen(state: MainUiState, actions: AboutActions, onBack: () -> Unit) {
-    BackHandler(onBack = onBack)
+fun AboutScreen(
+    state: MainUiState,
+    actions: AboutActions,
+    onBack: () -> Unit,
+    /** As the settings tab: no back button, a title, and [top] (the alert switch) first. */
+    asTab: Boolean = false,
+    top: @Composable () -> Unit = {},
+) {
+    if (!asTab) BackHandler(onBack = onBack)
     val c = LocalWbColors.current
     val context = LocalContext.current
     val version = remember {
@@ -84,8 +91,18 @@ fun AboutScreen(state: MainUiState, actions: AboutActions, onBack: () -> Unit) {
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                BlueTextButton(stringResource(R.string.back), onBack, icon = Icons.AutoMirrored.Rounded.ArrowBack)
+            if (asTab) {
+                Text(
+                    stringResource(R.string.tab_settings),
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = c.textPrimary,
+                    modifier = Modifier.padding(start = 4.dp, top = 12.dp),
+                )
+                top()
+            } else {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    BlueTextButton(stringResource(R.string.back), onBack, icon = Icons.AutoMirrored.Rounded.ArrowBack)
+                }
             }
 
             // Who made it

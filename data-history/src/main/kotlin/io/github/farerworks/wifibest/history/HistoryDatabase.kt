@@ -100,6 +100,10 @@ interface MeasurementDao {
     @Query("SELECT * FROM measurements WHERE fingerprint IS NOT NULL AND measuredAtEpochMs >= :sinceEpochMs ORDER BY measuredAtEpochMs DESC")
     fun withFingerprintSince(sinceEpochMs: Long): Flow<List<MeasurementEntity>>
 
+    /** Every record, newest first, for the history tab and export. */
+    @Query("SELECT * FROM measurements ORDER BY measuredAtEpochMs DESC")
+    fun all(): Flow<List<MeasurementEntity>>
+
     @Query("SELECT * FROM measurements WHERE ssid = :ssid ORDER BY measuredAtEpochMs DESC")
     fun forSsid(ssid: String): Flow<List<MeasurementEntity>>
 

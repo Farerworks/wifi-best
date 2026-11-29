@@ -77,6 +77,29 @@ class ScreenshotTest {
     @Test @Config(qualifiers = "ko-w400dp-h1500dp-xxhdpi")
     fun seoulTip() = captureRoboImage(path("7_seoul_sign_in")) { Main(SampleScan.seoulState(), dark = false) }
 
+    @Composable
+    private fun Tabs(tab: io.github.farerworks.wifibest.ui.AppTab) = WifiBestTheme(dark = false, dynamicColor = false) {
+        val state = SampleScan.state()
+        io.github.farerworks.wifibest.ui.AppTabs(tab, onSelect = {}) { t ->
+            when (t) {
+                io.github.farerworks.wifibest.ui.AppTab.NOW -> MainScreen(state = state, actions = noActions, permissionDenied = false)
+                io.github.farerworks.wifibest.ui.AppTab.HISTORY -> io.github.farerworks.wifibest.ui.HistoryScreen(state, onExport = {}, onMeasure = {})
+                io.github.farerworks.wifibest.ui.AppTab.TOOLS -> io.github.farerworks.wifibest.advanced.ToolsScreen(state) {}
+                io.github.farerworks.wifibest.ui.AppTab.SETTINGS -> io.github.farerworks.wifibest.about.AboutScreen(state, noAbout, onBack = {}, asTab = true) {
+                    io.github.farerworks.wifibest.ui.NotifyCard(false, false, {}, {})
+                }
+            }
+        }
+    }
+
+    @Test fun tabNow() = captureRoboImage(path("11_tab_now")) { Tabs(io.github.farerworks.wifibest.ui.AppTab.NOW) }
+
+    @Test fun tabHistory() = captureRoboImage(path("12_tab_history")) { Tabs(io.github.farerworks.wifibest.ui.AppTab.HISTORY) }
+
+    @Test fun tabTools() = captureRoboImage(path("13_tab_tools")) { Tabs(io.github.farerworks.wifibest.ui.AppTab.TOOLS) }
+
+    @Test fun tabSettings() = captureRoboImage(path("14_tab_settings")) { Tabs(io.github.farerworks.wifibest.ui.AppTab.SETTINGS) }
+
     @Test fun permission() = captureRoboImage(path("5_permission")) {
         Main(MainUiState(permissionsGranted = false), dark = false)
     }
