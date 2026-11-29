@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>로고 크기 다듬기</title>
+<style>
+body{margin:0;background:#F3F4F6;font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#141C2E}
+h1{font-size:20px;margin:20px 16px 4px}
+p.note{margin:0 16px 16px;color:#5B6470;font-size:14px;line-height:1.5}
+.grid{display:flex;flex-wrap:wrap;gap:16px;padding:0 16px 24px}
+.box{background:#fff;border-radius:20px;padding:16px;width:340px;box-sizing:border-box}
+.box.now{opacity:.75}
+.k{font-weight:800;font-size:16px}
+.d{font-size:13px;color:#5B6470;margin:4px 0 12px;line-height:1.45;min-height:38px}
+.r{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.lab{font-size:11px;color:#9199A3;margin-top:4px;text-align:center}
+.bar{display:flex;align-items:center;gap:8px;margin-top:14px;padding:10px 12px;background:#F3F4F6;border-radius:12px}
+.bar b{font-size:20px}.bar span{color:#2150D8;font-weight:700;font-size:15px}
+.st{display:flex;gap:6px;align-items:center;padding:6px 10px;border-radius:10px;font-size:12px}
+svg{display:block}
+</style></head><body>
+<h1>로고 크기 다듬기 (모양은 그대로)</h1>
+<p class="note">핀과 와이파이 모양은 그대로 두고, 크기와 여백만 바꿨어요. 맨 앞은 비교용 지금 로고예요.<br>
+네모 · 둥근 모양 · 테마 아이콘(한 가지 색) · 실제 크기 48 · 알림 24 · 제목 옆 30 순서예요. 점선 원은 폰이 잘라 낼 수 있는 한계선(가운데 66)이에요.</p>
+<div class="grid" id="g"></div>
+<script>
+const B='#2150D8';
+let uid=0;
+// Pin + Wi-Fi in a 100-unit box where the safe circle is centre (50,50) radius 50.
+function pinPath(cx,cy,R,T){const h=T-cy;
+ return `M${cx} ${T} C${cx-.352*R} ${T-.274*h} ${cx-R} ${cy+.429*h} ${cx-R} ${cy} A${R} ${R} 0 0 1 ${cx+R} ${cy} C${cx+R} ${cy+.429*h} ${cx+.352*R} ${T-.274*h} ${cx} ${T}Z`;}
+function fan(cx,cy,rs,sw,dot,col){return rs.map(r=>{const s=r*.7071;return `<path d="M${cx-s} ${cy-s} A${r} ${r} 0 0 1 ${cx+s} ${cy-s}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round"/>`}).join('')+`<circle cx="${cx}" cy="${cy}" r="${dot}" fill="${col}"/>`;}
+function glyph(v,fg){const id='m'+(uid++);
+ return `<mask id="${id}" maskUnits="userSpaceOnUse" x="-10" y="-10" width="120" height="120"><rect x="-10" y="-10" width="120" height="120" fill="#fff"/>${fan(v.fx,v.fy,v.rs,v.sw,v.dot,'#000')}</mask>
+ <path d="${pinPath(v.cx,v.cy,v.R,v.T)}" fill="${fg}" mask="url(#${id})"/>`;}
+// 108-unit adaptive canvas; visible area is 18..90; safe zone 66 = 21..87 -> 100-unit box scaled .66
+const inSafe=(v,fg)=>v.now?`<g transform="translate(14 14.4) scale(.8)">${glyph(v,fg)}</g>`:`<g transform="translate(21 21) scale(.66)">${glyph(v,fg)}</g>`;
+const guide=`<circle cx="54" cy="54" r="33" fill="none" stroke="rgba(255,255,255,.55)" stroke-width=".6" stroke-dasharray="2 2"/>`;
+const square=(v,n,g)=>`<svg width="${n}" height="${n}" viewBox="18 18 72 72"><rect x="18" y="18" width="72" height="72" rx="17" fill="${B}"/>${g?guide:''}${inSafe(v,'#fff')}</svg>`;
+const round=(v,n,g)=>`<svg width="${n}" height="${n}" viewBox="18 18 72 72"><circle cx="54" cy="54" r="36" fill="${B}"/>${g?guide:''}${inSafe(v,'#fff')}</svg>`;
+const mono=(v,n)=>`<svg width="${n}" height="${n}" viewBox="18 18 72 72"><circle cx="54" cy="54" r="36" fill="#D6DEE8"/>${inSafe(v,'#2A3442')}</svg>`;
+// notification: glyph alone, cropped to its own bounds
+const notif=(v,n,fg)=>{if(v.now)return `<svg width="${n}" height="${n}" viewBox="0 0 108 108">${inSafe(v,fg)}</svg>`;const x=v.cx-v.R-2,y=v.cy-v.R-2,w=2*v.R+4,h=v.T-y+2,s=Math.max(w,h);
+ return `<svg width="${n}" height="${n}" viewBox="${50-s/2} ${y+h/2-s/2} ${s} ${s}">${glyph(v,fg)}</svg>`;};
+// title logo: same as square icon, 30 high
+const V=[
+ {k:"지금 (앱 안에서 보이는 모습)",d:"홈 화면 아이콘은 괜찮은데, 제목 옆 로고·앱 정보·알림에서는 그림 둘레의 여백까지 통째로 그려서 핀이 작고 어색해 보여요.",now:1,
+  cx:50,cy:42,R:27,T:84, fx:50,fy:52,rs:[7.5,15,22],sw:5.2,dot:4},
+ {k:"가. 여백만 바로잡기",d:"모양과 크기는 지금 홈 화면 아이콘 그대로. 앱 안 로고와 알림 아이콘에서 남는 여백만 잘라 내요.",
+  cx:50,cy:40.9,R:32.7,T:91.8, fx:50,fy:53,rs:[9.1,18.2,26.7],sw:6.3,dot:4.85},
+ {k:"나. 와이파이 크게",d:"가에 더해, 와이파이 줄을 더 굵고 크게 해서 핀 머리를 가득 채웠어요. 작은 크기에서 가장 또렷해요.",
+  cx:50,cy:39,R:33,T:95, fx:50,fy:54,rs:[10,20,30],sw:7.4,dot:5.6},
+ {k:"다. 통통한 핀",d:"핀 머리를 넓히고 꼬리를 짧게 해서 네모 안을 고르게 채워요. 양옆 빈 곳이 가장 적어요. 와이파이도 크게.",
+  cx:50,cy:42,R:35.5,T:93, fx:50,fy:57,rs:[10.5,21,31.5],sw:7.6,dot:5.8},
+];
+const g=document.getElementById('g');
+for(const v of V){
+ g.insertAdjacentHTML('beforeend',`<div class="box ${v.now?'now':''}"><div class="k">${v.k}</div><div class="d">${v.d}</div>
+ <div class="r">
+  <div>${square(v,96,true)}<div class="lab">네모</div></div>
+  <div>${round(v,72,true)}<div class="lab">둥근</div></div>
+  <div>${mono(v,48)}<div class="lab">테마</div></div>
+  <div>${square(v,48)}<div class="lab">48</div></div>
+  <div>
+   <div class="st" style="background:#1E2128">${notif(v,24,'#fff')}</div>
+   <div class="st" style="background:#E9EBEE;margin-top:4px">${notif(v,24,'#2A3442')}</div><div class="lab">알림 24</div></div>
+ </div>
+ <div class="bar">${v.now?`<svg width="30" height="30" viewBox="0 0 108 108"><rect width="108" height="108" rx="30" fill="${B}"/>${inSafe(v,'#fff')}</svg>`:square(v,30)}<b>베스티파이</b><span>BestiFi</span></div>
+ </div>`);
+}
+</script>
+</body></html>

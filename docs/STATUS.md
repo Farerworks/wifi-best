@@ -47,7 +47,7 @@ Claude 앱 사이드바의 **"베스티파이"** 묶음 안에 있어요.
 | 세션 | 역할 | 상태 |
 |---|---|---|
 | **1 본부실 [BF]** | 본부: 전략 총괄, 앱 코드 수정, 빌드, 출시 | 디자인 적용과 폰 확인 끝, 새 기능 4가지 차례 |
-| 2 디자인실 [BF] | 디자인 방향 정하기 | 메뉴 구성 검토 끝 → [design/NAVIGATION.md](design/NAVIGATION.md) (사용자 결정 7개 남음). 이전 결과: [design/DIRECTION.md](design/DIRECTION.md) |
+| 2 디자인실 [BF] | 디자인 방향 정하기 | **로고 새 시안 고르는 중** ([design/icon-concepts-v2.html](design/icon-concepts-v2.html)). 메뉴 구성 검토 끝 → [design/NAVIGATION.md](design/NAVIGATION.md) (사용자 결정 7개 남음). 이전 결과: [design/DIRECTION.md](design/DIRECTION.md) |
 | 3 자료실 [BF] | 잘 만든 앱, 경쟁 기능, 문구, 스토어, 오픈소스 운영 조사 | 끝남 → [design/REFERENCES.md](design/REFERENCES.md), [references/](references/) |
 | 4 홍보실 [BF] | 계정 소개 글, 첫 글 초안, 출시 체크리스트 | 초안 완성 (글 ③의 이름 후보 목록만 비어 있음) → [launch/PROMO.md](launch/PROMO.md), [launch/LAUNCH.md](launch/LAUNCH.md) |
 | 5 작명실 [BF] | 이름 후보와 상표·도메인 확인 | 끝남 → [NAMING.md](NAMING.md) |
@@ -94,3 +94,5 @@ Claude 앱 사이드바의 **"베스티파이"** 묶음 안에 있어요.
 | [references/COPY_AND_PERMISSIONS.md](references/COPY_AND_PERMISSIONS.md) | 말투 원칙, 권한 묻는 법, 우리 문구 17개 점검 |
 | [references/STORE_AND_LAUNCH.md](references/STORE_AND_LAUNCH.md) | F-Droid·플레이 등록 방법, 스크린샷 계획, 홍보 채널 |
 | [references/OPEN_SOURCE.md](references/OPEN_SOURCE.md) | 오픈소스 운영: README, 번역, 참여 안내, 출시, 후원, 라이선스 |
+| [references/APPS_IN_TOSS.md](references/APPS_IN_TOSS.md) | 앱인토스(토스 안 작은 앱) 검토: 주변 와이파이를 볼 수 없어 핵심 기능은 불가 |
+| [design/icon-concepts-v2.html](design/icon-concepts-v2.html) | 로고 새 시안 (디자인실, 고르는 중) |
