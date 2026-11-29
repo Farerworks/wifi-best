@@ -65,6 +65,13 @@ interface SeatLabelDao {
     @Query("DELETE FROM seat_labels WHERE id = :id")
     suspend fun delete(id: Long)
 
+    /** A seat can have several fingerprints (one per "맞아요"); these act on all of them. */
+    @Query("UPDATE seat_labels SET name = :newName WHERE name = :oldName")
+    suspend fun renameAll(oldName: String, newName: String)
+
+    @Query("DELETE FROM seat_labels WHERE name = :name")
+    suspend fun deleteAll(name: String)
+
     @Query("SELECT * FROM seat_labels ORDER BY createdAtEpochMs DESC")
     fun all(): Flow<List<SeatLabelEntity>>
 

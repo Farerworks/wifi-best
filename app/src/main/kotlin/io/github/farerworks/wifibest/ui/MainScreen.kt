@@ -60,8 +60,11 @@ interface MainActions {
     fun openAbout()
     fun nameSeat(name: String)
 
-    /** Saves a new seat here, leaving the matched one alone ("여기는 다른 자리예요"). */
+    /** Saves a new seat here, leaving the matched one alone ("아니에요"). */
     fun nameNewSeat(name: String) {}
+
+    /** The matched seat is right ("맞아요"). */
+    fun confirmSeat() {}
     fun share(text: String)
     fun openAdvanced()
 }
@@ -103,7 +106,13 @@ fun MainScreen(
         ) {
             gapItem { Header(state, onScan = actions::scan) }
             if (state.canNameSeat) {
-                gapItem { SeatChip(state.currentSeat?.name, onSave = actions::nameSeat, onSaveNew = actions::nameNewSeat) }
+                gapItem { SeatChip(
+                        state.currentSeat?.name,
+                        confirmed = state.currentSeat != null && state.currentSeat.name == state.confirmedSeatName,
+                        onSave = actions::nameSeat,
+                        onSaveNew = actions::nameNewSeat,
+                        onConfirm = actions::confirmSeat,
+                    ) }
             }
             if (!state.wifiEnabled) {
                 gapItem { EmptyState(WifiIcon, stringResource(R.string.wifi_off), stringResource(R.string.open_wifi_settings), actions::openWifiPanel) }
@@ -470,7 +479,13 @@ private fun NotifyCard(enabled: Boolean, denied: Boolean, onToggle: (Boolean) ->
 
 /** "지금 자리: 창가" with the pin icon for a named seat, or a button to name the current one; opens a small dialog. */
 @Composable
-private fun SeatChip(name: String?, onSave: (String) -> Unit, onSaveNew: (String) -> Unit) {
+private fun SeatChip(
+    name: String?,
+    confirmed: Boolean,
+    onSave: (String) -> Unit,
+    onSaveNew: (String) -> Unit,
+    onConfirm: () -> Unit,
+) {
     val c = LocalWbColors.current
     var editing by remember { mutableStateOf(false) }
     // True when the user says the matched seat is wrong: save a new seat instead of renaming.
@@ -479,14 +494,27 @@ private fun SeatChip(name: String?, onSave: (String) -> Unit, onSaveNew: (String
         if (name != null) {
             LineIcon(PinIcon, tint = c.accentText)
             Spacer(Modifier.width(6.dp))
-            Text(
-                stringResource(R.string.seat_here, name),
-                style = MaterialTheme.typography.titleSmall,
-                color = c.textPrimary,
-                modifier = Modifier.weight(1f),
-            )
-            BlueTextButton(stringResource(R.string.seat_not_here), { asNew = true; editing = true })
-            BlueTextButton(stringResource(R.string.seat_rename), { asNew = false; editing = true })
+            // Tapping the name opens rename / delete; the question asks only until answered.
+            Row(
+                Modifier.weight(1f).clickable { asNew = false; editing = true },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    stringResource(if (confirmed) R.string.seat_here else R.string.seat_here_ask, name),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = c.textPrimary,
+                )
+                if (confirmed) {
+                    Spacer(Modifier.width(6.dp))
+                    LineIcon(Icons.Rounded.CheckCircle, tint = c.good, size = 16.dp)
+                }
+            }
+            if (!confirmed) {
+                BlueTextButton(stringResource(R.string.seat_yes), onConfirm)
+                BlueTextButton(stringResource(R.string.seat_no), { asNew = true; editing = true })
+            } else {
+                BlueTextButton(stringResource(R.string.seat_rename), { asNew = false; editing = true })
+            }
         } else {
             BlueTextButton(stringResource(R.string.seat_name_this), { asNew = false; editing = true }, icon = PinIcon)
         }

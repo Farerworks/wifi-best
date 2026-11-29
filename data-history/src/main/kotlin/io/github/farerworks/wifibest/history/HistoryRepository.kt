@@ -50,6 +50,12 @@ class HistoryRepository(private val dao: MeasurementDao, private val labels: Sea
 
     suspend fun deleteSeatLabel(id: Long) = labels.delete(id)
 
+    /** Renames a seat everywhere it was saved. */
+    suspend fun renameSeat(oldName: String, newName: String) = labels.renameAll(oldName, newName)
+
+    /** Forgets a seat and all its saved fingerprints. */
+    suspend fun deleteSeat(name: String) = labels.deleteAll(name)
+
     /** Newest speed test per SSID, keyed by SSID. */
     fun latestBySsid(): Flow<Map<String, Measurement>> =
         dao.latestSpeedPerSsid().map { rows -> rows.associate { it.ssid to it.toModel() } }

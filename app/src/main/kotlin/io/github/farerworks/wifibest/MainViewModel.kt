@@ -79,6 +79,8 @@ data class MainUiState(
     val currentSeat: io.github.farerworks.wifibest.history.SeatLabel? = null,
     /** A scan exists, so the current seat can be named. */
     val canNameSeat: Boolean = false,
+    /** The seat name the user confirmed (or just gave) this session; no need to ask again. */
+    val confirmedSeatName: String? = null,
 )
 
 class MainViewModel(app: Application) : AndroidViewModel(app) {
@@ -186,7 +188,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             .mapValues { (_, r) -> SeatMemory.withNames(listOf(r), seatLabels).single() }
         val placeHistory = SeatMemory.withNames(SeatMemory.placeHistory(fp, pastRecords, now), seatLabels)
         val seat = SeatMemory.labelFor(fp, seatLabels)
-        _state.update { it.copy(seatRecall = recall, placeHistory = placeHistory, currentSeat = seat, canNameSeat = true) }
+        _state.update {
+            it.copy(
+                seatRecall = recall,
+                placeHistory = placeHistory,
+                currentSeat = seat,
+                canNameSeat = true,
+            )
+        }
     }
 
     override fun onCleared() {
@@ -268,13 +277,25 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val fp = currentFingerprint ?: return
         val trimmed = name.trim().take(30)
         val existing = _state.value.currentSeat
+        _state.update { it.copy(confirmedSeatName = trimmed.ifEmpty { null }) }
         viewModelScope.launch {
             when {
-                existing != null && trimmed.isEmpty() -> history.deleteSeatLabel(existing.id)
-                existing != null -> history.renameSeatLabel(existing.id, trimmed)
+                existing != null && trimmed.isEmpty() -> history.deleteSeat(existing.name)
+                existing != null -> history.renameSeat(existing.name, trimmed)
                 trimmed.isNotEmpty() -> history.addSeatLabel(trimmed, fp.encode())
             }
         }
+    }
+
+    /**
+     * "맞아요": the matched seat is right. Saves this spot's signals under the same name too, so
+     * the seat is recognised from more readings next time.
+     */
+    fun confirmSeat() {
+        val fp = currentFingerprint ?: return
+        val seat = _state.value.currentSeat ?: return
+        _state.update { it.copy(confirmedSeatName = seat.name) }
+        viewModelScope.launch { history.addSeatLabel(seat.name, fp.encode()) }
     }
 
     /**
@@ -285,6 +306,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val fp = currentFingerprint ?: return
         val trimmed = name.trim().take(30)
         if (trimmed.isEmpty()) return
+        _state.update { it.copy(confirmedSeatName = trimmed) }
         viewModelScope.launch { history.addSeatLabel(trimmed, fp.encode()) }
     }
 
