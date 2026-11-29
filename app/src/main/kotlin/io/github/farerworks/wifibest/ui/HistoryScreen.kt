@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
@@ -73,17 +74,17 @@ fun HistoryScreen(state: MainUiState, onExport: () -> Unit, onMeasure: () -> Uni
         return
     }
 
+    val listState = rememberLazyListState()
+    Column(Modifier.fillMaxSize().background(c.page).windowInsetsPadding(WindowInsets.safeDrawing)) {
+    WbTopBar(stringResource(R.string.tab_history), scrolled = listState.canScrollBackward) {
+        if (seated.isNotEmpty()) BlueTextButton(stringResource(R.string.history_export), onExport, icon = Icons.Rounded.Share)
+    }
     LazyColumn(
-        Modifier.fillMaxSize().background(c.page).windowInsetsPadding(WindowInsets.safeDrawing),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+        Modifier.weight(1f),
+        state = listState,
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item {
-            Row(Modifier.fillMaxWidth().padding(start = 4.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.tab_history), style = MaterialTheme.typography.headlineSmall, color = c.textPrimary, modifier = Modifier.weight(1f))
-                if (seated.isNotEmpty()) BlueTextButton(stringResource(R.string.history_export), onExport, icon = Icons.Rounded.Share)
-            }
-        }
         if (seated.isEmpty()) {
             item {
                 EmptyState(
@@ -113,6 +114,7 @@ fun HistoryScreen(state: MainUiState, onExport: () -> Unit, onMeasure: () -> Uni
             }
         }
         item { Spacer(Modifier.height(12.dp)) }
+    }
     }
 }
 
@@ -187,20 +189,15 @@ private fun SeatPage(seat: SeatSummary, onBack: () -> Unit) {
             Triple(ssid, list.mapNotNull { it.record.downloadMbps }.takeIf { it.isNotEmpty() }?.average(), list)
         }.sortedByDescending { it.second ?: -1.0 }
     }
+    val listState = rememberLazyListState()
+    Column(Modifier.fillMaxSize().background(c.page).windowInsetsPadding(WindowInsets.safeDrawing)) {
+    WbTopBar(seat.name ?: stringResource(R.string.history_unnamed), scrolled = listState.canScrollBackward, onBack = onBack)
     LazyColumn(
-        Modifier.fillMaxSize().background(c.page).windowInsetsPadding(WindowInsets.safeDrawing),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+        Modifier.weight(1f),
+        state = listState,
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item { BlueTextButton(stringResource(R.string.back), onBack, icon = Icons.AutoMirrored.Rounded.ArrowBack) }
-        item {
-            Text(
-                seat.name ?: stringResource(R.string.history_unnamed),
-                style = MaterialTheme.typography.headlineSmall,
-                color = c.textPrimary,
-                modifier = Modifier.padding(start = 4.dp),
-            )
-        }
         item { SectionTitle(stringResource(R.string.history_wifi_here)) }
         item {
             Column(Modifier.fillMaxWidth().background(c.card, MaterialTheme.shapes.large).padding(vertical = 6.dp)) {
@@ -229,6 +226,7 @@ private fun SeatPage(seat: SeatSummary, onBack: () -> Unit) {
             }
         }
         item { Spacer(Modifier.height(12.dp)) }
+    }
     }
 }
 

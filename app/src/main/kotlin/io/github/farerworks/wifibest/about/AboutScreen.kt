@@ -78,32 +78,26 @@ fun AboutScreen(
     var confirmClear by remember { mutableStateOf(false) }
     var cleared by remember { mutableStateOf(false) }
 
-    Box(
+    val scroll = rememberScrollState()
+    Column(
         Modifier
             .fillMaxSize()
             .background(c.page)
             .windowInsetsPadding(WindowInsets.safeDrawing),
     ) {
+        io.github.farerworks.wifibest.ui.WbTopBar(
+            stringResource(if (asTab) R.string.tab_settings else R.string.about_entry),
+            scrolled = scroll.value > 0,
+            onBack = if (asTab) null else onBack,
+        )
         Column(
             Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .weight(1f)
+                .verticalScroll(scroll)
+                .padding(horizontal = 16.dp, vertical = 4.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            if (asTab) {
-                Text(
-                    stringResource(R.string.tab_settings),
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = c.textPrimary,
-                    modifier = Modifier.padding(start = 4.dp, top = 12.dp),
-                )
-                top()
-            } else {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    BlueTextButton(stringResource(R.string.back), onBack, icon = Icons.AutoMirrored.Rounded.ArrowBack)
-                }
-            }
+            if (asTab) top()
 
             // Who made it
             WbCard {

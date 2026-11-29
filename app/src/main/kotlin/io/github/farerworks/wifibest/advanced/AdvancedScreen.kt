@@ -324,34 +324,32 @@ fun ToolsScreen(state: MainUiState, measure: @Composable () -> Unit) {
     val c = LocalWbColors.current
     var tool by rememberSaveable { mutableStateOf<String?>(null) }
     if (tool != null) BackHandler { tool = null }
-    Box(
+    val scroll = rememberScrollState()
+    Column(
         Modifier
             .fillMaxSize()
             .background(c.page)
             .windowInsetsPadding(WindowInsets.safeDrawing),
     ) {
+        val title = when (tool) {
+            "measure" -> R.string.tool_measure
+            "seat" -> R.string.seat_finder_title
+            "channel" -> R.string.channel_graph_title
+            else -> R.string.tab_tools
+        }
+        val back: (() -> Unit)? = if (tool != null) {
+            { tool = null }
+        } else {
+            null
+        }
+        io.github.farerworks.wifibest.ui.WbTopBar(stringResource(title), scrolled = scroll.value > 0, onBack = back)
         Column(
             Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .weight(1f)
+                .verticalScroll(scroll)
+                .padding(horizontal = 16.dp, vertical = 4.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            if (tool != null) {
-                BlueTextButton(stringResource(R.string.back), { tool = null }, icon = Icons.AutoMirrored.Rounded.ArrowBack)
-            }
-            val title = when (tool) {
-                "measure" -> R.string.tool_measure
-                "seat" -> R.string.seat_finder_title
-                "channel" -> R.string.channel_graph_title
-                else -> R.string.tab_tools
-            }
-            Text(
-                stringResource(title),
-                style = MaterialTheme.typography.headlineSmall,
-                color = c.textPrimary,
-                modifier = Modifier.padding(start = 4.dp, top = if (tool == null) 12.dp else 0.dp),
-            )
             when (tool) {
                 "measure" -> WbCard { measure() }
                 "seat" -> {

@@ -38,6 +38,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.draw.clip
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.runtime.LaunchedEffect
@@ -266,3 +269,74 @@ fun Pill(text: String, strong: Boolean = false) {
 fun VerticalGap(height: Dp) = androidx.compose.foundation.layout.Spacer(Modifier.height(height))
 
 val CardSpacing = Arrangement.spacedBy(12.dp)
+
+/**
+ * The one top bar every tab uses (docs/design/POLISH.md 3): 56dp, page-coloured, a 22sp title,
+ * actions on the right, and a hairline underneath once the content has scrolled.
+ */
+@Composable
+fun WbTopBar(
+    title: String,
+    scrolled: Boolean,
+    onBack: (() -> Unit)? = null,
+    leading: (@Composable () -> Unit)? = null,
+    trailingTitle: (@Composable () -> Unit)? = null,
+    actions: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {},
+) {
+    val c = LocalWbColors.current
+    Column(Modifier.fillMaxWidth().background(c.page)) {
+        Row(
+            Modifier.fillMaxWidth().height(56.dp).padding(start = if (onBack != null) 4.dp else 20.dp, end = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (onBack != null) {
+                androidx.compose.material3.IconButton(onClick = onBack) {
+                    LineIcon(Icons.AutoMirrored.Rounded.ArrowBack, tint = c.textPrimary, size = 24.dp)
+                }
+            }
+            if (leading != null) {
+                leading()
+                Spacer(Modifier.width(10.dp))
+            }
+            Text(title, style = MaterialTheme.typography.titleLarge, color = c.textPrimary, maxLines = 1)
+            if (trailingTitle != null) {
+                Spacer(Modifier.width(8.dp))
+                trailingTitle()
+            }
+            Spacer(Modifier.weight(1f))
+            actions()
+        }
+        Box(Modifier.fillMaxWidth().height(1.dp).background(if (scrolled) c.track else c.page))
+    }
+}
+
+/** A 48dp icon button with a small count badge, e.g. scans left on the refresh button. */
+@Composable
+fun BadgedIconButton(icon: ImageVector, badge: String?, enabled: Boolean, onClick: () -> Unit, busy: Boolean = false) {
+    val c = LocalWbColors.current
+    // A plain 48dp box rather than IconButton: IconButton clips to a circle and cut the badge off.
+    Box(
+        Modifier.size(48.dp).clickable(enabled = enabled, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box {
+            if (busy) {
+                androidx.compose.material3.CircularProgressIndicator(Modifier.size(22.dp), color = c.accentText, strokeWidth = 2.5.dp)
+            } else {
+                LineIcon(icon, tint = if (enabled) c.accentText else c.textTertiary, size = 24.dp)
+            }
+            if (badge != null) {
+                Text(
+                    badge,
+                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, lineHeight = 12.sp),
+                    color = c.onAccent,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .offset(x = 10.dp, y = (-4).dp)
+                        .background(if (enabled) c.accent else c.textTertiary, androidx.compose.foundation.shape.CircleShape)
+                        .padding(horizontal = 5.dp, vertical = 1.dp),
+                )
+            }
+        }
+    }
+}

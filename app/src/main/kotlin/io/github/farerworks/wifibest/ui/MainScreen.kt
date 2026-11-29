@@ -104,12 +104,38 @@ fun MainScreen(
         val badReason = badConnectionReason(state)
 
         val listState = rememberLazyListState()
+        Column(Modifier.fillMaxSize()) {
+        val c2 = c
+        WbTopBar(
+            title = stringResource(R.string.app_name),
+            scrolled = listState.canScrollBackward,
+            leading = { AppLogo(28.dp) },
+            trailingTitle = {
+                val latin = stringResource(R.string.app_name_latin)
+                if (latin != stringResource(R.string.app_name)) {
+                    Text(latin, style = MaterialTheme.typography.titleSmall, color = c2.accentText, modifier = Modifier.padding(top = 3.dp))
+                }
+            },
+        ) {
+            BadgedIconButton(
+                Icons.Rounded.Refresh,
+                badge = when {
+                    state.systemThrottleEnabled == false -> null
+                    state.cooldownMs > 0 -> mmss(state.cooldownMs)
+                    else -> "${state.scansLeft}"
+                },
+                enabled = state.cooldownMs == 0L && !state.scanning,
+                busy = state.scanning,
+                onClick = actions::scan,
+            )
+            Spacer(Modifier.width(8.dp))
+        }
         LazyColumn(
             state = listState,
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
+            modifier = Modifier.weight(1f),
         ) {
-            gapItem { Header(state, onScan = actions::scan) }
+            gapItem { ScanStatus(state) }
             if (state.canNameSeat) {
                 gapItem { SeatChip(
                         state.currentSeat?.name,
@@ -200,6 +226,7 @@ fun MainScreen(
             }
             gapItem { Spacer(Modifier.height(if (best != null) 72.dp else 24.dp)) }
         }
+        }
 
         // When the top card has scrolled away, keep its switch button within thumb reach.
         val bestVisible by remember {
@@ -229,69 +256,35 @@ private fun LazyListScope.gapItem(key: Any? = null, content: @Composable () -> U
     Box(Modifier.padding(bottom = 12.dp)) { content() }
 }
 
+/**
+ * "3초 전 기준 · 다시 찾기 3번 남음", under the top bar. Tap it for the reason behind the limit;
+ * it also shows by itself while waiting for the next search.
+ */
 @Composable
-private fun Header(state: MainUiState, onScan: () -> Unit) {
+private fun ScanStatus(state: MainUiState) {
     val c = LocalWbColors.current
     var explain by remember { mutableStateOf(false) }
-    Column {
-        Row(Modifier.fillMaxWidth().padding(start = 4.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    AppLogo(30.dp)
-                    Spacer(Modifier.width(10.dp))
-                    Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineSmall, color = c.textPrimary)
-                    // In English the name already is the Latin one; show it once.
-                    val latin = stringResource(R.string.app_name_latin)
-                    if (latin != stringResource(R.string.app_name)) Spacer(Modifier.width(8.dp))
-                    if (latin != stringResource(R.string.app_name)) Text(
-                        latin,
-                        style = MaterialTheme.typography.titleSmall,
-                        color = c.accentText,
-                        modifier = Modifier.padding(top = 4.dp),
-                    )
-                }
-                Spacer(Modifier.height(2.dp))
-                val age = when {
-                    state.scanning -> stringResource(R.string.scanning)
-                    state.resultsAgeMs != null -> ageText(state.resultsAgeMs)
-                    else -> stringResource(R.string.no_results_yet)
-                }
-                val limit = when {
-                    state.systemThrottleEnabled == false -> stringResource(R.string.throttle_off_short)
-                    state.cooldownMs > 0 -> stringResource(R.string.cooldown_short, mmss(state.cooldownMs))
-                    else -> stringResource(R.string.scans_left_short, state.scansLeft)
-                }
-                Row(
-                    Modifier.clickable { explain = !explain }.padding(vertical = 2.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        "$age · $limit",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = if (state.cooldownMs > 0) c.textSecondary else c.textTertiary,
-                    )
-                    Spacer(Modifier.width(4.dp))
-                    LineIcon(Icons.Rounded.Info, tint = c.textTertiary, size = 14.dp)
-                }
-                if (state.lastScanRefused) {
-                    Text(stringResource(R.string.scan_refused), style = MaterialTheme.typography.bodySmall, color = c.poor)
-                }
-            }
-            BlueTextButton(
-                text = if (state.cooldownMs > 0) mmss(state.cooldownMs) else stringResource(R.string.scan_button),
-                onClick = onScan,
-                enabled = state.cooldownMs == 0L && !state.scanning,
-                icon = Icons.Rounded.Refresh,
-            )
+    Column(Modifier.padding(start = 4.dp)) {
+        val age = when {
+            state.scanning -> stringResource(R.string.scanning)
+            state.resultsAgeMs != null -> ageText(state.resultsAgeMs)
+            else -> stringResource(R.string.no_results_yet)
         }
-        // The rule behind the limit: shown on tap, and always while waiting for the next scan.
+        val limit = when {
+            state.systemThrottleEnabled == false -> stringResource(R.string.throttle_off_short)
+            state.cooldownMs > 0 -> stringResource(R.string.cooldown_short, mmss(state.cooldownMs))
+            else -> stringResource(R.string.scans_left_short, state.scansLeft)
+        }
+        Row(Modifier.clickable { explain = !explain }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("$age · $limit", style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
+            Spacer(Modifier.width(4.dp))
+            LineIcon(Icons.Rounded.Info, tint = c.textTertiary, size = 14.dp)
+        }
+        if (state.lastScanRefused) {
+            Text(stringResource(R.string.scan_refused), style = MaterialTheme.typography.bodySmall, color = c.poor)
+        }
         if (explain || state.cooldownMs > 0) {
-            Text(
-                stringResource(R.string.scan_limit_explain),
-                style = MaterialTheme.typography.bodySmall,
-                color = c.textSecondary,
-                modifier = Modifier.padding(start = 4.dp, top = 4.dp, end = 4.dp),
-            )
+            Text(stringResource(R.string.scan_limit_explain), style = MaterialTheme.typography.bodySmall, color = c.textSecondary, modifier = Modifier.padding(top = 4.dp, end = 4.dp))
         }
     }
 }
@@ -471,6 +464,22 @@ fun AppLogo(size: androidx.compose.ui.unit.Dp, corner: Float = 0.28f) {
     }
 }
 
+/** A small pale-blue pill button, 36dp tall with a 48dp touch area. */
+@Composable
+private fun SecondaryChipButton(text: String, onClick: () -> Unit) {
+    val c = LocalWbColors.current
+    Box(Modifier.height(48.dp).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
+        Text(
+            text,
+            style = MaterialTheme.typography.titleSmall,
+            color = c.accentText,
+            modifier = Modifier
+                .background(c.accentSoft, androidx.compose.foundation.shape.CircleShape)
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+        )
+    }
+}
+
 /** Thin bar above the tab bar: the top network and its switch button, once the card is off screen. */
 @Composable
 private fun SwitchBar(name: String, score: Int, onSwitch: () -> Unit) {
@@ -514,7 +523,13 @@ fun NotifyCard(enabled: Boolean, denied: Boolean, onToggle: (Boolean) -> Unit, o
             androidx.compose.material3.Switch(
                 checked = enabled,
                 onCheckedChange = onToggle,
-                colors = androidx.compose.material3.SwitchDefaults.colors(checkedTrackColor = c.accent),
+                colors = androidx.compose.material3.SwitchDefaults.colors(
+                    checkedTrackColor = c.accent,
+                    checkedThumbColor = c.onAccent,
+                    uncheckedTrackColor = c.track,
+                    uncheckedThumbColor = c.card,
+                    uncheckedBorderColor = c.track,
+                ),
             )
         }
         Spacer(Modifier.height(6.dp))
@@ -550,6 +565,7 @@ private fun SeatChip(
     var editing by remember { mutableStateOf(false) }
     // True when the user says the matched seat is wrong: save a new seat instead of renaming.
     var asNew by remember { mutableStateOf(false) }
+    Column {
     Row(Modifier.padding(start = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         if (name != null) {
             LineIcon(PinIcon, tint = c.accentText)
@@ -569,15 +585,19 @@ private fun SeatChip(
                     LineIcon(Icons.Rounded.CheckCircle, tint = c.good, size = 16.dp)
                 }
             }
-            if (!confirmed) {
-                BlueTextButton(stringResource(R.string.seat_yes), onConfirm)
-                BlueTextButton(stringResource(R.string.seat_no), { asNew = true; editing = true })
-            } else {
-                BlueTextButton(stringResource(R.string.seat_rename), { asNew = false; editing = true })
-            }
+            if (confirmed) BlueTextButton(stringResource(R.string.seat_rename), { asNew = false; editing = true })
         } else {
             BlueTextButton(stringResource(R.string.seat_name_this), { asNew = false; editing = true }, icon = PinIcon)
         }
+    }
+    // The question's answers on their own line, so both are easy to hit.
+    if (name != null && !confirmed) {
+        Row(Modifier.padding(start = 26.dp)) {
+            SecondaryChipButton(stringResource(R.string.seat_yes), onConfirm)
+            Spacer(Modifier.width(8.dp))
+            SecondaryChipButton(stringResource(R.string.seat_no)) { asNew = true; editing = true }
+        }
+    }
     }
     if (editing) {
         var text by remember { mutableStateOf(if (asNew) "" else name ?: "") }
