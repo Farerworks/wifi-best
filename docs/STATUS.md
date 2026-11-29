@@ -39,7 +39,7 @@ v0.9.0 (지금) → 이름·디자인·문구 적용 → 새 기능 4가지 → 
 - [ ] 도메인 `bestifi.app` 사기
 - [ ] 저장소 공개 시점, 그리고 저장소 이름을 바꿀지 (지금은 비공개 `Farerworks/wifi-best`)
 - [ ] 구글 플레이 개발자 등록 (25달러, 한 번만 내요. 출시 순서상 나중)
-- [ ] 후원 링크 (GitHub Sponsors 추천)
+- [ ] 후원 링크 (GitHub Sponsors 추천) · 오픈소스 준비물 5가지(서명 지문 공개, 이슈 양식, 참여 안내, 변경 기록 형식, 후원 파일) ([references/OPEN_SOURCE.md](references/OPEN_SOURCE.md) 8장)
 
 ## 진행 중인 일과 담당 세션
 
@@ -49,7 +49,7 @@ Claude 앱 사이드바의 **"베스티파이"** 묶음 안에 있어요.
 |---|---|---|
 | **베스티파이 개발 [연구실]** | 본부: 전략 총괄, 앱 코드 수정, 빌드, 출시 | 디자인 문서를 기다리는 중 |
 | 앱 이름 정하기 | 이름 후보와 상표·도메인 확인 | 끝남 → [NAMING.md](NAMING.md) |
-| 디자인 레퍼런스 찾기 | 잘 만든 앱, 경쟁 기능, 문구, 스토어 조사 | 끝남 → [design/REFERENCES.md](design/REFERENCES.md), [references/](references/) |
+| 디자인 레퍼런스 찾기 | 잘 만든 앱, 경쟁 기능, 문구, 스토어, 오픈소스 운영 조사 | 끝남 → [design/REFERENCES.md](design/REFERENCES.md), [references/](references/) |
 | 디자인 논의 | 디자인 방향 정하기 | 앱 아이콘만 남음 (시안 3개: [design/icon-concepts.html](design/icon-concepts.html)) → [design/DIRECTION.md](design/DIRECTION.md) |
 | 출시·홍보 (스레드·인스타) | 계정 소개 글, 첫 글 초안, 출시 체크리스트 | 초안 완성 (글 ③의 이름 후보 목록만 비어 있음) → [launch/PROMO.md](launch/PROMO.md), [launch/LAUNCH.md](launch/LAUNCH.md) |
 
@@ -93,3 +93,4 @@ Claude 앱 사이드바의 **"베스티파이"** 묶음 안에 있어요.
 | [references/FEATURES.md](references/FEATURES.md) | 경쟁 앱 12개 비교, 우리에게 없는 기능 13가지 |
 | [references/COPY_AND_PERMISSIONS.md](references/COPY_AND_PERMISSIONS.md) | 말투 원칙, 권한 묻는 법, 우리 문구 17개 점검 |
 | [references/STORE_AND_LAUNCH.md](references/STORE_AND_LAUNCH.md) | F-Droid·플레이 등록 방법, 스크린샷 계획, 홍보 채널 |
+| [references/OPEN_SOURCE.md](references/OPEN_SOURCE.md) | 오픈소스 운영: README, 번역, 참여 안내, 출시, 후원, 라이선스 |
