@@ -213,6 +213,8 @@ class MainActivity : ComponentActivity(), MainActions, AboutActions {
 
     override fun nameSeat(name: String) = viewModel.nameCurrentSeat(name)
 
+    override fun nameNewSeat(name: String) = viewModel.nameNewSeat(name)
+
     override fun openAdvanced() {
         showAdvanced.value = true
     }

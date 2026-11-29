@@ -58,6 +58,9 @@ interface MainActions {
     fun setNotify(on: Boolean)
     fun openAbout()
     fun nameSeat(name: String)
+
+    /** Saves a new seat here, leaving the matched one alone ("여기는 다른 자리예요"). */
+    fun nameNewSeat(name: String) {}
     fun share(text: String)
     fun openAdvanced()
 }
@@ -99,7 +102,7 @@ fun MainScreen(
         ) {
             gapItem { Header(state, onScan = actions::scan) }
             if (state.canNameSeat) {
-                gapItem { SeatChip(state.currentSeat?.name, onSave = actions::nameSeat) }
+                gapItem { SeatChip(state.currentSeat?.name, onSave = actions::nameSeat, onSaveNew = actions::nameNewSeat) }
             }
             if (!state.wifiEnabled) {
                 gapItem { EmptyState(WifiIcon, stringResource(R.string.wifi_off), stringResource(R.string.open_wifi_settings), actions::openWifiPanel) }
@@ -443,9 +446,11 @@ private fun NotifyCard(enabled: Boolean, denied: Boolean, onToggle: (Boolean) ->
 
 /** "지금 자리: 창가" with the pin icon for a named seat, or a button to name the current one; opens a small dialog. */
 @Composable
-private fun SeatChip(name: String?, onSave: (String) -> Unit) {
+private fun SeatChip(name: String?, onSave: (String) -> Unit, onSaveNew: (String) -> Unit) {
     val c = LocalWbColors.current
     var editing by remember { mutableStateOf(false) }
+    // True when the user says the matched seat is wrong: save a new seat instead of renaming.
+    var asNew by remember { mutableStateOf(false) }
     Row(Modifier.padding(start = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         if (name != null) {
             LineIcon(PinIcon, tint = c.accentText)
@@ -456,19 +461,24 @@ private fun SeatChip(name: String?, onSave: (String) -> Unit) {
                 color = c.textPrimary,
                 modifier = Modifier.weight(1f),
             )
-            BlueTextButton(stringResource(R.string.seat_rename), { editing = true })
+            BlueTextButton(stringResource(R.string.seat_not_here), { asNew = true; editing = true })
+            BlueTextButton(stringResource(R.string.seat_rename), { asNew = false; editing = true })
         } else {
-            BlueTextButton(stringResource(R.string.seat_name_this), { editing = true }, icon = PinIcon)
+            BlueTextButton(stringResource(R.string.seat_name_this), { asNew = false; editing = true }, icon = PinIcon)
         }
     }
     if (editing) {
-        var text by remember { mutableStateOf(name ?: "") }
+        var text by remember { mutableStateOf(if (asNew) "" else name ?: "") }
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { editing = false },
-            title = { Text(stringResource(R.string.seat_dialog_title)) },
+            title = { Text(stringResource(if (asNew) R.string.seat_new_title else R.string.seat_dialog_title)) },
             text = {
                 Column {
-                    Text(stringResource(R.string.seat_dialog_body), style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
+                    Text(
+                        if (asNew) stringResource(R.string.seat_new_body, name ?: "") else stringResource(R.string.seat_dialog_body),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = c.textSecondary,
+                    )
                     Spacer(Modifier.height(8.dp))
                     androidx.compose.material3.OutlinedTextField(
                         value = text,
@@ -501,12 +511,12 @@ private fun SeatChip(name: String?, onSave: (String) -> Unit) {
             confirmButton = {
                 androidx.compose.material3.TextButton(onClick = {
                     editing = false
-                    onSave(text)
+                    if (asNew) onSaveNew(text) else onSave(text)
                 }) { Text(stringResource(R.string.seat_save)) }
             },
             dismissButton = {
                 Row {
-                    if (name != null) {
+                    if (name != null && !asNew) {
                         androidx.compose.material3.TextButton(onClick = {
                             editing = false
                             onSave("")

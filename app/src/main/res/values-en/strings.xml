@@ -284,4 +284,7 @@
     <string name="measuring_latency">Measuring response time…</string>
     <string name="measuring_download">Measuring download…</string>
     <string name="measuring_upload">Measuring upload…</string>
+    <string name="seat_not_here">Not here</string>
+    <string name="seat_new_title">What is this seat?</string>
+    <string name="seat_new_body">%1$s stays as it is, and this spot is saved as a new seat. From now on the closer of the two names shows.</string>
 </resources>

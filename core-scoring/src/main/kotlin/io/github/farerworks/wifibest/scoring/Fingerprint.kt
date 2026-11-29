@@ -43,7 +43,7 @@ data class Fingerprint(val rssiByBssid: Map<String, Int>) {
 data class PlaceMatch(
     /** Share of access points the two have in common (Jaccard), 0..1. */
     val overlap: Double,
-    /** Average signal difference in dB over the access points both fingerprints saw. */
+    /** Signal difference in dB over the access points both saw, strong ones weighing more. */
     val meanDiffDb: Double,
 ) {
     /** Mostly the same access points around: the same place. */
@@ -63,11 +63,13 @@ data class PlaceMatch(
  *
  * Only shared access points are compared: weak ones (a neighbour's router) drop in and out of the
  * strongest [Fingerprint.SIZE] from one scan to the next, and counting them as missing made the
- * same seat look like another one.
+ * same seat look like another one. Each is weighted by how strong it is: the nearby router's
+ * signal changes a lot from room to room while faint far-away ones barely move, so a plain
+ * average made two rooms look alike.
  */
 object PlaceMatcher {
     const val SAME_PLACE_OVERLAP = 0.4
-    const val SIMILAR_SEAT_DB = 8.0
+    const val SIMILAR_SEAT_DB = 6.0
 
     fun compare(a: Fingerprint, b: Fingerprint): PlaceMatch {
         val keysA = a.rssiByBssid.keys
@@ -77,7 +79,18 @@ object PlaceMatcher {
         val overlap = (keysA intersect keysB).size.toDouble() / union.size
         val shared = keysA intersect keysB
         val meanDiff = if (shared.isEmpty()) Double.MAX_VALUE
-        else shared.map { abs(a.rssiByBssid.getValue(it) - b.rssiByBssid.getValue(it)).toDouble() }.average()
+        else {
+            var sum = 0.0
+            var weights = 0.0
+            shared.forEach {
+                val ra = a.rssiByBssid.getValue(it)
+                val rb = b.rssiByBssid.getValue(it)
+                val w = ((ra + rb) / 2.0 + 95).coerceAtLeast(1.0)
+                sum += w * abs(ra - rb)
+                weights += w
+            }
+            sum / weights
+        }
         return PlaceMatch(overlap, meanDiff)
     }
 }

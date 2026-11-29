@@ -284,4 +284,7 @@
     <string name="measuring_latency">응답 시간 재는 중…</string>
     <string name="measuring_download">받기 속도 재는 중…</string>
     <string name="measuring_upload">보내기 속도 재는 중…</string>
+    <string name="seat_not_here">여기 아니에요</string>
+    <string name="seat_new_title">여기는 어떤 자리예요?</string>
+    <string name="seat_new_body">%1$s은(는) 그대로 두고, 여기를 새 자리로 저장해요. 다음부터는 두 자리 중 더 가까운 쪽 이름이 나와요.</string>
 </resources>

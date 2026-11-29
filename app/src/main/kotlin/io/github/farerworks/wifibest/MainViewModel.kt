@@ -277,6 +277,17 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /**
+     * Saves a new seat here even though the phone matched a named one: the user says this is
+     * somewhere else. The named seat stays; from now on the closer of the two wins.
+     */
+    fun nameNewSeat(name: String) {
+        val fp = currentFingerprint ?: return
+        val trimmed = name.trim().take(30)
+        if (trimmed.isEmpty()) return
+        viewModelScope.launch { history.addSeatLabel(trimmed, fp.encode()) }
+    }
+
     /** Deletes every stored record (speed tests, seats, stability). */
     fun clearHistory() {
         lastVisitRecordedAt.clear()

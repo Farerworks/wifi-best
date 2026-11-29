@@ -39,6 +39,15 @@ class FingerprintTest {
         assertTrue(m.similarSeat)
     }
 
+    @Test fun `another room at home is another seat even though far routers barely change`() {
+        // Own router (5 and 2.4 GHz) drops through a wall; the neighbours' faint ones stay put.
+        val bedroom = fp("own5" to -45, "own24" to -50, "n1" to -80, "n2" to -85)
+        val otherRoom = fp("own5" to -55, "own24" to -57, "n1" to -81, "n2" to -84)
+        val m = PlaceMatcher.compare(bedroom, otherRoom)
+        assertTrue(m.samePlace)
+        assertFalse(m.similarSeat)
+    }
+
     @Test fun `other side of the same cafe is the same place but not a similar seat`() {
         val window = fp("a" to -45, "b" to -75, "c" to -80, "d" to -65)
         val back = fp("a" to -72, "b" to -50, "c" to -58, "d" to -66)
