@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -208,7 +209,21 @@ private fun Header(state: MainUiState, onScan: () -> Unit) {
     Column {
         Row(Modifier.fillMaxWidth().padding(start = 4.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineSmall, color = c.textPrimary)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    AppLogo(30.dp)
+                    Spacer(Modifier.width(10.dp))
+                    Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineSmall, color = c.textPrimary)
+                    // In English the name already is the Latin one; show it once.
+                    val latin = stringResource(R.string.app_name_latin)
+                    if (latin != stringResource(R.string.app_name)) Spacer(Modifier.width(8.dp))
+                    if (latin != stringResource(R.string.app_name)) Text(
+                        latin,
+                        style = MaterialTheme.typography.titleSmall,
+                        color = c.accentText,
+                        modifier = Modifier.padding(top = 4.dp),
+                    )
+                }
+                Spacer(Modifier.height(2.dp))
                 val age = when {
                     state.scanning -> stringResource(R.string.scanning)
                     state.resultsAgeMs != null -> ageText(state.resultsAgeMs)
@@ -403,6 +418,15 @@ private fun PermissionScreen(denied: Boolean, actions: MainActions) {
         } else {
             PrimaryButton(stringResource(R.string.perm_button), actions::requestPermissions)
         }
+    }
+}
+
+/** The app icon, drawn from its two launcher layers, in a rounded square. */
+@Composable
+fun AppLogo(size: androidx.compose.ui.unit.Dp) {
+    Box(Modifier.size(size).clip(androidx.compose.foundation.shape.RoundedCornerShape(size * 0.28f))) {
+        androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.ic_launcher_background), null, Modifier.size(size))
+        androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.ic_launcher_foreground), null, Modifier.size(size))
     }
 }
 

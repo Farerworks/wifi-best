@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">베스티파이</string>
+    <string name="app_name_latin" translatable="false">BestiFi</string>
 
     <!-- Permission screen -->
     <string name="perm_title">주변 와이파이를 보려면\n권한이 필요해요</string>

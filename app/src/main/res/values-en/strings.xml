@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Bestifi</string>
+    <string name="app_name">BestiFi</string>
 
     <!-- Permission screen -->
     <string name="perm_title">Allow access to see\nnearby Wi-Fi</string>
     <string name="perm_body">Android protects the list of nearby Wi-Fi networks behind the location permission (and, from Android 13, the nearby devices permission), because network names and signals can reveal where you are.\n\nYour location is never read or stored. Everything is computed on the phone.</string>
     <string name="perm_button">Allow</string>
-    <string name="perm_denied">Permission was denied. Allow \'Location\' (or \'Nearby devices\') in Settings &gt; Apps &gt; Bestifi &gt; Permissions.</string>
+    <string name="perm_denied">Permission was denied. Allow \'Location\' (or \'Nearby devices\') in Settings &gt; Apps &gt; BestiFi &gt; Permissions.</string>
     <string name="open_app_settings">Allow in Settings</string>
 
     <!-- Notices -->
@@ -163,7 +163,7 @@
     <string name="about_made_by">Made by %1$s</string>
     <string name="about_open_source">An ad-free open-source app (Apache-2.0).</string>
     <string name="about_contact">Contact</string>
-    <string name="about_contact_subject">[Bestifi] Question</string>
+    <string name="about_contact_subject">[BestiFi] Question</string>
     <string name="about_source">Source code</string>
     <string name="about_donate">Donate</string>
     <string name="about_donate_value">Buy a coffee</string>
@@ -181,7 +181,7 @@
     <string name="about_help_title">Help</string>
     <string name="report_body">Tell us if something looks wrong. Diagnostics hold only the phone model, Android version, scores and counts; never network names or addresses.</string>
     <string name="report_button">Report a problem (email)</string>
-    <string name="report_subject">[Bestifi %1$s] Problem report</string>
+    <string name="report_subject">[BestiFi %1$s] Problem report</string>
     <string name="report_template">What happened?\n\nWhere? (cafe, home, subway...)\n</string>
     <string name="copy_diagnostics">Copy diagnostics</string>
     <string name="copied">Copied</string>
@@ -228,7 +228,7 @@
     <string name="share_title">📶 Wi-Fi ranking here</string>
     <string name="share_title_seat">📶 Wi-Fi ranking at %1$s</string>
     <string name="share_line">#%1$d %2$s · %3$d pts</string>
-    <string name="share_footer">Checked with Bestifi: %1$s</string>
+    <string name="share_footer">Checked with BestiFi: %1$s</string>
     <string name="about_other_apps">Other apps</string>
 
     <!-- Intro -->

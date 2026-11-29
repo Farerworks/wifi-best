@@ -246,7 +246,7 @@ class MainActivity : ComponentActivity(), MainActions, AboutActions {
 
     override fun copyText(text: String) {
         val clipboard = getSystemService(android.content.ClipboardManager::class.java)
-        clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Bestifi", text))
+        clipboard.setPrimaryClip(android.content.ClipData.newPlainText("BestiFi", text))
         android.widget.Toast.makeText(this, R.string.copied, android.widget.Toast.LENGTH_SHORT).show()
     }
 

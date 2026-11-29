@@ -9,7 +9,7 @@ class DiagnosticsTest {
     @Test fun `contains versions and counts but no network names or addresses`() {
         val state = SampleScan.state()
         val text = Diagnostics.build(state, "0.7.0", "16", 36, "Samsung SM-S928N")
-        assertTrue(text.contains("Bestifi 0.7.0"))
+        assertTrue(text.contains("BestiFi 0.7.0"))
         assertTrue(text.contains("API 36"))
         assertTrue(text.contains("networks=13"))
         for (network in state.result!!.networks) {

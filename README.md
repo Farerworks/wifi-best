@@ -1,7 +1,7 @@
 # Wi-Fi Best (베스트 와이파이)
 
-> 📌 새 이름 **베스티파이 (Bestifi)**로 바뀌는 중이에요. 지금 어디까지 왔는지는 [docs/STATUS.md](docs/STATUS.md)에서 볼 수 있어요.
-> Being renamed to **Bestifi**. Current status: [docs/STATUS.md](docs/STATUS.md).
+> 📌 새 이름 **베스티파이 (BestiFi)**로 바뀌는 중이에요. 지금 어디까지 왔는지는 [docs/STATUS.md](docs/STATUS.md)에서 볼 수 있어요.
+> Being renamed to **BestiFi**. Current status: [docs/STATUS.md](docs/STATUS.md).
 
 **지금 이 자리에서 연결할 가치가 가장 높은 와이파이를 점수로 알려주는 안드로이드 앱.**
 
