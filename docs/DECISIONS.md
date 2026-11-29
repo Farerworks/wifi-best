@@ -2,7 +2,7 @@
 
 > 언제, 무엇을, 왜 정했는지 한 줄씩 쌓아 가는 문서예요. 새 결정은 **맨 위**에 적어요.
 > 정리는 본부 세션(베스티파이 개발 [연구실])이 맡아요. 각 세션이 일을 마치면 본부가 읽고 여기에 옮겨 적어요.
-> 자세한 내용은 오른쪽 문서에 있어요.
+> 자세한 내용은 오른쪽 문서에 있어요. 조사 문서(`references/`)에는 조사 내용만 있고, 결정은 이 문서에만 적어요.
 
 ## 아직 정하지 않은 것
 
@@ -20,9 +20,9 @@
 
 | 결정 | 이유 | 자세히 |
 |---|---|---|
-| 출시 순서는 **오픈소스 스토어 먼저**: IzzyOnDroid → F-Droid, 구글 플레이는 나중에 | 빨리 "써 볼 수 있는 링크"를 만들어서 GeekNews, 디스콰이엇에 소개하기 위해서예요 | [references/STORE_AND_LAUNCH.md](references/STORE_AND_LAUNCH.md) 9장 |
+| 출시 순서는 **오픈소스 스토어 먼저**: IzzyOnDroid → F-Droid, 구글 플레이는 나중에 | 빨리 "써 볼 수 있는 링크"를 만들어서 GeekNews, 디스콰이엇에 소개하기 위해서예요 | [references/STORE_AND_LAUNCH.md](references/STORE_AND_LAUNCH.md) 7장 |
 | 스크린샷은 9:16 비율로 다시 찍고, `featureGraphic.png`(1024×500)를 새로 만들어요 | 플레이 규격에 맞춰 두면 F-Droid에서도 그대로 써요 | [references/STORE_AND_LAUNCH.md](references/STORE_AND_LAUNCH.md) 8장 |
-| 다음에 넣을 기능 4가지: 업로드 속도와 응답 속도, 홈 화면 위젯, 기록 화면(+파일로 내보내기), 수상한 와이파이 경고. Wi-Fi 6/7 표시는 나중에 | 경쟁 앱 12개를 비교해 보니 우리에게 빠진 것 중 가장 쓸모 있는 것들이에요 | [references/FEATURES.md](references/FEATURES.md) 8장 |
+| 다음에 넣을 기능 4가지: 업로드 속도와 응답 속도, 홈 화면 위젯, 기록 화면(+파일로 내보내기), 수상한 와이파이 경고. Wi-Fi 6/7 표시는 나중에 | 경쟁 앱 12개를 비교해 보니 우리에게 빠진 것 중 가장 쓸모 있는 것들이에요 | [references/FEATURES.md](references/FEATURES.md) 3·6장 |
 | 홍보 계정은 인스타그램을 먼저 만들고, 스레드는 그 계정으로 가입해요 | 스레드는 인스타 계정으로 가입하고 아이디도 같아져요 | [launch/PROMO.md](launch/PROMO.md) |
 | 전략(우선순위, 시점)은 본부에서 정하고, 홍보 세션은 글과 준비물을 만들어요 | 결정은 한곳에서, 실행은 나눠서 하기 위해서예요 | [STATUS.md](STATUS.md) |
 | 아이콘은 이모지를 빼고 둥근 선 아이콘 한 벌로 통일해요 | 화면마다 다르던 느낌을 하나로 맞춰요 | [design/DIRECTION.md](design/DIRECTION.md) 6장 |
