@@ -324,4 +324,6 @@
     <string name="tool_channel_sub">See the best channel</string>
     <string name="tools_connected">Connected: %1$s (%2$s)</string>
     <string name="tools_not_connected">Connect to a Wi-Fi to test its speed.</string>
+    <string name="compare_short">Compare</string>
+    <string name="bad_short">Your current Wi-Fi is struggling</string>
 </resources>

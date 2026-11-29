@@ -102,7 +102,7 @@ fun SecondaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modi
         ),
         modifier = modifier
             .fillMaxWidth()
-            .height(52.dp),
+            .height(48.dp),
     ) { Text(text, style = MaterialTheme.typography.labelLarge) }
 }
 
@@ -138,7 +138,8 @@ fun ScoreRing(score: Int, modifier: Modifier = Modifier, size: Dp = 64.dp) {
             drawArc(c.track, 0f, 360f, false, Offset(inset, inset), arcSize, style = Stroke(stroke))
             drawArc(color, -90f, 360f * progress.value, false, Offset(inset, inset), arcSize, style = Stroke(stroke, cap = StrokeCap.Round))
         }
-        Text("$score", style = ScoreBig.copy(fontSize = (size.value * 0.4f).sp, lineHeight = (size.value * 0.46f).sp), color = color)
+        val factor = if (score >= 100) 0.38f else 0.48f
+        Text("$score", style = ScoreBig.copy(fontSize = (size.value * factor).sp, lineHeight = (size.value * factor * 1.1f).sp), color = color)
     }
 }
 
@@ -151,8 +152,9 @@ fun Chip(text: String, color: androidx.compose.ui.graphics.Color? = null) {
         style = MaterialTheme.typography.labelSmall,
         color = color ?: c.textSecondary,
         modifier = Modifier
-            .background(c.page, MaterialTheme.shapes.small)
-            .padding(horizontal = 7.dp, vertical = 2.dp),
+            .background(c.page, androidx.compose.foundation.shape.CircleShape)
+            .height(22.dp)
+            .padding(horizontal = 8.dp, vertical = 3.dp),
     )
 }
 
@@ -160,7 +162,7 @@ fun Chip(text: String, color: androidx.compose.ui.graphics.Color? = null) {
 @Composable
 fun EmptyState(icon: ImageVector, message: String, actionLabel: String?, onAction: () -> Unit = {}, extra: String? = null) {
     val c = LocalWbColors.current
-    WbCard(padding = 24.dp) {
+    WbCard {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
             LineIcon(icon, tint = c.textTertiary, size = 48.dp)
             Spacer(Modifier.height(12.dp))
@@ -200,9 +202,9 @@ fun Collapsible(title: String, content: @Composable ColumnScope.() -> Unit) {
 fun SectionTitle(text: String, modifier: Modifier = Modifier) {
     Text(
         text,
-        style = MaterialTheme.typography.titleSmall,
-        color = LocalWbColors.current.textSecondary,
-        modifier = modifier.padding(start = 4.dp, top = 8.dp, bottom = 8.dp),
+        style = MaterialTheme.typography.titleMedium,
+        color = LocalWbColors.current.textPrimary,
+        modifier = modifier.padding(start = 4.dp, top = 12.dp, bottom = 0.dp),
     )
 }
 

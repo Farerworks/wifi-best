@@ -93,7 +93,7 @@ fun AdvancedScreen(state: MainUiState, onBack: () -> Unit) {
 private fun ChannelSection(state: MainUiState) {
     val c = LocalWbColors.current
     var band by rememberSaveable { mutableStateOf(Band.GHZ_2_4) }
-    WbCard(padding = 16.dp) {
+    WbCard {
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             Band.entries.forEach { b ->
                 val selected = b == band
@@ -398,7 +398,7 @@ private fun ToolCard(
     val c = LocalWbColors.current
     Column(
         modifier
-            .height(140.dp)
+            .height(120.dp)
             .clip(MaterialTheme.shapes.large)
             .background(c.card)
             .clickable(onClick = onClick)

@@ -47,7 +47,7 @@ Claude 앱 사이드바의 **"베스티파이"** 묶음 안에 있어요.
 | 세션 | 역할 | 상태 |
 |---|---|---|
 | **1 본부실 [BF]** | 본부: 전략 총괄, 앱 코드 수정, 빌드, 출시 | 디자인 적용과 폰 확인 끝, 새 기능 4가지 차례 |
-| 2 디자인실 [BF] | 디자인 방향 정하기 | 로고 새 시안 끝 ("다. 통통한 핀", 앱에 적용). 메뉴 구성 검토 끝 → [design/NAVIGATION.md](design/NAVIGATION.md) (사용자 결정 7개 남음). 이전 결과: [design/DIRECTION.md](design/DIRECTION.md) |
+| 2 디자인실 [BF] | 디자인 방향 정하기 | 화면 다듬기 기준 끝 → [design/POLISH.md](design/POLISH.md) (위쪽 바 모양만 사용자 결정 남음). 로고 "다. 통통한 핀" 적용. 메뉴 구성 검토 끝 → [design/NAVIGATION.md](design/NAVIGATION.md) (사용자 결정 7개 남음). 이전 결과: [design/DIRECTION.md](design/DIRECTION.md) |
 | 3 자료실 [BF] | 잘 만든 앱, 경쟁 기능, 문구, 스토어, 오픈소스 운영 조사 | 끝남 → [design/REFERENCES.md](design/REFERENCES.md), [references/](references/) |
 | 4 홍보실 [BF] | 계정 소개 글, 첫 글 초안, 출시 체크리스트 | 초안 완성 (글 ③의 이름 후보 목록만 비어 있음) → [launch/PROMO.md](launch/PROMO.md), [launch/LAUNCH.md](launch/LAUNCH.md) |
 | 5 작명실 [BF] | 이름 후보와 상표·도메인 확인 | 끝남 → [NAMING.md](NAMING.md) |
@@ -84,6 +84,7 @@ Claude 앱 사이드바의 **"베스티파이"** 묶음 안에 있어요.
 | [design/DIRECTION.md](design/DIRECTION.md) | 디자인 방향과 구현 순서 |
 | [design/REFERENCES.md](design/REFERENCES.md) | 참고한 앱 조사 |
 | [design/NAVIGATION.md](design/NAVIGATION.md) | 아래 탭 바, 탭별 화면 배치, 메뉴 구현 순서 |
+| [design/POLISH.md](design/POLISH.md) | 화면 다듬기: 고칠 점, 숫자 기준표(간격·글자·버튼), 따라 할 순서 |
 | [design/color-options.html](design/color-options.html), [design/icon-concepts.html](design/icon-concepts.html), [design/icon-concept-c.html](design/icon-concept-c.html) | 색 후보, 앱 아이콘 시안, 확정 아이콘 C1 (브라우저로 열어요) |
 | [privacy.md](privacy.md) | 개인정보 처리방침 |
 | [SCAN_THROTTLING.md](SCAN_THROTTLING.md) | 안드로이드 와이파이 스캔 제한 설명 (기술) |

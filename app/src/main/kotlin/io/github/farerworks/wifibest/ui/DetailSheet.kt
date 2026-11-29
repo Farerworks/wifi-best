@@ -74,7 +74,7 @@ internal fun DetailContent(
         Text(stringResource(R.string.rank, network.rank), style = MaterialTheme.typography.titleSmall, color = c.accentText)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(networkName(group), style = MaterialTheme.typography.headlineMedium, color = c.textPrimary)
+                Text(networkName(group), style = MaterialTheme.typography.headlineSmall, color = c.textPrimary)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(networkSubtitle(network), style = MaterialTheme.typography.bodyMedium, color = c.textSecondary)
                     if (group.isConnected) {

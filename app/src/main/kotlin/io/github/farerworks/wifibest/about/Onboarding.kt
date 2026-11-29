@@ -78,7 +78,7 @@ fun OnboardingScreen(onDone: () -> Unit) {
             Spacer(Modifier.height(48.dp))
             LineIcon(p.icon, tint = c.accentText, size = 40.dp)
             Spacer(Modifier.height(16.dp))
-            Text(stringResource(p.title), style = MaterialTheme.typography.headlineMedium, color = c.textPrimary)
+            Text(stringResource(p.title), style = MaterialTheme.typography.headlineSmall, color = c.textPrimary)
             Spacer(Modifier.height(16.dp))
             Text(stringResource(p.body), style = MaterialTheme.typography.bodyLarge, color = c.textSecondary)
             Spacer(Modifier.weight(1f))

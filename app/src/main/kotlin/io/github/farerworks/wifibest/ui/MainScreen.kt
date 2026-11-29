@@ -322,7 +322,7 @@ private fun BestCard(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         networkName(best.group),
-                        style = MaterialTheme.typography.headlineMedium,
+                        style = MaterialTheme.typography.headlineSmall,
                         color = c.textPrimary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -368,30 +368,37 @@ private fun BestCard(
                         stringResource(R.string.hero_main_reason, differenceText().describe(d, stringResource(R.string.compare_other_now))),
                         style = MaterialTheme.typography.bodyMedium,
                         color = c.textSecondary,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.padding(top = 4.dp),
                     )
                 }
             }
         }
         if (badReason != null && connected != null) {
+            // One 48dp strip: what is wrong, and the comparison one tap away. Details are in the sheet.
             Spacer(Modifier.height(12.dp))
-            Column(
+            Row(
                 Modifier
                     .fillMaxWidth()
-                    .background(c.page, MaterialTheme.shapes.medium)
-                    .padding(start = 14.dp, end = 6.dp, top = 10.dp),
+                    .height(48.dp)
+                    .clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
+                    .background(c.page)
+                    .clickable(onClick = onCompare)
+                    .padding(start = 12.dp, end = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    LineIcon(Icons.Rounded.Warning, tint = c.poor, size = 18.dp)
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        stringResource(R.string.bad_title, networkName(connected.group)),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = c.poor,
-                    )
-                }
-                Text(badReason, style = MaterialTheme.typography.bodySmall, color = c.textPrimary, modifier = Modifier.padding(top = 2.dp))
-                BlueTextButton(stringResource(R.string.compare_data_button), onCompare)
+                LineIcon(Icons.Rounded.Warning, tint = c.poor, size = 18.dp)
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    stringResource(R.string.bad_short),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = c.poor,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                BlueTextButton(stringResource(R.string.compare_short), onCompare)
             }
         }
         when {
@@ -415,7 +422,7 @@ private fun BestCard(
 @Composable
 private fun Notice(message: String, actionLabel: String, onAction: () -> Unit) {
     val c = LocalWbColors.current
-    WbCard(padding = 16.dp) {
+    WbCard {
         Text(message, style = MaterialTheme.typography.bodyMedium, color = c.textPrimary)
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) { BlueTextButton(actionLabel, onAction) }
     }
@@ -428,7 +435,7 @@ private fun PermissionScreen(denied: Boolean, actions: MainActions) {
         Spacer(Modifier.height(48.dp))
         LineIcon(WifiIcon, tint = c.accentText, size = 48.dp)
         Spacer(Modifier.height(16.dp))
-        Text(stringResource(R.string.perm_title), style = MaterialTheme.typography.headlineMedium, color = c.textPrimary)
+        Text(stringResource(R.string.perm_title), style = MaterialTheme.typography.headlineSmall, color = c.textPrimary)
         Spacer(Modifier.height(16.dp))
         Text(stringResource(R.string.perm_body), style = MaterialTheme.typography.bodyLarge, color = c.textSecondary)
         if (denied) {
@@ -496,7 +503,7 @@ private fun SwitchBar(name: String, score: Int, onSwitch: () -> Unit) {
 @Composable
 fun NotifyCard(enabled: Boolean, denied: Boolean, onToggle: (Boolean) -> Unit, onOpenSettings: () -> Unit) {
     val c = LocalWbColors.current
-    WbCard(padding = 20.dp) {
+    WbCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 stringResource(R.string.notify_card_title),

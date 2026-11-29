@@ -325,4 +325,6 @@
     <string name="tool_channel_sub">추천 채널 보기</string>
     <string name="tools_connected">지금 연결: %1$s (%2$s)</string>
     <string name="tools_not_connected">와이파이에 연결하면 속도를 잴 수 있어요.</string>
+    <string name="compare_short">비교</string>
+    <string name="bad_short">지금 와이파이 상태가 안 좋아요</string>
 </resources>

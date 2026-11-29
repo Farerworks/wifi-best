@@ -16,9 +16,10 @@ import androidx.compose.material.icons.rounded.Build
 import androidx.compose.material.icons.rounded.DateRange
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ShortNavigationBar
+import androidx.compose.material3.ShortNavigationBarItem
+import androidx.compose.material3.ShortNavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,6 +38,7 @@ enum class AppTab(val label: Int, val icon: ImageVector) {
 }
 
 /** Bottom tab bar around the current tab's screen. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun AppTabs(selected: AppTab, onSelect: (AppTab) -> Unit, content: @Composable (AppTab) -> Unit) {
     val c = LocalWbColors.current
@@ -48,19 +50,24 @@ fun AppTabs(selected: AppTab, onSelect: (AppTab) -> Unit, content: @Composable (
             // A hairline on top so the white bar does not melt into the white cards above it.
             Column {
                 Box(Modifier.fillMaxWidth().height(1.dp).background(c.track))
-                NavigationBar(containerColor = c.card, tonalElevation = 0.dp) {
+                // The shorter 64dp bar of Material 3 Expressive (the old one was 80dp).
+                ShortNavigationBar(containerColor = c.card) {
                 AppTab.entries.forEach { tab ->
-                    NavigationBarItem(
+                    ShortNavigationBarItem(
                         selected = tab == selected,
                         onClick = { onSelect(tab) },
                         icon = { Icon(tab.icon, contentDescription = null) },
-                        label = { Text(stringResource(tab.label)) },
-                        colors = NavigationBarItemDefaults.colors(
+                        label = {
+                            Text(
+                                stringResource(tab.label),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = if (tab == selected) c.accentText else c.textSecondary,
+                            )
+                        },
+                        colors = ShortNavigationBarItemDefaults.colors(
                             selectedIconColor = c.accentText,
-                            selectedTextColor = c.accentText,
-                            indicatorColor = c.accentSoft,
+                            selectedIndicatorColor = c.accentSoft,
                             unselectedIconColor = c.textSecondary,
-                            unselectedTextColor = c.textSecondary,
                         ),
                     )
                 }

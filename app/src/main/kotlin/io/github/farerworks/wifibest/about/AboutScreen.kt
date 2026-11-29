@@ -106,7 +106,7 @@ fun AboutScreen(
             }
 
             // Who made it
-            WbCard(padding = 24.dp) {
+            WbCard {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     AppIcon()
                     Spacer(Modifier.width(16.dp))
@@ -131,7 +131,7 @@ fun AboutScreen(
 
             // Privacy
             SectionTitle(stringResource(R.string.about_privacy_title))
-            WbCard(padding = 20.dp) {
+            WbCard {
                 listOf(
                     R.string.privacy_1, R.string.privacy_2, R.string.privacy_3, R.string.privacy_4, R.string.privacy_5,
                 ).forEach {
@@ -147,7 +147,7 @@ fun AboutScreen(
 
             // Help
             SectionTitle(stringResource(R.string.about_help_title))
-            WbCard(padding = 20.dp) {
+            WbCard {
                 Text(stringResource(R.string.report_body), style = MaterialTheme.typography.bodyMedium, color = c.textSecondary)
                 Spacer(Modifier.height(12.dp))
                 val diagnostics = Diagnostics.build(state, version, Build.VERSION.RELEASE ?: "?", Build.VERSION.SDK_INT, "${Build.MANUFACTURER} ${Build.MODEL}", CrashRecorder.last(context))

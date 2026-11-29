@@ -120,7 +120,7 @@ fun HistoryScreen(state: MainUiState, onExport: () -> Unit, onMeasure: () -> Uni
 private fun Segmented(byDay: Boolean, onChange: (Boolean) -> Unit) {
     val c = LocalWbColors.current
     Row(
-        Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).background(c.track).padding(4.dp),
+        Modifier.fillMaxWidth().height(40.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp)).background(c.track).padding(4.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         listOf(false to R.string.history_by_seat, true to R.string.history_by_day).forEach { (value, label) ->
@@ -128,13 +128,13 @@ private fun Segmented(byDay: Boolean, onChange: (Boolean) -> Unit) {
             Box(
                 Modifier
                     .weight(1f)
-                    .clip(MaterialTheme.shapes.small)
+                    .fillMaxSize()
+                    .clip(androidx.compose.foundation.shape.RoundedCornerShape(8.dp))
                     .background(if (selected) c.card else c.track)
-                    .clickable { onChange(value) }
-                    .padding(vertical = 8.dp),
+                    .clickable { onChange(value) },
                 contentAlignment = Alignment.Center,
             ) {
-                Text(stringResource(label), style = MaterialTheme.typography.labelLarge, color = if (selected) c.textPrimary else c.textSecondary)
+                Text(stringResource(label), style = MaterialTheme.typography.titleSmall, color = if (selected) c.textPrimary else c.textSecondary)
             }
         }
     }
