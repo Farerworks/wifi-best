@@ -1,6 +1,13 @@
 package io.github.farerworks.wifibest.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -35,8 +42,13 @@ fun AppTabs(selected: AppTab, onSelect: (AppTab) -> Unit, content: @Composable (
     val c = LocalWbColors.current
     Scaffold(
         containerColor = c.page,
+        // Screens pad for the status bar themselves; the scaffold only makes room for the tab bar.
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
-            NavigationBar(containerColor = c.card) {
+            // A hairline on top so the white bar does not melt into the white cards above it.
+            Column {
+                Box(Modifier.fillMaxWidth().height(1.dp).background(c.track))
+                NavigationBar(containerColor = c.card, tonalElevation = 0.dp) {
                 AppTab.entries.forEach { tab ->
                     NavigationBarItem(
                         selected = tab == selected,
@@ -52,11 +64,13 @@ fun AppTabs(selected: AppTab, onSelect: (AppTab) -> Unit, content: @Composable (
                         ),
                     )
                 }
+                }
             }
         },
     ) { padding ->
-        // The screens pad for system bars themselves; the bar already took the bottom one.
-        Box(Modifier.fillMaxSize().padding(bottom = padding.calculateBottomPadding()).consumeWindowInsets(padding)) {
+        // The tab bar already covers the navigation bar inset, so the screens must not add it again.
+        val bottom = padding.calculateBottomPadding()
+        Box(Modifier.fillMaxSize().padding(bottom = bottom).consumeWindowInsets(PaddingValues(bottom = bottom))) {
             content(selected)
         }
     }
