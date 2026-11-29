@@ -127,7 +127,8 @@ docs/           SCAN_THROTTLING.md: 안드로이드 스캔 제한과 대응 방�
 ## 속도 측정 / Speed test
 
 - 연결된 와이파이에 묶어서 측정합니다. 와이파이에 인터넷이 없으면 모바일 데이터로 넘어가지 않고 실패로 표시합니다.
-- 다운로드: 최대 8초 또는 25 MB. 응답 시간: 작은 HTTPS 요청 5번의 중앙값 (앱은 ICMP ping을 보낼 수 없음).
+- 다운로드: 최대 8초 또는 25 MB. 업로드: 최대 6초 또는 10 MB (무작위 데이터).
+- 응답 시간: 작은 HTTPS 요청 5번의 중앙값 (앱은 ICMP ping을 보낼 수 없음). 많이 쓸 때 응답: 다운로드 중에 0.25초마다 같은 요청을 보내 잰 중앙값.
 - 기본 측정 서버는 **Cloudflare의 공개 속도 측정 주소**(`speed.cloudflare.com`)입니다.
   주소는 `app/.../measure/SpeedTester.kt`의 `SpeedTestConfig`에서 바꿀 수 있습니다.
 

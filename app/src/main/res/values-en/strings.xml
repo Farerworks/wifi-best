@@ -64,7 +64,7 @@
     <!-- Connect and measure -->
     <string name="connect_note">Android does not let apps switch Wi-Fi for you. Tap this network in the screen that opens.</string>
     <string name="measure_button">Test speed</string>
-    <string name="measure_note">Takes about 10 seconds and uses up to 25 MB of data.</string>
+    <string name="measure_note">Takes about 20 seconds and uses up to 35 MB of data (25 MB down, 10 MB up).</string>
     <string name="measuring">Testing…</string>
     <string name="measure_download">Download</string>
     <string name="measure_latency">Latency</string>
@@ -148,7 +148,7 @@
     <string name="recall_same_place">Another seat here</string>
     <string name="recall_no_drops">no drops</string>
     <string name="recall_drops">%1$d drops</string>
-    <string name="place_history_title">Records here</string>
+    <string name="place_history_title">Records where you are now</string>
     <string name="history_stability_suffix">(past visit)</string>
 
     <!-- Home check -->
@@ -170,7 +170,7 @@
     <string name="about_privacy_title">Privacy</string>
     <string name="privacy_1">Your location is never read or stored. Android only requires the location permission because it protects the Wi-Fi list with it.</string>
     <string name="privacy_2">Measurements and seat fingerprints (nearby router signals) stay on this phone. Nothing is uploaded.</string>
-    <string name="privacy_3">Connects to the Cloudflare speed test server only when you tap “Test speed” or “Compare with mobile data”.</string>
+    <string name="privacy_3">Only “Test speed” and “Compare with mobile data” contact the Cloudflare speed test server. The upload test sends meaningless random data.</string>
     <string name="privacy_4">Stability checks only reach your router, never the internet.</string>
     <string name="privacy_5">No ads, no analytics, no accounts.</string>
     <string name="clear_history">Delete all records</string>
@@ -277,4 +277,11 @@
     <string name="measure_slower">Slower than last time</string>
     <string name="intro_card_label">Best for this seat</string>
     <string name="seat_presets">Bedroom|Living room|Room|Kitchen|Bathroom|Window</string>
+    <string name="measure_upload">Upload</string>
+    <string name="measure_loaded_latency">Response when busy</string>
+    <string name="measure_lag_yes">Slows down when busy. Calls and games may stutter</string>
+    <string name="measure_lag_no">Stays quick when busy. Video calls are fine</string>
+    <string name="measuring_latency">Measuring response time…</string>
+    <string name="measuring_download">Measuring download…</string>
+    <string name="measuring_upload">Measuring upload…</string>
 </resources>

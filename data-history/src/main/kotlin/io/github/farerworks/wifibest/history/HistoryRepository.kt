@@ -24,6 +24,8 @@ data class Measurement(
     /** Encoded nearby access points (see Fingerprint in core-scoring), or null for old records. */
     val fingerprint: String? = null,
     val stability: StabilitySummary? = null,
+    val uploadMbps: Double? = null,
+    val loadedPingMs: Int? = null,
 )
 
 /** A seat the user named. */
@@ -72,6 +74,8 @@ class HistoryRepository(private val dao: MeasurementDao, private val labels: Sea
                 jitterMs = s?.jitterMs,
                 rssiStdDb = s?.rssiStdDb,
                 drops = s?.drops,
+                uploadMbps = measurement.uploadMbps,
+                loadedPingMs = measurement.loadedPingMs,
             ),
         )
     }
@@ -90,6 +94,6 @@ class HistoryRepository(private val dao: MeasurementDao, private val labels: Sea
         } else {
             null
         }
-        return Measurement(ssid, bssid, measuredAtEpochMs, downloadMbps, pingMs, fingerprint, stability)
+        return Measurement(ssid, bssid, measuredAtEpochMs, downloadMbps, pingMs, fingerprint, stability, uploadMbps, loadedPingMs)
     }
 }

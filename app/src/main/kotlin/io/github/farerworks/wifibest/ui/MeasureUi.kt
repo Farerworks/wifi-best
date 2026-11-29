@@ -49,12 +49,13 @@ private fun SpeedResultBox(result: SpeedResult, previousMbps: Double?) {
         Text(stringResource(R.string.measure_failed), style = MaterialTheme.typography.bodyMedium, color = c.poor)
         return
     }
-    Row(
+    Column(
         Modifier
             .fillMaxWidth()
             .background(c.page, MaterialTheme.shapes.medium)
             .padding(16.dp),
     ) {
+    Row {
         val mbps = result.downloadMbps
         val shown = remember(result) { Animatable(0f) }
         LaunchedEffect(result) { if (mbps != null) shown.animateTo(mbps.toFloat(), tween(800, easing = FastOutSlowInEasing)) }
@@ -74,11 +75,39 @@ private fun SpeedResultBox(result: SpeedResult, previousMbps: Double?) {
             }
         }
         Stat(
+            stringResource(R.string.measure_upload),
+            result.uploadMbps?.let { MeasurementText.mbps(it) } ?: stringResource(R.string.measure_unknown),
+            "Mbps",
+            Modifier.weight(1f),
+        )
+    }
+    Spacer(Modifier.height(12.dp))
+    Row {
+        Stat(
             stringResource(R.string.measure_latency),
             result.pingMs?.toString() ?: stringResource(R.string.measure_unknown),
             "ms",
             Modifier.weight(1f),
         )
+        Stat(
+            stringResource(R.string.measure_loaded_latency),
+            result.loadedPingMs?.toString() ?: stringResource(R.string.measure_unknown),
+            "ms",
+            Modifier.weight(1f),
+        )
+    }
+    // What the two latencies mean together, in one line.
+    val idle = result.pingMs
+    val busy = result.loadedPingMs
+    if (idle != null && busy != null) {
+        val lags = busy - idle >= io.github.farerworks.wifibest.measure.LAG_UNDER_LOAD_MS
+        Text(
+            stringResource(if (lags) R.string.measure_lag_yes else R.string.measure_lag_no),
+            style = MaterialTheme.typography.titleSmall,
+            color = if (lags) c.fair else c.good,
+            modifier = Modifier.padding(top = 10.dp),
+        )
+    }
     }
 }
 
@@ -119,7 +148,12 @@ fun DetailActions(
                 Spacer(Modifier.height(12.dp))
             }
             PrimaryButton(
-                stringResource(if (state.measuring) R.string.measuring else R.string.measure_button),
+                when (state.measurePhase) {
+                    io.github.farerworks.wifibest.measure.SpeedPhase.LATENCY -> stringResource(R.string.measuring_latency)
+                    io.github.farerworks.wifibest.measure.SpeedPhase.DOWNLOAD -> stringResource(R.string.measuring_download)
+                    io.github.farerworks.wifibest.measure.SpeedPhase.UPLOAD -> stringResource(R.string.measuring_upload)
+                    null -> stringResource(if (state.measuring) R.string.measuring else R.string.measure_button)
+                },
                 onClick = { onMeasure(network) },
                 enabled = !state.measuring,
             )

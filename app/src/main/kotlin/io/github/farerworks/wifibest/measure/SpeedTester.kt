@@ -6,6 +6,10 @@ import android.net.Network
 import android.net.NetworkCapabilities
 import android.os.SystemClock
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.net.HttpURLConnection
@@ -26,16 +30,37 @@ object SpeedTestConfig {
     /** Smaller test for the Wi-Fi vs mobile data comparison: at most 5 MB or 4 s per network. */
     const val COMPARE_DOWNLOAD_URL = "https://speed.cloudflare.com/__down?bytes=5000000"
     const val COMPARE_MAX_MS = 4_000L
+
+    /** Upload: random bytes sent to Cloudflare, which throws them away. At most 10 MB or 6 s. */
+    const val UPLOAD_URL = "https://speed.cloudflare.com/__up"
+    const val MAX_UPLOAD_BYTES = 10_000_000L
+    const val MAX_UPLOAD_MS = 6_000L
+
+    /** While downloading, a small request every this often measures latency under load. */
+    const val LOADED_PING_INTERVAL_MS = 250L
 }
 
-data class SpeedResult(val downloadMbps: Double?, val pingMs: Int?)
+data class SpeedResult(
+    val downloadMbps: Double?,
+    val pingMs: Int?,
+    val uploadMbps: Double? = null,
+    /** Median response time while the download ran; much higher than [pingMs] means lag when busy. */
+    val loadedPingMs: Int? = null,
+)
+
+/** Which part of the speed test is running, for the progress line. */
+enum class SpeedPhase { LATENCY, DOWNLOAD, UPLOAD }
+
+/** Loaded latency this much above idle latency feels like lag in calls and games. */
+const val LAG_UNDER_LOAD_MS = 100
 
 /**
  * Measures the network the phone is connected to over Wi-Fi.
  *
  * Requests are bound to the Wi-Fi network, so a Wi-Fi without internet fails the test instead of
  * silently measuring mobile data. Apps cannot send ICMP ping, so latency is the median time of
- * small HTTPS requests over an already open connection.
+ * small HTTPS requests over an already open connection. Uploads go to the same Cloudflare test
+ * service and are random bytes, nothing from the phone.
  */
 class SpeedTester(context: Context) {
     private val connectivity = context.getSystemService(ConnectivityManager::class.java)
@@ -44,9 +69,34 @@ class SpeedTester(context: Context) {
         connectivity.getNetworkCapabilities(net)?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true
     }
 
-    suspend fun run(): SpeedResult = withContext(Dispatchers.IO) {
+    /**
+     * The full test: idle latency, then download while timing small requests alongside it
+     * (latency under load), then upload.
+     */
+    suspend fun run(onPhase: (SpeedPhase) -> Unit = {}): SpeedResult = withContext(Dispatchers.IO) {
         val network = wifiNetwork() ?: return@withContext SpeedResult(null, null)
-        measure(network, SpeedTestConfig.DOWNLOAD_URL, SpeedTestConfig.MAX_DOWNLOAD_MS)
+        onPhase(SpeedPhase.LATENCY)
+        val ping = runCatching { latency(network) }.getOrNull()
+        onPhase(SpeedPhase.DOWNLOAD)
+        val loaded = java.util.Collections.synchronizedList(mutableListOf<Long>())
+        val download = coroutineScope {
+            val pinger = launch(Dispatchers.IO) {
+                delay(500) // Let the download get going first.
+                val url = URL(SpeedTestConfig.LATENCY_URL)
+                while (isActive) {
+                    val start = SystemClock.elapsedRealtimeNanos()
+                    if (runCatching { request(network, url) }.isSuccess) loaded += (SystemClock.elapsedRealtimeNanos() - start) / 1_000_000
+                    delay(SpeedTestConfig.LOADED_PING_INTERVAL_MS)
+                }
+            }
+            val mbps = runCatching { download(network, SpeedTestConfig.DOWNLOAD_URL, SpeedTestConfig.MAX_DOWNLOAD_MS) }.getOrNull()
+            pinger.cancel()
+            mbps
+        }
+        val loadedPing = loaded.toList().sorted().takeIf { it.size >= 3 }?.let { it[it.size / 2].toInt() }
+        onPhase(SpeedPhase.UPLOAD)
+        val upload = runCatching { upload(network) }.getOrNull()
+        SpeedResult(download, ping, upload, loadedPing)
     }
 
     /** Latency and download over [network], downloading from [downloadUrl] for at most [maxMs]. */
@@ -94,6 +144,33 @@ class SpeedTester(context: Context) {
                 if (bytes == 0L) throw IOException("No data received")
                 return bytes * 8 / seconds / 1_000_000
             }
+        } finally {
+            conn.disconnect()
+        }
+    }
+
+    /** Sends random bytes for up to [SpeedTestConfig.MAX_UPLOAD_MS] and returns megabits per second. */
+    private fun upload(network: Network): Double {
+        val conn = open(network, URL(SpeedTestConfig.UPLOAD_URL)).apply {
+            requestMethod = "POST"
+            doOutput = true
+            setChunkedStreamingMode(64 * 1024)
+            setRequestProperty("Content-Type", "application/octet-stream")
+        }
+        try {
+            val buffer = ByteArray(64 * 1024).also { kotlin.random.Random.nextBytes(it) }
+            val start = SystemClock.elapsedRealtime()
+            var bytes = 0L
+            conn.outputStream.use { out ->
+                while (bytes < SpeedTestConfig.MAX_UPLOAD_BYTES && SystemClock.elapsedRealtime() - start < SpeedTestConfig.MAX_UPLOAD_MS) {
+                    out.write(buffer)
+                    bytes += buffer.size
+                }
+            }
+            val code = conn.responseCode // Waits until the server has the last byte.
+            val seconds = (SystemClock.elapsedRealtime() - start).coerceAtLeast(1) / 1000.0
+            if (code !in 200..299 || bytes == 0L) throw IOException("Upload failed: $code")
+            return bytes * 8 / seconds / 1_000_000
         } finally {
             conn.disconnect()
         }

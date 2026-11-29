@@ -38,6 +38,11 @@ data class MeasurementEntity(
     val jitterMs: Double? = null,
     val rssiStdDb: Double? = null,
     val drops: Int? = null,
+    // Added in version 4.
+    /** Null for older records, or when the upload part failed. */
+    val uploadMbps: Double? = null,
+    /** Median response time while the download ran, in ms; how the network copes when busy. */
+    val loadedPingMs: Int? = null,
 )
 
 /** A name the user gave a seat ("창가"), tied to that seat's fingerprint. Added in version 3. */
@@ -97,9 +102,9 @@ interface MeasurementDao {
 
 @Database(
     entities = [MeasurementEntity::class, SeatLabelEntity::class],
-    version = 3,
+    version = 4,
     exportSchema = true,
-    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4)],
 )
 abstract class HistoryDatabase : RoomDatabase() {
     abstract fun measurements(): MeasurementDao

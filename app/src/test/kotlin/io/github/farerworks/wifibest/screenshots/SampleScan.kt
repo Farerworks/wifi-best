@@ -95,7 +95,7 @@ object SampleScan {
             "MoonCafe_5G" to Measurement("MoonCafe_5G", "a4:2b:b0:10:20:30", now - 3 * DAY, 85.3, 18),
             "MoonCafe" to Measurement("MoonCafe", "a4:2b:b0:13:23:33", now - 2 * 60 * 60 * 1000, 21.4, 34),
         ),
-        sessionResult = "MoonCafe" to SpeedResult(downloadMbps = 22.8, pingMs = 31),
+        sessionResult = "MoonCafe" to SpeedResult(downloadMbps = 22.8, pingMs = 31, uploadMbps = 9.4, loadedPingMs = 186),
         monitor = monitor,
         stability = stability,
         seatRecall = seatRecall(now),

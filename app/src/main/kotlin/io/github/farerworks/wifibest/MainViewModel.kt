@@ -58,6 +58,8 @@ data class MainUiState(
     val sessionResult: Pair<String, SpeedResult>? = null,
     /** Download speed stored for that network before this session's test, to say faster or slower. */
     val previousMbps: Double? = null,
+    /** Which part of the running speed test is in progress, or null when none is. */
+    val measurePhase: io.github.farerworks.wifibest.measure.SpeedPhase? = null,
     /** Live record of the connected Wi-Fi. */
     val monitor: MonitorState = MonitorState(),
     /** Stability of the connected Wi-Fi so far; [StabilityStats.isReliable] is false for the first 30 s. */
@@ -231,7 +233,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val before = _state.value.lastMeasurements[network.group.key]?.downloadMbps
         _state.update { it.copy(measuring = true, sessionResult = null, previousMbps = before) }
         viewModelScope.launch {
-            val result = speedTester.run()
+            val result = speedTester.run { phase -> _state.update { it.copy(measurePhase = phase) } }
             if (result.downloadMbps != null || result.pingMs != null) {
                 history.record(
                     Measurement(
@@ -242,10 +244,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                         pingMs = result.pingMs,
                         fingerprint = currentFingerprint?.encode(),
                         stability = _state.value.stability?.takeIf { it.isReliable && !it.fromHistory }?.toSummary(),
+                        uploadMbps = result.uploadMbps,
+                        loadedPingMs = result.loadedPingMs,
                     ),
                 )
             }
-            _state.update { it.copy(measuring = false, sessionResult = network.group.key to result) }
+            _state.update { it.copy(measuring = false, measurePhase = null, sessionResult = network.group.key to result) }
         }
     }
 

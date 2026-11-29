@@ -64,9 +64,9 @@
     <!-- Connect and measure -->
     <string name="connect_note">안드로이드는 앱이 와이파이를 대신 바꾸지 못하게 해요. 열리는 화면에서 이 와이파이를 눌러 주세요.</string>
     <string name="measure_button">속도 측정하기</string>
-    <string name="measure_note">10초쯤 걸리고 데이터를 최대 25MB 써요.</string>
+    <string name="measure_note">20초쯤 걸리고 데이터를 최대 35MB 써요 (받기 25MB, 보내기 10MB).</string>
     <string name="measuring">측정 중…</string>
-    <string name="measure_download">다운로드</string>
+    <string name="measure_download">받기 (다운로드)</string>
     <string name="measure_latency">응답 시간</string>
     <string name="measure_unknown">-</string>
     <string name="measure_failed">측정하지 못했어요. 인터넷이 안 되거나 로그인이 필요한 와이파이일 수 있어요.</string>
@@ -148,7 +148,7 @@
     <string name="recall_same_place">이곳 다른 자리</string>
     <string name="recall_no_drops">끊김 없음</string>
     <string name="recall_drops">끊김 %1$d번</string>
-    <string name="place_history_title">이곳에서의 기록</string>
+    <string name="place_history_title">지금 있는 곳의 기록</string>
     <string name="history_stability_suffix">(지난 기록)</string>
 
     <!-- Home check -->
@@ -170,7 +170,7 @@
     <string name="about_privacy_title">개인정보</string>
     <string name="privacy_1">위치는 읽지도, 저장하지도 않아요. 안드로이드가 와이파이 목록을 위치 권한으로 보호해서 권한이 필요할 뿐이에요.</string>
     <string name="privacy_2">측정 기록과 자리 지문(주변 공유기 신호)은 이 폰 안에만 저장돼요. 어디로도 보내지 않아요.</string>
-    <string name="privacy_3">“속도 측정”과 “모바일 데이터와 비교”를 누를 때만 Cloudflare 속도 측정 서버에 접속해요.</string>
+    <string name="privacy_3">“속도 측정”과 “모바일 데이터와 비교”를 누를 때만 Cloudflare 속도 측정 서버에 접속해요. 보내기 측정에는 아무 의미 없는 무작위 데이터만 보내요.</string>
     <string name="privacy_4">연결 안정성 확인은 공유기까지만 작은 연결을 보내요. 인터넷으로 나가지 않아요.</string>
     <string name="privacy_5">광고, 분석 도구, 계정이 없어요.</string>
     <string name="clear_history">기록 모두 지우기</string>
@@ -277,4 +277,11 @@
     <string name="measure_slower">이전 기록보다 느려요</string>
     <string name="intro_card_label">지금 이 자리 베스트</string>
     <string name="seat_presets">안방|거실|작은방|주방|화장실|창가</string>
+    <string name="measure_upload">보내기 (업로드)</string>
+    <string name="measure_loaded_latency">많이 쓸 때 응답</string>
+    <string name="measure_lag_yes">많이 쓰면 느려져요. 영상통화나 게임이 끊길 수 있어요</string>
+    <string name="measure_lag_no">많이 써도 응답이 빨라요. 영상통화도 괜찮아요</string>
+    <string name="measuring_latency">응답 시간 재는 중…</string>
+    <string name="measuring_download">받기 속도 재는 중…</string>
+    <string name="measuring_upload">보내기 속도 재는 중…</string>
 </resources>
