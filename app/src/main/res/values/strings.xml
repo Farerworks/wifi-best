@@ -263,6 +263,11 @@
     <string name="chip_quiet">덜 붐빔</string>
     <string name="chip_unsteady">불안정</string>
     <string name="chip_weak_security">보안 약함</string>
+    <string name="chip_open">잠금 없음</string>
+    <string name="chip_lookalike">가짜 의심</string>
+    <string name="lookalike_grade">가짜 의심 · 연결하지 마세요</string>
+    <string name="lookalike_title">가짜 와이파이일 수 있어요</string>
+    <string name="lookalike_body">같은 이름에 비밀번호가 있는 와이파이가 따로 있어요. 이건 잠금이 없어서, 누가 이름만 흉내 낸 것일 수 있어요. 여기서는 로그인이나 카드 정보를 넣지 마세요.</string>
     <string name="hero_main_reason">가장 큰 이유: %1$s</string>
     <string name="scan_limit_explain">안드로이드는 앱이 와이파이를 2분에 4번까지만 찾게 해요. 배터리를 아끼려는 규칙이에요.</string>
     <string name="privacy_line">위치는 읽지도, 저장하지도 않아요.</string>

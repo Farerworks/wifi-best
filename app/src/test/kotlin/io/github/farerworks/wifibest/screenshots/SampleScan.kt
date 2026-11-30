@@ -42,6 +42,8 @@ object SampleScan {
         // Neighbours.
         ap("Office-6E", -67, 6135, Security.WPA3),
         ap("BookStore_WiFi", -61, 5200, Security.WPA2),
+        // An open copy of a locked name: shown apart as a possible fake.
+        ap("BookStore_WiFi", -55, 2412, Security.OPEN),
         ap("Studio_302", -73, 2437, Security.WPA2),
         ap("Studio_302_5G", -78, 5180, Security.WPA2),
         ap("DIRECT-Printer", -70, 2437, Security.WPA2),

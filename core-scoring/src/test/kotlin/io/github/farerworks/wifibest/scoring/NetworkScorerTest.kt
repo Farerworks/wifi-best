@@ -89,4 +89,15 @@ class NetworkScorerTest {
         val aps = listOf(ap("Strong24", -45, channel = 1), ap("Weak5", -65, channel = 36))
         assertEquals("Strong24", signalOnly.score(aps).networks.first().group.ssid)
     }
+
+    @Test fun `a strong lookalike is never recommended`() {
+        val result = NetworkScorer().score(
+            listOf(ap("Cafe", -70), ap("Cafe", -35, security = Security.OPEN), ap("Other", -80)),
+        )
+        val fake = result.networks.single { it.group.lookalike }
+        assertTrue(fake.score <= NetworkScorer.LOOKALIKE_CAP.toInt())
+        assertTrue(fake.penalties.first() is Penalty.Lookalike)
+        assertEquals("Cafe", result.networks.first().group.ssid)
+        assertTrue(!result.networks.first().group.lookalike)
+    }
 }

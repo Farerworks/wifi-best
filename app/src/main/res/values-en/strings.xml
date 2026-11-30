@@ -262,6 +262,11 @@
     <string name="chip_quiet">Less busy</string>
     <string name="chip_unsteady">Unsteady</string>
     <string name="chip_weak_security">Weak security</string>
+    <string name="chip_open">No password</string>
+    <string name="chip_lookalike">Possible fake</string>
+    <string name="lookalike_grade">Possible fake · Do not connect</string>
+    <string name="lookalike_title">This may be a fake Wi-Fi</string>
+    <string name="lookalike_body">A Wi-Fi with the same name has a password, but this one is open. Someone may be copying the name. Do not sign in or enter card details here.</string>
     <string name="hero_main_reason">Main reason: %1$s</string>
     <string name="scan_limit_explain">Android lets an app search for Wi-Fi only 4 times every 2 minutes, to save battery.</string>
     <string name="privacy_line">Your location is never read or stored.</string>

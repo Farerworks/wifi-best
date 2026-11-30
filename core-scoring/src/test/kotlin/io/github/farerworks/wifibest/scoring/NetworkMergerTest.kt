@@ -38,4 +38,27 @@ class NetworkMergerTest {
     @Test fun `SSID match is case sensitive`() {
         assertEquals(2, NetworkMerger.merge(listOf(ap("cafe"), ap("Cafe"))).size)
     }
+
+    @Test fun `an open AP named like a locked network is split off as a lookalike`() {
+        val groups = NetworkMerger.merge(
+            listOf(ap("Cafe", -60), ap("Cafe", -65), ap("Cafe", -40, security = Security.OPEN)),
+        )
+        assertEquals(2, groups.size)
+        val real = groups.single { !it.lookalike }
+        val fake = groups.single { it.lookalike }
+        assertEquals(2, real.apCount)
+        assertEquals("Cafe", fake.ssid)
+        assertTrue(fake.key != real.key)
+    }
+
+    @Test fun `an all-open network is not a lookalike`() {
+        val groups = NetworkMerger.merge(listOf(ap("Free", security = Security.OPEN), ap("Free", security = Security.OPEN)))
+        assertEquals(1, groups.size)
+        assertTrue(!groups.single().lookalike)
+    }
+
+    @Test fun `OWE next to open is not a lookalike`() {
+        val groups = NetworkMerger.merge(listOf(ap("Free", security = Security.OPEN), ap("Free", security = Security.OWE)))
+        assertEquals(1, groups.size)
+    }
 }

@@ -83,13 +83,17 @@ class NetworkScorer(
         val groups = NetworkMerger.merge(accessPoints)
         val allAps = groups.flatMap { it.accessPoints }
 
+        val lookalikeLost = mutableMapOf<String, Double>()
         val scored = groups.map { group ->
             val known = stability[group.key]?.takeIf { it.isReliable }
             val status = internet[group.key]
             val perAp = group.accessPoints.map { ap -> ap to breakdownFor(ap, allAps, known, status) }
-            val (bestAp, breakdown) = perAp.maxWith(
+            val (bestAp, raw) = perAp.maxWith(
                 compareBy<Pair<AccessPoint, ScoreBreakdown>> { it.second.total }.thenBy { it.first.rssiDbm },
             )
+            // A possible fake is never recommended, however strong it is.
+            val breakdown = if (group.lookalike) raw.copy(total = minOf(raw.total, LOOKALIKE_CAP)) else raw
+            if (group.lookalike) lookalikeLost[group.key] = (raw.total - breakdown.total).coerceAtLeast(1.0)
             Triple(group, bestAp, breakdown)
         }
 
@@ -107,7 +111,7 @@ class NetworkScorer(
                     score = breakdown.total.roundToInt(),
                     bestAccessPoint = bestAp,
                     breakdown = breakdown,
-                    penalties = penaltiesFor(bestAp, breakdown),
+                    penalties = penaltiesFor(bestAp, breakdown, lookalikeLost[group.key]),
                 )
             },
         )
@@ -138,9 +142,10 @@ class NetworkScorer(
         return ScoreBreakdown(rssi, band, congestion.score, security, raw - cost, congestion, stability, w, internet, cost)
     }
 
-    private fun penaltiesFor(ap: AccessPoint, b: ScoreBreakdown): List<Penalty> {
+    private fun penaltiesFor(ap: AccessPoint, b: ScoreBreakdown, lookalikeLost: Double? = null): List<Penalty> {
         val w = b.weights
         val list = mutableListOf<Penalty>()
+        if (lookalikeLost != null) list += Penalty.Lookalike(lookalikeLost)
         if (ap.rssiDbm <= WEAK_SIGNAL_DBM) {
             list += Penalty.WeakSignal(ap.rssiDbm, w.rssi * (100 - b.rssiScore))
         }
@@ -180,5 +185,8 @@ class NetworkScorer(
     companion object {
         const val NO_INTERNET_CAP = 10.0
         const val SIGN_IN_COST = 15.0
+
+        /** Highest score an open copy of a locked network's name can get. */
+        const val LOOKALIKE_CAP = 15.0
     }
 }

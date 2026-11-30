@@ -54,6 +54,11 @@ data class NetworkGroup(
     val key: String,
     val ssid: String?,
     val accessPoints: List<AccessPoint>,
+    /**
+     * Open APs that share their name with a password-protected network nearby. Anyone can set up
+     * such an "evil twin" to catch people who trust the name, so they are kept apart and flagged.
+     */
+    val lookalike: Boolean = false,
 ) {
     init {
         require(accessPoints.isNotEmpty()) { "A network group needs at least one access point" }

@@ -3,6 +3,7 @@ package io.github.farerworks.wifibest.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -85,7 +86,7 @@ internal fun DetailContent(
                     }
                 }
                 Text(
-                    stringResource(R.string.grade_line, grade.word, grade.use),
+                    if (group.lookalike) stringResource(R.string.lookalike_grade) else stringResource(R.string.grade_line, grade.word, grade.use),
                     style = MaterialTheme.typography.titleSmall,
                     color = scoreColor(network.score),
                     modifier = Modifier.padding(top = 2.dp),
@@ -94,8 +95,26 @@ internal fun DetailContent(
             Spacer(Modifier.width(12.dp))
             ScoreRing(network.score)
         }
+        if (group.lookalike) {
+            Spacer(Modifier.height(16.dp))
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
+                    .background(c.page)
+                    .padding(12.dp),
+            ) {
+                LineIcon(androidx.compose.material.icons.Icons.Rounded.Warning, tint = c.poor, size = 18.dp, modifier = Modifier.padding(top = 2.dp))
+                Spacer(Modifier.width(8.dp))
+                Column {
+                    Text(stringResource(R.string.lookalike_title), style = MaterialTheme.typography.titleSmall, color = c.poor)
+                    Text(stringResource(R.string.lookalike_body), style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
+                }
+            }
+        }
         Spacer(Modifier.height(20.dp))
-        actions()
+        // No "switch to this Wi-Fi" button for a possible fake.
+        if (!group.lookalike) actions()
 
         // Strengths and weak spots: each part as a short bar, with its weight in words.
         val stabilityLabel = stringResource(R.string.stability_title) +

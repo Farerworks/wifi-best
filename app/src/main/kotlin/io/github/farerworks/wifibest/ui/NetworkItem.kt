@@ -37,8 +37,13 @@ fun summaryChips(network: ScoredNetwork): List<Pair<String, androidx.compose.ui.
     val c = LocalWbColors.current
     val b = network.breakdown
     val tags = mutableListOf<Pair<String, androidx.compose.ui.graphics.Color?>>()
+    if (network.group.lookalike) tags += stringResource(R.string.chip_lookalike) to c.poor
     if (network.penalties.any { it is Penalty.FrequentDrops || it is Penalty.LostChecks }) tags += stringResource(R.string.chip_unsteady) to c.poor
-    if (network.penalties.any { it is Penalty.NoEncryption || it is Penalty.LegacyEncryption }) tags += stringResource(R.string.chip_weak_security) to c.fair
+    when {
+        network.group.lookalike -> Unit
+        network.penalties.any { it is Penalty.NoEncryption } -> tags += stringResource(R.string.chip_open) to c.fair
+        network.penalties.any { it is Penalty.LegacyEncryption } -> tags += stringResource(R.string.chip_weak_security) to c.fair
+    }
     if (b.bandScore >= 80 && b.rssiScore >= 50) tags += stringResource(R.string.chip_fast) to null
     if (b.congestionScore >= 80) tags += stringResource(R.string.chip_quiet) to null
     return tags.take(2)

@@ -39,6 +39,9 @@ sealed interface Penalty {
     /** The connected Wi-Fi needs a sign-in page first. */
     data class SignInRequired(override val pointsLost: Double) : Penalty
 
+    /** An open copy of a password-protected network's name; it may be a fake. */
+    data class Lookalike(override val pointsLost: Double) : Penalty
+
     /** The signal swung by about [stdDb] dB. */
     data class SwingingSignal(val stdDb: Int, override val pointsLost: Double, val past: Boolean = false) : Penalty
 }
@@ -71,6 +74,7 @@ private object KoreanPenaltyText : PenaltyText {
         is Penalty.SwingingSignal -> (if (penalty.past) "지난번 " else "") + "신호 흔들림(±${penalty.stdDb}dB)"
         is Penalty.NoInternet -> "인터넷 안 됨"
         is Penalty.SignInRequired -> "로그인 필요(공공와이파이 등)"
+        is Penalty.Lookalike -> "가짜 의심(같은 이름에 잠금 있는 와이파이가 따로 있음)"
     }
 }
 
@@ -91,5 +95,6 @@ private object EnglishPenaltyText : PenaltyText {
         is Penalty.SwingingSignal -> (if (penalty.past) "Last visit: " else "") + "Signal swings (±${penalty.stdDb} dB)"
         is Penalty.NoInternet -> "No internet"
         is Penalty.SignInRequired -> "Sign-in required (public Wi-Fi etc.)"
+        is Penalty.Lookalike -> "Possible fake (a locked Wi-Fi uses the same name)"
     }
 }

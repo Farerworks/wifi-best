@@ -69,6 +69,8 @@ class ScreenshotTest {
 
     @Test fun detailBest() = captureRoboImage(path("3_detail_best")) { Detail(SampleScan.result.networks.first()) }
 
+    @Test fun detailLookalike() = captureRoboImage(path("3b_detail_lookalike")) { Detail(SampleScan.result.networks.first { it.group.lookalike }) }
+
     @Test @Config(qualifiers = "ko-w400dp-h2300dp-xxhdpi")
     fun detailConnected() = captureRoboImage(path("4_detail_connected")) {
         Detail(SampleScan.result.networks.first { it.group.isConnected })

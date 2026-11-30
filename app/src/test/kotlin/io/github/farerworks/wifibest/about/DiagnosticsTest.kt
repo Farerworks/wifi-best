@@ -11,7 +11,7 @@ class DiagnosticsTest {
         val text = Diagnostics.build(state, "0.7.0", "16", 36, "Samsung SM-S928N")
         assertTrue(text.contains("BestiFi 0.7.0"))
         assertTrue(text.contains("API 36"))
-        assertTrue(text.contains("networks=13"))
+        assertTrue(text.contains("networks=14"))
         for (network in state.result!!.networks) {
             network.group.ssid?.let { assertFalse("leaks $it", text.contains(it)) }
             network.group.accessPoints.forEach { assertFalse("leaks ${it.bssid}", text.contains(it.bssid)) }
