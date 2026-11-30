@@ -80,7 +80,7 @@ class ScreenshotTest {
     fun seoulTip() = captureRoboImage(path("7_seoul_sign_in")) { Main(SampleScan.seoulState(), dark = false) }
 
     @Composable
-    private fun Tabs(tab: io.github.farerworks.wifibest.ui.AppTab, dark: Boolean = false, fontScale: Float = 1f) = WifiBestTheme(dark = dark, dynamicColor = false) {
+    internal fun Tabs(tab: io.github.farerworks.wifibest.ui.AppTab, dark: Boolean = false, fontScale: Float = 1f) = WifiBestTheme(dark = dark, dynamicColor = false) {
         val state = SampleScan.state()
         val density = androidx.compose.ui.platform.LocalDensity.current
         androidx.compose.runtime.CompositionLocalProvider(
@@ -167,7 +167,7 @@ class ScreenshotTest {
     }
 
     @Composable
-    private fun Detail(network: io.github.farerworks.wifibest.scoring.ScoredNetwork) {
+    internal fun Detail(network: io.github.farerworks.wifibest.scoring.ScoredNetwork) {
         val state = SampleScan.state()
         WifiBestTheme(dark = false, dynamicColor = false) {
             Surface(color = io.github.farerworks.wifibest.ui.theme.LocalWbColors.current.card) {

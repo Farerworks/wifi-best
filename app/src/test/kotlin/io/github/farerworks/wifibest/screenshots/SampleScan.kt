@@ -19,6 +19,9 @@ import io.github.farerworks.wifibest.scoring.Security
  * better one. All names are fictional.
  */
 object SampleScan {
+    /** The sample seat name; English store screenshots set it to "Window". */
+    var seatName = "창가"
+
     private var n = 0
 
     private fun ap(ssid: String?, rssi: Int, freq: Int, sec: Security, connected: Boolean = false) = AccessPoint(
@@ -101,12 +104,12 @@ object SampleScan {
         monitor = monitor,
         stability = stability,
         seatRecall = seatRecall(now),
-        currentSeat = io.github.farerworks.wifibest.history.SeatLabel(1, "창가", io.github.farerworks.wifibest.scoring.Fingerprint.of(accessPoints).encode()),
+        currentSeat = io.github.farerworks.wifibest.history.SeatLabel(1, seatName, io.github.farerworks.wifibest.scoring.Fingerprint.of(accessPoints).encode()),
         canNameSeat = true,
         placeHistory = seatRecall(now).values.toList(),
         records = sampleRecords(now),
         seatLabels = listOf(
-            io.github.farerworks.wifibest.history.SeatLabel(1, "창가", io.github.farerworks.wifibest.scoring.Fingerprint.of(accessPoints).encode()),
+            io.github.farerworks.wifibest.history.SeatLabel(1, seatName, io.github.farerworks.wifibest.scoring.Fingerprint.of(accessPoints).encode()),
         ),
         dataComparison = "MoonCafe" to DataComparison(
             wifi = SpeedResult(downloadMbps = 3.1, pingMs = 48),
@@ -140,7 +143,7 @@ object SampleScan {
                     io.github.farerworks.wifibest.history.StabilitySummary(150, 300_000, 0.0, 6.0, 2.5, 0),
                 ),
                 similarSeat = true,
-                seatName = "창가",
+                seatName = seatName,
             ),
         )
     }

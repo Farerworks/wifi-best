@@ -23,8 +23,8 @@ android {
         applicationId = "io.github.farerworks.wifibest"
         minSdk = 26
         targetSdk = 37
-        versionCode = 10
-        versionName = "0.9.0"
+        versionCode = 11
+        versionName = "1.0.0"
     }
 
     signingConfigs {
