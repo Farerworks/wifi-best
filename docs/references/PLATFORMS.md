@@ -176,3 +176,122 @@
 
 `(일반 지식, 미확인)`으로 쓴 것: 핫스팟 권한을 받는 주체, AirPort Utility만 스캔 가능한 이유, 데스크톱 앱 크기, Swift 연결 방식, Pretendard 라이선스, 안드로이드 전용 화면 기능 목록, 아이폰 심사 위험, 아이폰 속도 측정.
 "검색 요약으로 확인"은 검색 결과 요약에서만 본 것이라 원문을 직접 열지 못한 출처입니다.
+
+## 7. 아이폰: 직접 붙어서 재기
+
+2026-11-30 추가 조사. 생각: 아이폰은 주변 목록을 못 보니(2-1), **사용자가 후보 와이파이(이름+비밀번호)를 우리 앱에 적어 두면**, 앱이 `NEHotspotConfigurationManager.shared.apply(_:)`로 **하나씩 붙어 보고** 속도·응답 시간을 재서 순위를 매기면 어떨까?
+출처 번호는 앞 장에 이어 [49]부터 이 장 끝에 모았습니다. 앞 장 출처([1], [7])도 같이 씁니다.
+
+### 7-1. 권한·심사
+
+| 질문 | 답 | 근거 |
+|---|---|---|
+| "Hotspot Configuration" 권한(`com.apple.developer.networking.HotspotConfiguration`) 받기 | **엑스코드에서 켜기만 하면 됨.** 애플 문서: "엑스코드에서 Hotspot Configuration 능력을 켜라". 2-1의 Hotspot Helper처럼 따로 신청하는 절차는 문서에 없음 | [52][50] |
+| 애플이 생각하는 용도 | 기술 문서 TN3111: ① 기기(카메라·플러그 등) 자체 와이파이에 **잠깐** 붙기 → `joinOnce = true`, ② 인터넷 회사 앱이 새 공유기에 **계속** 붙게 하기 → `joinOnce = false`. "여러 망을 돌아가며 비교" 용도는 언급 없음 | [1] |
+| 심사 거절 사례 | 이 API 때문에 거절됐다는 공개 사례는 **이번에 못 찾음**. 다만 주된 기능이 매번 사용자 허락에 기대므로 "기능이 적다(4.2)"는 지적 위험은 남음 (일반 지식, 미확인) | — |
+
+### 7-2. "연결할까요?" 허락 창
+
+| 질문 | 답 | 근거 |
+|---|---|---|
+| 매번 뜨나? | 애플 문서: 앱이 **새 설정을 넣거나, 전에 넣은 설정을 바꾸려 할 때마다** 사용자 허락 창이 뜨고, 허락 없이는 못 바꿈 | [50] |
+| 건너뛸 방법? | **없음.** 애플 직원(Quinn): "이 API로는 피할 수 없다", "와이파이 설정을 바꾸는 건 **항상** 사용자 허락이 필요하다". 회사 관리 기기(MDM 설정 파일)만 예외이고 일반 앱스토어 앱은 해당 없음 | [56] |
+| 한 번 허락하면 그다음엔? | `joinOnce = true`는 설정을 **저장하지 않으므로** 다음 측정 때 같은 와이파이도 다시 물을 가능성이 큼 (문서에서 추론, 미확인). "이미 그 와이파이에 붙어 있으면 안 묻는다"는 답글은 있음(애플 공식 아님). 허락했는데 창이 **두 번** 떴다는 보고도 있음 | [56][59] |
+| iOS 26 새 창 | iOS 26부터 붙을 때 "**암호 앱에 이 와이파이를 저장할까요?**" 창이 추가로 뜨고, 비밀번호가 틀려도 뜬다는 보고(2026-07). 애플 직원은 `joinOnce`를 썼는지만 되물음 | [61] |
+
+→ 후보가 5개면 **허락 창을 최소 5번** 눌러야 한다고 보는 게 안전합니다.
+
+### 7-3. `joinOnce = true` 동작
+
+- 애플 문서: 앱이 **화면 앞에 있는 동안만** 붙어 있음. 다음 중 하나면 끊고 설정도 지움: **앱이 뒤로 간 지 15초 넘음**, 기기 잠자기, 앱 종료·충돌·삭제, 앱이나 사용자가 다른 와이파이로 바꿈 [49].
+- 끊긴 뒤엔 원래 와이파이로 돌아감: 애플 직원 "앱이 뒤로 가면 기기 망을 버리고 **원래 망에 다시 붙는다**" [56]. 오류 코드에 `applicationIsNotInForeground`도 있어 **앞 화면에서만** 써야 함 [54].
+- **알려진 버그**: 다시 붙으면 15초가 지나도 안 끊기는 문제. 애플(Matt Eaton)이 "지금 알려진 문제"라 인정하고 `joinOnce`를 끄고 `removeConfiguration`으로 지우라고 권함. 2024-12에 "iOS 18.x에서도 그대로"라는 답글 [59].
+- 반대로 `joinOnce = false`면 iOS가 "설정에서 고른 것처럼" **저장**해 자동 연결 후보가 됨 → 사용자 설정을 어지럽힘. 애플 직원(2026-09, iOS 26): "임시로 붙을 땐 `true`를 쓰라" [60].
+- 인터넷 없는 망에서 iOS 26이 **중간에 저장된 다른 망으로 조용히 옮겨 간다**는 보고도 있음 [60].
+
+### 7-4. 붙은 직후 바로 잴 수 있나?
+
+| 질문 | 답 | 근거 |
+|---|---|---|
+| 완료 콜백 = 연결 성공? | **아님.** 문서: "성공이 기기가 그 망에 붙었다는 뜻은 아니다. 지금 상태는 `fetchCurrent`로 확인하라" | [51] |
+| 실패하면 알려 주나? | 애플 직원: 콜백은 요청을 **받아들였는지**만 알려 줌. 이후 실패는 사용자에게 창으로만 뜨고 앱엔 안 옴. "**일정 시간 뒤 포기(타임아웃)** 하는 수밖에 없다". 앱 클립 개발자의 "성공·실패 상관없이 오류가 항상 nil" 보고에 애플 직원이 "문서에 있는 한계"라 답함 | [57][58] |
+| `fetchCurrent`로 확인 | 우리 앱이 **직접 넣은 설정으로 붙은 망**이면 위치 권한 없이도 값을 줌(조건 4개 중 하나). "Access Wi-Fi Information" 권한은 필요 | [7] |
+| 그래도 불안정 | iOS 18.5에서 `fetchCurrent`가 **약 절반** 실패, 위치 권한을 받으면 나아졌다는 보고. 설정 화면과 앱의 연결 상태가 다르게 보이기도 함 | [64] |
+| 걸리는 시간 | 콜백까지 **4~10초 이상** 걸린다는 질문에 애플 직원 "빠르게 할 방법 없음, 진행 상황도 못 받음". 3~5%는 "연결할 수 없음"이 뜨는데 iOS와 그 공유기의 궁합 문제라 함 | [62] |
+| 인터넷 준비됐나? | 문서: 붙은 뒤에도 IP 설정 중일 수 있으니 **연결을 기다리는 API**(`URLSession`의 `waitsForConnectivity`, `NWConnection`)를 쓰라 | [51] |
+| 와이파이에 인터넷이 없으면? | 그 망이 기본 길이 되면 앱 연결도 실패함. "모바일 데이터를 쓸까요?" 창이 뜰 수 있음. Wi-Fi 지원은 **"연결 지원(Connectivity Assist)"** 으로 바뀌어 설정 › Wi-Fi에 있고(2026-09 안내), 와이파이가 느리면 **모바일 데이터를 섞어 씀** | [65][67][68] |
+| 측정이 정말 와이파이로 갔나? | `NWParameters.requiredInterfaceType`(연결에 쓸 통로 지정)과 `NWPathMonitor(requiredInterfaceType:)`(특정 통로 상태 보기)가 있음 → `.wifi`로 고정해야 "데이터로 잰 숫자"가 안 섞임 (사용법은 일반 지식, 미확인) | [69] |
+| 로그인 필요한 와이파이(캡티브) | 로그인 창이 뜨고, 사용자가 취소하면 **iOS가 그 망을 떠남** | [65][66] |
+
+### 7-5. 이미 설정에 저장된 와이파이 · 비밀번호
+
+- **잠긴(WPA) 와이파이는 비밀번호가 꼭 필요.** `init(ssid:)`는 "**열린** 와이파이용", 잠긴 망은 `init(ssid:passphrase:isWEP:)` [53]. 아이폰에 저장된 비밀번호를 앱이 꺼내 쓰는 길은 문서에 없음 (일반 지식, 미확인).
+- 이미 붙어 있는 망에 다시 `apply`하면 `alreadyAssociated`(13번, "이미 연결됨") 오류 사례 → 보통 "성공"으로 처리 [54][70].
+- 사용자가 저장해 둔(지금은 안 붙은) 망을 같은 이름으로 넣으면 어떻게 되는지는 **공식 설명을 못 찾음** (미확인). MDM·통신사 설정에 같은 이름이 있으면 **추가 안 됨**은 문서에 있음 [51].
+- `removeConfiguration`은 **우리 앱이 넣은 것만** 지움. 사용자나 다른 앱이 넣은 건 못 지움. 앱을 지우면 앱이 넣은 설정도 다 지워짐 [50].
+- `getConfiguredSSIDs`는 "설정 안의 이름 목록"을 준다고만 문서에 있음. 우리 앱이 넣은 것만 보인다는 건 (일반 지식, 미확인) [55].
+- iOS 18.5에서 사용자가 거절하지 않았는데 `userDenied`가 가끔 남 → 애플 직원 "버그로 신고할 만하다" [63].
+
+### 7-6. 실제로 이렇게 쓰는 앱
+
+| 종류 | 예 | 근거 |
+|---|---|---|
+| 기기 설정 앱 (카메라·IoT) | 애플이 권하는 정식 용도. 포럼에 IoT 기기·카메라 앱 사례가 많음. iOS 18부터는 **AccessorySetupKit**를 더 권함 | [1][64][65][67] |
+| QR로 와이파이 붙기 | **WiFi QR Connect** (4.5점, 229개): QR을 찍으면 앱이 자동으로 연결 시도. 애플 직원도 "QR 읽기 → 직접 해석 → `NEHotspotConfigurationManager`로 붙기"가 정석이라 답함 | [71][72] |
+| 플러그인 | Flutter `wifi_iot`, React Native `react-native-wifi-reborn`이 이 API를 감쌈. `wifi_iot`엔 iOS 17.4에서 허락 창이 안 뜨고 실패한다는 이슈가 열려 있음 | [73][74] |
+| **여러 망을 차례로 붙어 비교하는 앱** | 이번 조사에서 **못 찾음** | — |
+
+### 7-7. 판정: **일부만 가능** (실험 기능 수준)
+
+기술적으론 됩니다. 하지만 "쉽고 자동인 비교"는 안 됩니다.
+
+**한계 목록**
+1. **망마다 허락 창** (+iOS 26은 "암호 저장?" 창까지). 건너뛸 방법 없음 [50][56][61].
+2. **비밀번호를 사용자가 알아야 함.** 아이폰에 저장된 비밀번호는 못 씀 [53].
+3. **망 하나에 오래 걸림.** 붙기 4~10초+ [62] + IP 준비 대기 [51] + 측정 약 10초 = 대략 **20~30초/개** (추정, 미확인).
+4. **재는 동안 앱을 벗어나면 안 됨.** 15초 넘게 뒤로 가거나 화면이 꺼지면 끊김 [49].
+5. **사용자의 지금 연결이 끊김.** 끝나면 원래 망으로 돌아가지만 버그로 안 돌아갈 수 있음 [56][59].
+6. **결과 확인을 직접 해야 함.** 콜백을 못 믿어 `fetchCurrent` + 타임아웃 필요 [57][64].
+7. **로그인 필요한 와이파이(카페·공항)** 는 로그인 창 때문에 자동 측정이 사실상 어려움 [65].
+8. **대역·공유기 못 고름.** 설정 항목은 이름(또는 이름 앞부분 `ssidPrefix`)·비밀번호·숨김 여부 정도이고 **BSSID·2.4/5GHz 선택 항목이 없음** [53]. `ssidPrefix`는 "이름이 ○○로 시작하는 망"이라 같은 이름의 2.4/5GHz를 못 가름 [65]. 신호 세기도 여전히 못 받음(2-1).
+9. **모바일 데이터 섞임.** 와이파이 통로로 고정해야 공정한 비교 [68][69].
+
+**현실적인 아이폰 화면 흐름 (안)**
+1. **후보 등록**: QR 찍기(카페 벽 QR) 또는 이름+비밀번호 입력. "주변 목록은 아이폰이 막아서 못 보여 드려요" 안내.
+2. **"하나씩 재기" 시작 전 설명**: "와이파이마다 '연결할까요?'가 떠요. 끝날 때까지 앱을 켜 두세요."
+3. 망마다: 허락 → 붙었는지 확인(`fetchCurrent`, 20초 넘으면 "실패") → 와이파이로만 속도·응답 재기 → 다음 망.
+4. **결과**: 0~100점 순위(신호·채널 없이 속도·응답·흔들림·보안으로) + "1위 와이파이로 붙기" 버튼(이때만 `joinOnce = false`로 저장할지 묻기).
+5. 끝나면 우리 앱이 넣은 임시 설정을 `removeConfiguration`으로 정리.
+
+→ 5장의 "줄인 버전"(지금 와이파이 건강 점수)에 **덤으로 붙이는 "직접 비교" 기능** 정도가 맞습니다. 이것만으로 앱의 중심을 삼기엔 불편이 큽니다.
+
+### 7장 출처
+
+49. NEHotspotConfiguration.joinOnce — https://developer.apple.com/documentation/networkextension/nehotspotconfiguration/joinonce
+50. NEHotspotConfigurationManager — https://developer.apple.com/documentation/networkextension/nehotspotconfigurationmanager
+51. apply(_:completionHandler:) — https://developer.apple.com/documentation/networkextension/nehotspotconfigurationmanager/apply(_:completionhandler:)
+52. Hotspot Configuration 권한 — https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.developer.networking.hotspotconfiguration
+53. NEHotspotConfiguration (만드는 방법·설정 항목) — https://developer.apple.com/documentation/networkextension/nehotspotconfiguration
+54. NEHotspotConfigurationError (오류 코드 목록) — https://developer.apple.com/documentation/networkextension/nehotspotconfigurationerror
+55. getConfiguredSSIDs — https://developer.apple.com/documentation/networkextension/nehotspotconfigurationmanager/getconfiguredssids(completionhandler:)
+56. 애플 포럼 "Programmatically Connecting to WiFi in iOS" (Quinn) — https://developer.apple.com/forums/thread/111307
+57. 애플 포럼 "apply method error always return Success" (Quinn) — https://developer.apple.com/forums/thread/765186
+58. 애플 포럼 앱 클립 연결 확인 (Quinn, 2025-02) — https://developer.apple.com/forums/thread/774823
+59. 애플 포럼 "joinOnce Problems" (Matt Eaton 2022, iOS 18.x 답글 2024-12) — https://developer.apple.com/forums/thread/700612
+60. 애플 포럼 iOS 26 망 이탈 (Quinn, 2026-09) — https://developer.apple.com/forums/thread/848895
+61. 애플 포럼 iOS 26 "암호 저장" 창 (2026-07) — https://developer.apple.com/forums/thread/837056
+62. 애플 포럼 "apply some questions" 4~10초 (Quinn) — https://developer.apple.com/forums/thread/765557
+63. 애플 포럼 userDenied 버그 iOS 18.5 (Quinn) — https://developer.apple.com/forums/thread/786689
+64. 애플 포럼 "NEHotspotNetwork headaches" iOS 18.5 — https://developer.apple.com/forums/thread/789321
+65. 애플 포럼 "Working with a Wi-Fi Accessory" (Quinn, 2025-11 수정) — https://developer.apple.com/forums/thread/734344
+66. 애플 포럼 "The iOS Wi-Fi Lifecycle" (Quinn) — https://developer.apple.com/forums/thread/734361
+67. 애플 포럼 "Use mobile data" 창 — https://developer.apple.com/forums/thread/724445
+68. 연결 지원(Connectivity Assist) 안내 (2026-09-14) — https://support.apple.com/en-us/102228
+69. NWPathMonitor — https://developer.apple.com/documentation/network/nwpathmonitor , NWParameters.requiredInterfaceType — https://developer.apple.com/documentation/network/nwparameters/requiredinterfacetype
+70. 애플 포럼 "NEHotspotConfigurationErrorDomain 13" — https://developer.apple.com/forums/thread/693241
+71. 애플 포럼 "Join Wi-Fi Network from QR Code" (Quinn) — https://developer.apple.com/forums/thread/97060
+72. WiFi QR Connect 앱스토어 — https://apps.apple.com/us/app/id1577760901
+73. WiFiFlutter(wifi_iot) 이슈 #375 iOS 17.4 — https://github.com/flutternetwork/WiFiFlutter/issues/375
+74. react-native-wifi-reborn — https://www.npmjs.com/package/react-native-wifi-reborn (검색 요약으로 확인)
+
+`(일반 지식, 미확인)`으로 쓴 것: 심사 위험, 같은 망 재허락 여부, 저장된 비밀번호 사용 불가, 저장된 망에 덮어쓸 때 동작, `getConfiguredSSIDs` 범위, 망당 걸리는 시간 추정, `requiredInterfaceType` 사용법.
