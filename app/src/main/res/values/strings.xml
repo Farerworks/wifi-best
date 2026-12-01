@@ -71,7 +71,7 @@
     <string name="measure_latency">응답 시간</string>
     <string name="measure_unknown">-</string>
     <string name="measure_failed">측정하지 못했어요. 인터넷이 안 되거나 로그인이 필요한 와이파이일 수 있어요.</string>
-    <string name="last_measured">지난 실측 %1$s Mbps · %2$s</string>
+    <string name="last_measured">지난 실측 %1$s Mbps · %2$s</string>
     <string name="ago_just_now">방금</string>
     <string name="ago_minutes">%1$d분 전</string>
     <string name="ago_hours">%1$d시간 전</string>
@@ -311,11 +311,11 @@
     <string name="history_by_day">날짜별</string>
     <string name="history_unnamed">이름 없는 자리</string>
     <string name="history_unnamed_hint">지금 탭에서 자리에 이름을 붙이면 따로 모아 볼 수 있어요</string>
-    <string name="history_best_here">가장 빨랐던 와이파이: %1$s · 평균 %2$s Mbps</string>
+    <string name="history_best_here">가장 빨랐던 와이파이: %1$s · 평균 %2$s Mbps</string>
     <string name="history_seat_meta">기록 %1$d개 · 마지막 %2$s</string>
     <string name="history_wifi_here">이 자리의 와이파이</string>
     <string name="history_wifi_meta">%1$d번 잼 · 끊김 %2$d번</string>
-    <string name="history_avg_mbps">평균 %1$s Mbps</string>
+    <string name="history_avg_mbps">평균 %1$s Mbps</string>
     <string name="history_recent">최근 기록</string>
     <string name="history_down">받기 %1$s</string>
     <string name="history_up">보내기 %1$s</string>

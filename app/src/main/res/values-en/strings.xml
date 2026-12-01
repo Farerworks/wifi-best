@@ -64,13 +64,13 @@
     <!-- Connect and measure -->
     <string name="connect_note">Android does not let apps switch Wi-Fi for you. Tap this network in the screen that opens.</string>
     <string name="measure_button">Test speed</string>
-    <string name="measure_note">Takes about 20 seconds and uses up to 35 MB of data (25 MB down, 10 MB up).</string>
+    <string name="measure_note">Takes about 20 seconds and uses up to 35 MB of data (25 MB down, 10 MB up).</string>
     <string name="measuring">Testing…</string>
     <string name="measure_download">Download</string>
     <string name="measure_latency">Latency</string>
     <string name="measure_unknown">-</string>
     <string name="measure_failed">The test failed. This Wi-Fi may have no internet or may need a sign-in page.</string>
-    <string name="last_measured">Last test %1$s Mbps · %2$s</string>
+    <string name="last_measured">Last test %1$s Mbps · %2$s</string>
     <string name="ago_just_now">just now</string>
     <string name="ago_minutes">%1$d min ago</string>
     <string name="ago_hours">%1$d h ago</string>
@@ -109,10 +109,10 @@
     <string name="hero_switch_short">Switch to a better Wi-Fi</string>
     <string name="compare_data_button">Compare with mobile data</string>
     <string name="comparing_data">Comparing… (about 10 s)</string>
-    <string name="compare_data_note">Downloads the same file over Wi-Fi and mobile data. Uses up to 5 MB of mobile data.</string>
+    <string name="compare_data_note">Downloads the same file over Wi-Fi and mobile data. Uses up to 5 MB of mobile data.</string>
     <string name="side_wifi">Wi-Fi</string>
     <string name="side_data">Mobile data</string>
-    <string name="latency_short">latency %1$d ms</string>
+    <string name="latency_short">latency %1$d ms</string>
     <string name="verdict_data">Mobile data is faster right now</string>
     <string name="verdict_wifi">Wi-Fi is faster. Stay on it</string>
     <string name="verdict_similar">About the same</string>
@@ -310,11 +310,11 @@
     <string name="history_by_day">By day</string>
     <string name="history_unnamed">Unnamed seats</string>
     <string name="history_unnamed_hint">Name a seat on the Now tab to see it on its own</string>
-    <string name="history_best_here">Fastest Wi-Fi: %1$s · avg %2$s Mbps</string>
+    <string name="history_best_here">Fastest Wi-Fi: %1$s · avg %2$s Mbps</string>
     <string name="history_seat_meta">%1$d records · last %2$s</string>
     <string name="history_wifi_here">Wi-Fi at this seat</string>
     <string name="history_wifi_meta">measured %1$d times · %2$d drops</string>
-    <string name="history_avg_mbps">avg %1$s Mbps</string>
+    <string name="history_avg_mbps">avg %1$s Mbps</string>
     <string name="history_recent">Recent records</string>
     <string name="history_down">down %1$s</string>
     <string name="history_up">up %1$s</string>
@@ -322,9 +322,9 @@
     <string name="history_today">Today</string>
     <string name="history_yesterday">Yesterday</string>
     <string name="tool_measure">Speed test</string>
-    <string name="tool_measure_sub">20 s · up to 35 MB</string>
+    <string name="tool_measure_sub">20 s · up to 35 MB</string>
     <string name="tool_data">Compare with mobile data</string>
-    <string name="tool_data_sub">10 s · up to 5 MB</string>
+    <string name="tool_data_sub">10 s · up to 5 MB</string>
     <string name="tool_seat_sub">Watch the signal as you walk</string>
     <string name="tool_channel_sub">See the best channel</string>
     <string name="tools_connected">Connected: %1$s (%2$s)</string>

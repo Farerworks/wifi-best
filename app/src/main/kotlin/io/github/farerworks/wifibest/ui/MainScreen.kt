@@ -189,8 +189,9 @@ fun MainScreen(
             if (others.isNotEmpty() && result != null) {
                 gapItem {
                     val text = shareText(result, state.currentSeat?.name)
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        SectionTitle(stringResource(R.string.others_title, others.size), Modifier.weight(1f))
+                    // The title's own top padding would push it below the share button's centre line.
+                    Row(Modifier.padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        SectionTitle(stringResource(R.string.others_title, others.size), Modifier.weight(1f), top = 0.dp)
                         BlueTextButton(stringResource(R.string.share_button), { actions.share(text) }, icon = Icons.Rounded.Share)
                     }
                 }

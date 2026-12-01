@@ -202,12 +202,12 @@ fun Collapsible(title: String, content: @Composable ColumnScope.() -> Unit) {
 }
 
 @Composable
-fun SectionTitle(text: String, modifier: Modifier = Modifier) {
+fun SectionTitle(text: String, modifier: Modifier = Modifier, top: Dp = 12.dp) {
     Text(
         text,
         style = MaterialTheme.typography.titleMedium,
         color = LocalWbColors.current.textPrimary,
-        modifier = modifier.padding(start = 4.dp, top = 12.dp, bottom = 0.dp),
+        modifier = modifier.padding(start = 4.dp, top = top, bottom = 0.dp),
     )
 }
 
