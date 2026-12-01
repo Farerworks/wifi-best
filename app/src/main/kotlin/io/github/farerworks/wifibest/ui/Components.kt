@@ -310,32 +310,25 @@ fun WbTopBar(
     }
 }
 
-/** A 48dp icon button with a small count badge, e.g. scans left on the refresh button. */
+/**
+ * A 40dp soft blue circle with an icon, in a 48dp touch area. Disabled turns it grey;
+ * [busy] shows a small spinner in place of the icon.
+ */
 @Composable
-fun BadgedIconButton(icon: ImageVector, badge: String?, enabled: Boolean, onClick: () -> Unit, busy: Boolean = false) {
+fun SoftIconButton(icon: ImageVector, enabled: Boolean, onClick: () -> Unit, busy: Boolean = false) {
     val c = LocalWbColors.current
-    // A plain 48dp box rather than IconButton: IconButton clips to a circle and cut the badge off.
     Box(
         Modifier.size(io.github.farerworks.wifibest.ui.theme.Sizes.touch).clickable(enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Box {
+        Box(
+            Modifier.size(40.dp).background(if (enabled || busy) c.accentSoft else c.track, androidx.compose.foundation.shape.CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
             if (busy) {
-                androidx.compose.material3.CircularProgressIndicator(Modifier.size(22.dp), color = c.accentText, strokeWidth = 2.5.dp)
+                androidx.compose.material3.CircularProgressIndicator(Modifier.size(20.dp), color = c.accentText, strokeWidth = 2.5.dp)
             } else {
-                LineIcon(icon, tint = if (enabled) c.accentText else c.textTertiary, size = 24.dp)
-            }
-            if (badge != null) {
-                Text(
-                    badge,
-                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, lineHeight = 12.sp),
-                    color = c.onAccent,
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .offset(x = 10.dp, y = (-4).dp)
-                        .background(if (enabled) c.accent else c.textTertiary, androidx.compose.foundation.shape.CircleShape)
-                        .padding(horizontal = 5.dp, vertical = 1.dp),
-                )
+                LineIcon(icon, tint = if (enabled) c.accentText else c.textTertiary, size = 22.dp)
             }
         }
     }

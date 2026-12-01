@@ -113,17 +113,13 @@ fun MainScreen(
             trailingTitle = {
                 val latin = stringResource(R.string.app_name_latin)
                 if (latin != stringResource(R.string.app_name)) {
-                    Text(latin, style = MaterialTheme.typography.titleSmall, color = c2.accentText, modifier = Modifier.padding(top = 3.dp))
+                    Text(latin, style = MaterialTheme.typography.titleSmall, color = c2.textTertiary, modifier = Modifier.padding(top = 3.dp))
                 }
             },
         ) {
-            BadgedIconButton(
-                Icons.Rounded.Refresh,
-                badge = when {
-                    state.systemThrottleEnabled == false -> null
-                    state.cooldownMs > 0 -> mmss(state.cooldownMs)
-                    else -> "${state.scansLeft}"
-                },
+            // The scans left and the wait show in the status line just below, so no badge here.
+            SoftIconButton(
+                RefreshIcon,
                 enabled = state.cooldownMs == 0L && !state.scanning,
                 busy = state.scanning,
                 onClick = actions::scan,

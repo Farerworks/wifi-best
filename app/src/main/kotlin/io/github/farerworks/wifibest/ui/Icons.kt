@@ -103,6 +103,65 @@ val BarsIcon: ImageVector = lineIcon("Bars") {
     }
 }
 
+private fun androidx.compose.ui.graphics.vector.PathBuilder.circle(cx: Float, cy: Float, r: Float) {
+    moveTo(cx, cy - r)
+    arcTo(r, r, 0f, isMoreThanHalf = true, isPositiveArc = true, x1 = cx, y1 = cy + r)
+    arcTo(r, r, 0f, isMoreThanHalf = true, isPositiveArc = true, x1 = cx, y1 = cy - r)
+    close()
+}
+
+/** History tab: a clock face. */
+val ClockIcon: ImageVector = lineIcon("Clock") {
+    val stroke = SolidColor(Color.Black)
+    path(stroke = stroke, strokeLineWidth = 8f) { circle(50f, 50f, 36f) }
+    path(stroke = stroke, strokeLineWidth = 8f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
+        moveTo(50f, 28f); lineTo(50f, 50f); lineTo(65f, 60f)
+    }
+}
+
+/** Tools tab: four tiles, like the four tool cards. */
+val TilesIcon: ImageVector = lineIcon("Tiles") {
+    val stroke = SolidColor(Color.Black)
+    listOf(16f to 16f, 56f to 16f, 16f to 56f, 56f to 56f).forEach { (x, y) ->
+        path(stroke = stroke, strokeLineWidth = 8f, strokeLineJoin = StrokeJoin.Round) {
+            moveTo(x + 6f, y); lineTo(x + 22f, y)
+            arcTo(6f, 6f, 0f, isMoreThanHalf = false, isPositiveArc = true, x1 = x + 28f, y1 = y + 6f)
+            lineTo(x + 28f, y + 22f)
+            arcTo(6f, 6f, 0f, isMoreThanHalf = false, isPositiveArc = true, x1 = x + 22f, y1 = y + 28f)
+            lineTo(x + 6f, y + 28f)
+            arcTo(6f, 6f, 0f, isMoreThanHalf = false, isPositiveArc = true, x1 = x, y1 = y + 22f)
+            lineTo(x, y + 6f)
+            arcTo(6f, 6f, 0f, isMoreThanHalf = false, isPositiveArc = true, x1 = x + 6f, y1 = y)
+            close()
+        }
+    }
+}
+
+/** Settings tab: three sliders. */
+val SlidersIcon: ImageVector = lineIcon("Sliders") {
+    val stroke = SolidColor(Color.Black)
+    listOf(26f to 34f, 50f to 66f, 74f to 42f).forEach { (y, knob) ->
+        path(stroke = stroke, strokeLineWidth = 8f, strokeLineCap = StrokeCap.Round) {
+            moveTo(14f, y); lineTo(knob - 9f, y)
+            moveTo(knob + 9f, y); lineTo(86f, y)
+        }
+        path(stroke = stroke, strokeLineWidth = 8f) { circle(knob, y, 9f) }
+    }
+}
+
+/** Refresh: an open circle with an arrow head. */
+val RefreshIcon: ImageVector = lineIcon("Refresh") {
+    val stroke = SolidColor(Color.Black)
+    path(stroke = stroke, strokeLineWidth = 8f, strokeLineCap = StrokeCap.Round) {
+        // From the top right, clockwise round to the top.
+        moveTo(76f, 30f)
+        arcTo(32f, 32f, 0f, isMoreThanHalf = true, isPositiveArc = true, x1 = 50f, y1 = 18f)
+    }
+    path(stroke = stroke, strokeLineWidth = 8f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
+        moveTo(78f, 12f); lineTo(78f, 32f); lineTo(58f, 32f)
+    }
+}
+
 /** A 20dp line icon in the secondary text colour unless told otherwise. */
 @Composable
 fun LineIcon(icon: ImageVector, modifier: Modifier = Modifier, tint: Color? = null, size: Dp = 20.dp) {
