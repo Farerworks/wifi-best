@@ -101,6 +101,18 @@ class ScreenshotTest {
 
     @Test fun tabNow() = captureRoboImage(path("11_tab_now")) { Tabs(io.github.farerworks.wifibest.ui.AppTab.NOW) }
 
+    /** The phone is already on the best Wi-Fi: the top card says so instead of offering a switch. */
+    @Test fun tabNowOnBest() = captureRoboImage(path("11b_tab_now_on_best")) {
+        val first5g = SampleScan.accessPoints.first { it.ssid == "MoonCafe_5G" }
+        val aps = SampleScan.accessPoints.map { it.copy(isConnected = it === first5g) }
+        val onBest = SampleScan.state().copy(result = io.github.farerworks.wifibest.scoring.NetworkScorer().score(aps))
+        WifiBestTheme(dark = false, dynamicColor = false) {
+            io.github.farerworks.wifibest.ui.AppTabs(io.github.farerworks.wifibest.ui.AppTab.NOW, onSelect = {}) {
+                MainScreen(state = onBest, actions = noActions, permissionDenied = false)
+            }
+        }
+    }
+
     @Test fun tabHistory() = captureRoboImage(path("12_tab_history")) { Tabs(io.github.farerworks.wifibest.ui.AppTab.HISTORY) }
 
     @Test fun tabTools() = captureRoboImage(path("13_tab_tools")) { Tabs(io.github.farerworks.wifibest.ui.AppTab.TOOLS) }

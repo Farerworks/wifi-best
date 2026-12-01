@@ -30,8 +30,8 @@
 
     <!-- Best card -->
     <string name="hero_label">지금 이 자리 베스트</string>
-    <string name="hero_connected_best">지금 쓰는 와이파이가 이 자리 최고예요</string>
-    <string name="hero_gap">지금 와이파이보다 %1$d점 높아요</string>
+    <string name="hero_connected_best">지금 좋아요 · 이대로 쓰면 돼요</string>
+    <string name="hero_gap">지금 쓰는 %2$s보다 %1$d점 높아요</string>
     <string name="hero_switch">이 와이파이로 바꾸기</string>
     <string name="hero_connect">이 와이파이에 연결하기</string>
 
@@ -331,7 +331,4 @@
     <string name="bad_short">지금 와이파이 상태가 안 좋아요</string>
     <string name="compare_data_short">데이터와 비교</string>
     <string name="comparing_short">비교 중…</string>
-    <string name="switch_short">바꾸기</string>
-    <string name="connected_now_label">지금 연결된 와이파이</string>
-    <string name="not_connected">지금 연결된 와이파이가 없어요</string>
 </resources>

@@ -29,8 +29,8 @@
 
     <!-- Best card -->
     <string name="hero_label">Best from where you are</string>
-    <string name="hero_connected_best">The Wi-Fi you are on is the best for this seat</string>
-    <string name="hero_gap">%1$d points better than your current Wi-Fi</string>
+    <string name="hero_connected_best">All good · Stay on this one</string>
+    <string name="hero_gap">%1$d points better than %2$s, the one you are on</string>
     <string name="hero_switch">Switch to this Wi-Fi</string>
     <string name="hero_connect">Connect to this Wi-Fi</string>
 
@@ -330,7 +330,4 @@
     <string name="bad_short">Your current Wi-Fi is struggling</string>
     <string name="compare_data_short">Vs mobile data</string>
     <string name="comparing_short">Comparing…</string>
-    <string name="switch_short">Switch</string>
-    <string name="connected_now_label">Connected now</string>
-    <string name="not_connected">Not connected to any Wi-Fi</string>
 </resources>

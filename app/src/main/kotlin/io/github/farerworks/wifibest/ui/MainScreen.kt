@@ -132,9 +132,6 @@ fun MainScreen(
             modifier = Modifier.weight(1f),
         ) {
             gapItem { ScanStatus(state) }
-            if (result != null && state.wifiEnabled && state.locationEnabled) {
-                gapItem(key = "connected") { ConnectedStrip(connected) { connected?.let { selectedKey = it.group.key } } }
-            }
             if (state.canNameSeat) {
                 gapItem { SeatChip(
                         state.currentSeat?.name,
@@ -209,7 +206,6 @@ fun MainScreen(
                             betterCandidateHint = network.group.isConnected && result.betterCandidateExists,
                             onClick = { selectedKey = network.group.key },
                             stability = stabilityNote(network, state),
-                            onSwitch = actions::openWifiPanel,
                             modifier = Modifier
                                 .animateItem()
                                 .clip(rowShape)
@@ -345,14 +341,24 @@ private fun BestCard(
         }
         Spacer(Modifier.height(16.dp))
         when {
-            best.group.isConnected -> Row(verticalAlignment = Alignment.CenterVertically) {
-                LineIcon(Icons.Rounded.CheckCircle, tint = c.good)
+            // Already on the best: a calm green answer where the switch button would be.
+            best.group.isConnected -> Row(
+                Modifier
+                    .fillMaxWidth()
+                    .height(io.github.farerworks.wifibest.ui.theme.Sizes.button)
+                    .clip(MaterialTheme.shapes.medium)
+                    .background(c.good.copy(alpha = 0.12f))
+                    .padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center,
+            ) {
+                LineIcon(Icons.Rounded.CheckCircle, tint = c.good, size = 22.dp)
                 Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.hero_connected_best), style = MaterialTheme.typography.titleSmall, color = c.good)
+                Text(stringResource(R.string.hero_connected_best), style = MaterialTheme.typography.titleMedium, color = c.good)
             }
             connected != null -> {
                 Text(
-                    stringResource(R.string.hero_gap, best.score - connected.score),
+                    stringResource(R.string.hero_gap, best.score - connected.score, networkName(connected.group)),
                     style = MaterialTheme.typography.titleSmall,
                     color = c.textPrimary,
                 )
