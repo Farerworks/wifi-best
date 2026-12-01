@@ -5,7 +5,8 @@
 
     <!-- Permission screen -->
     <string name="perm_title">주변 와이파이를 보려면\n권한이 필요해요</string>
-    <string name="perm_body">안드로이드는 주변 와이파이 목록을 \'위치\' 권한(안드로이드 13부터는 \'근처 기기\' 권한)으로 보호해요. 와이파이 이름과 신호로 위치를 짐작할 수 있기 때문이에요.\n\n위치는 읽지도, 저장하지도 않아요. 모든 계산은 폰 안에서만 해요.</string>
+    <string name="perm_body">안드로이드는 주변 와이파이 목록을 \'위치\' 권한(안드로이드 13부터는 \'근처 기기\' 권한)으로 보호해요. 와이파이 이름과 신호로 위치를 짐작할 수 있기 때문이에요.</string>
+    <string name="perm_privacy">위치는 읽지도, 저장하지도 않아요.\n모든 계산은 폰 안에서만 하고, 어디로도 보내지 않아요.</string>
     <string name="perm_button">권한 허용하기</string>
     <string name="perm_denied">권한이 거부됐어요. 설정 &gt; 앱 &gt; 베스티파이 &gt; 권한에서 \'위치\'(또는 \'근처 기기\')를 허용해 주세요.</string>
     <string name="open_app_settings">설정에서 허용하기</string>

@@ -369,6 +369,10 @@ fun ToolsScreen(state: MainUiState, measure: @Composable () -> Unit) {
                         color = c.textSecondary,
                         modifier = Modifier.padding(start = 4.dp),
                     )
+                    // The last speed test of this Wi-Fi, so the tab answers "how fast was it" at a glance.
+                    connected?.let { io.github.farerworks.wifibest.ui.lastMeasurementText(state.lastMeasurements[it.group.key]) }?.let {
+                        Text(it, style = MaterialTheme.typography.bodySmall, color = c.textTertiary, modifier = Modifier.padding(start = 4.dp))
+                    }
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         ToolCard(io.github.farerworks.wifibest.ui.GaugeIcon, stringResource(R.string.tool_measure), stringResource(R.string.tool_measure_sub), Modifier.weight(1f)) { tool = "measure" }
                         ToolCard(io.github.farerworks.wifibest.ui.UpDownIcon, stringResource(R.string.tool_data), stringResource(R.string.tool_data_sub), Modifier.weight(1f)) { tool = "measure" }

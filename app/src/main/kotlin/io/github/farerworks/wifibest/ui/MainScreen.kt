@@ -438,6 +438,16 @@ private fun PermissionScreen(denied: Boolean, actions: MainActions) {
         Text(stringResource(R.string.perm_title), style = MaterialTheme.typography.headlineSmall, color = c.textPrimary)
         Spacer(Modifier.height(16.dp))
         Text(stringResource(R.string.perm_body), style = MaterialTheme.typography.bodyLarge, color = c.textSecondary)
+        // The promise gets its own box so it is not lost at the end of the explanation.
+        Spacer(Modifier.height(20.dp))
+        Row(
+            Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).background(c.accentSoft).padding(16.dp),
+            verticalAlignment = Alignment.Top,
+        ) {
+            LineIcon(Icons.Rounded.CheckCircle, tint = c.accentText, size = 20.dp, modifier = Modifier.padding(top = 2.dp))
+            Spacer(Modifier.width(10.dp))
+            Text(stringResource(R.string.perm_privacy), style = MaterialTheme.typography.bodyMedium, color = c.textPrimary)
+        }
         if (denied) {
             Spacer(Modifier.height(16.dp))
             Row(verticalAlignment = Alignment.Top) {

@@ -4,7 +4,8 @@
 
     <!-- Permission screen -->
     <string name="perm_title">Allow access to see\nnearby Wi-Fi</string>
-    <string name="perm_body">Android protects the list of nearby Wi-Fi networks behind the location permission (and, from Android 13, the nearby devices permission), because network names and signals can reveal where you are.\n\nYour location is never read or stored. Everything is computed on the phone.</string>
+    <string name="perm_body">Android protects the list of nearby Wi-Fi networks behind the location permission (and, from Android 13, the nearby devices permission), because network names and signals can reveal where you are.</string>
+    <string name="perm_privacy">Your location is never read or stored.\nEverything is computed on the phone and nothing is sent anywhere.</string>
     <string name="perm_button">Allow</string>
     <string name="perm_denied">Permission was denied. Allow \'Location\' (or \'Nearby devices\') in Settings &gt; Apps &gt; BestiFi &gt; Permissions.</string>
     <string name="open_app_settings">Allow in Settings</string>
