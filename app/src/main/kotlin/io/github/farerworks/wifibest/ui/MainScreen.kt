@@ -41,12 +41,12 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.LocationOn
-import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.Share
-import androidx.compose.material.icons.rounded.Warning
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.LocationOn
+import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.RectangleShape
 import io.github.farerworks.wifibest.ui.theme.LocalWbColors
@@ -147,7 +147,7 @@ fun MainScreen(
             if (!state.locationEnabled) {
                 gapItem {
                     EmptyState(
-                        Icons.Rounded.LocationOn,
+                        Icons.Outlined.LocationOn,
                         stringResource(R.string.location_off),
                         stringResource(R.string.open_location_settings),
                         actions::openLocationSettings,
@@ -188,7 +188,7 @@ fun MainScreen(
                     // The title's own top padding would push it below the share button's centre line.
                     Row(Modifier.padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                         SectionTitle(stringResource(R.string.others_title, others.size), Modifier.weight(1f), top = 0.dp)
-                        BlueTextButton(stringResource(R.string.share_button), { actions.share(text) }, icon = Icons.Rounded.Share)
+                        BlueTextButton(stringResource(R.string.share_button), { actions.share(text) }, icon = Icons.Outlined.Share)
                     }
                 }
                 others.forEachIndexed { i, network ->
@@ -275,7 +275,7 @@ private fun ScanStatus(state: MainUiState) {
         Row(Modifier.clickable { explain = !explain }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("$age · $limit", style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
             Spacer(Modifier.width(4.dp))
-            LineIcon(Icons.Rounded.Info, tint = c.textTertiary, size = 14.dp)
+            LineIcon(Icons.Outlined.Info, tint = c.textTertiary, size = 14.dp)
         }
         if (state.lastScanRefused) {
             Text(stringResource(R.string.scan_refused), style = MaterialTheme.typography.bodySmall, color = c.poor)
@@ -352,7 +352,7 @@ private fun BestCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center,
             ) {
-                LineIcon(Icons.Rounded.CheckCircle, tint = c.good, size = 22.dp)
+                LineIcon(Icons.Outlined.CheckCircle, tint = c.good, size = 22.dp)
                 Spacer(Modifier.width(8.dp))
                 Text(stringResource(R.string.hero_connected_best), style = MaterialTheme.typography.titleMedium, color = c.good)
             }
@@ -388,7 +388,7 @@ private fun BestCard(
                     .padding(start = 12.dp, end = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                LineIcon(Icons.Rounded.Warning, tint = c.poor, size = 18.dp)
+                LineIcon(Icons.Outlined.Warning, tint = c.poor, size = 18.dp)
                 Spacer(Modifier.width(8.dp))
                 Text(
                     stringResource(R.string.bad_short),
@@ -444,14 +444,14 @@ private fun PermissionScreen(denied: Boolean, actions: MainActions) {
             Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).background(c.accentSoft).padding(16.dp),
             verticalAlignment = Alignment.Top,
         ) {
-            LineIcon(Icons.Rounded.CheckCircle, tint = c.accentText, size = 20.dp, modifier = Modifier.padding(top = 2.dp))
+            LineIcon(Icons.Outlined.CheckCircle, tint = c.accentText, size = 20.dp, modifier = Modifier.padding(top = 2.dp))
             Spacer(Modifier.width(10.dp))
             Text(stringResource(R.string.perm_privacy), style = MaterialTheme.typography.bodyMedium, color = c.textPrimary)
         }
         if (denied) {
             Spacer(Modifier.height(16.dp))
             Row(verticalAlignment = Alignment.Top) {
-                LineIcon(Icons.Rounded.Warning, tint = c.poor, size = 18.dp, modifier = Modifier.padding(top = 2.dp))
+                LineIcon(Icons.Outlined.Warning, tint = c.poor, size = 18.dp, modifier = Modifier.padding(top = 2.dp))
                 Spacer(Modifier.width(8.dp))
                 Text(stringResource(R.string.perm_denied), style = MaterialTheme.typography.bodyMedium, color = c.poor)
             }
@@ -599,7 +599,7 @@ private fun SeatChip(
                 )
                 if (confirmed) {
                     Spacer(Modifier.width(6.dp))
-                    LineIcon(Icons.Rounded.CheckCircle, tint = c.good, size = 16.dp)
+                    LineIcon(Icons.Outlined.CheckCircle, tint = c.good, size = 16.dp)
                 }
             }
             if (confirmed) BlueTextButton(stringResource(R.string.seat_rename), { asNew = false; editing = true })

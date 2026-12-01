@@ -3,7 +3,7 @@ package io.github.farerworks.wifibest.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.material.icons.rounded.Warning
+import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -104,7 +104,7 @@ internal fun DetailContent(
                     .background(c.page)
                     .padding(12.dp),
             ) {
-                LineIcon(androidx.compose.material.icons.Icons.Rounded.Warning, tint = c.poor, size = 18.dp, modifier = Modifier.padding(top = 2.dp))
+                LineIcon(androidx.compose.material.icons.Icons.Outlined.Warning, tint = c.poor, size = 18.dp, modifier = Modifier.padding(top = 2.dp))
                 Spacer(Modifier.width(8.dp))
                 Column {
                     Text(stringResource(R.string.lookalike_title), style = MaterialTheme.typography.titleSmall, color = c.poor)

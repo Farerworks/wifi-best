@@ -31,8 +31,8 @@ import io.github.farerworks.wifibest.ui.BlueTextButton
 import io.github.farerworks.wifibest.ui.PrimaryButton
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.vector.ImageVector
 import io.github.farerworks.wifibest.ui.LineIcon
@@ -53,8 +53,8 @@ private data class Page(val icon: ImageVector, val title: Int, val body: Int)
 
 private val PAGES = listOf(
     Page(WifiIcon, R.string.intro1_title, R.string.intro1_body),
-    Page(Icons.Rounded.Refresh, R.string.intro2_title, R.string.intro2_body),
-    Page(Icons.Rounded.Lock, R.string.intro3_title, R.string.intro3_body),
+    Page(Icons.Outlined.Refresh, R.string.intro2_title, R.string.intro2_body),
+    Page(Icons.Outlined.Lock, R.string.intro3_title, R.string.intro3_body),
 )
 
 /** Three short pages shown once: what the score means, what the app watches, and privacy. */

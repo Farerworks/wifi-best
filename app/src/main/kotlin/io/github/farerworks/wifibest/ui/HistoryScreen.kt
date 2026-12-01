@@ -23,7 +23,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
-import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -77,7 +77,7 @@ fun HistoryScreen(state: MainUiState, onExport: () -> Unit, onMeasure: () -> Uni
     val listState = rememberLazyListState()
     Column(Modifier.fillMaxSize().background(c.page).windowInsetsPadding(WindowInsets.safeDrawing)) {
     WbTopBar(stringResource(R.string.tab_history), scrolled = listState.canScrollBackward) {
-        if (seated.isNotEmpty()) BlueTextButton(stringResource(R.string.history_export), onExport, icon = Icons.Rounded.Share)
+        if (seated.isNotEmpty()) BlueTextButton(stringResource(R.string.history_export), onExport, icon = Icons.Outlined.Share)
     }
     LazyColumn(
         Modifier.weight(1f),

@@ -20,7 +20,7 @@ import io.github.farerworks.wifibest.scoring.NetworkComparer
 import io.github.farerworks.wifibest.scoring.ScoredNetwork
 import io.github.farerworks.wifibest.scoring.ScoringResult
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Build
+import androidx.compose.material.icons.outlined.Build
 import androidx.compose.material.icons.rounded.Check
 import io.github.farerworks.wifibest.ui.theme.LocalWbColors
 import kotlin.math.roundToInt
@@ -124,7 +124,7 @@ fun HomeSection(result: ScoringResult?, network: ScoredNetwork) {
         Spacer(Modifier.height(8.dp))
         tips.forEach { tip ->
             Row(Modifier.padding(vertical = 4.dp)) {
-                LineIcon(Icons.Rounded.Build, tint = c.textSecondary, size = 18.dp, modifier = Modifier.padding(top = 2.dp))
+                LineIcon(Icons.Outlined.Build, tint = c.textSecondary, size = 18.dp, modifier = Modifier.padding(top = 2.dp))
                 Spacer(Modifier.width(8.dp))
                 Text(text.describe(tip), style = MaterialTheme.typography.bodyMedium, color = c.textPrimary)
             }
