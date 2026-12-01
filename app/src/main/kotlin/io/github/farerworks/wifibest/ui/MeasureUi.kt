@@ -1,6 +1,7 @@
 package io.github.farerworks.wifibest.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -118,7 +119,7 @@ private fun Stat(label: String, value: String, unit: String, modifier: Modifier)
         Text(label, style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
         Row(verticalAlignment = androidx.compose.ui.Alignment.Bottom) {
             Text(value, style = MaterialTheme.typography.headlineSmall, color = c.textPrimary)
-            Text(" $unit", style = MaterialTheme.typography.bodySmall, color = c.textSecondary, modifier = Modifier.padding(bottom = 4.dp))
+            Text(" $unit", style = MaterialTheme.typography.bodySmall, color = c.textSecondary, modifier = Modifier.padding(bottom = 4.dp))
         }
     }
 }
@@ -147,26 +148,44 @@ fun DetailActions(
                 SpeedResultBox(result, state.previousMbps)
                 Spacer(Modifier.height(12.dp))
             }
-            PrimaryButton(
-                when (state.measurePhase) {
-                    io.github.farerworks.wifibest.measure.SpeedPhase.LATENCY -> stringResource(R.string.measuring_latency)
-                    io.github.farerworks.wifibest.measure.SpeedPhase.DOWNLOAD -> stringResource(R.string.measuring_download)
-                    io.github.farerworks.wifibest.measure.SpeedPhase.UPLOAD -> stringResource(R.string.measuring_upload)
-                    null -> stringResource(if (state.measuring) R.string.measuring else R.string.measure_button)
-                },
-                onClick = { onMeasure(network) },
-                enabled = !state.measuring,
-            )
+            DataCompareResults(network, state, onOpenWifiSettings)
+            // The two tests side by side, each with its time and data cost underneath, instead of
+            // two full-width buttons with a paragraph each.
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(Modifier.weight(1f)) {
+                    PrimaryButton(
+                        stringResource(if (state.measuring) R.string.measuring else R.string.tool_measure),
+                        onClick = { onMeasure(network) },
+                        enabled = !state.measuring,
+                    )
+                    Note(stringResource(R.string.tool_measure_sub))
+                }
+                Column(Modifier.weight(1f)) {
+                    SecondaryButton(
+                        stringResource(if (state.comparingWithData) R.string.comparing_short else R.string.compare_data_short),
+                        onClick = { onCompareData(network) },
+                        enabled = !state.comparingWithData,
+                        modifier = Modifier.height(io.github.farerworks.wifibest.ui.theme.Sizes.button),
+                    )
+                    Note(stringResource(R.string.tool_data_sub))
+                }
+            }
             if (state.measuring) {
                 androidx.compose.material3.LinearProgressIndicator(
                     color = c.accent,
                     trackColor = c.track,
-                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
                 )
+                state.measurePhase?.let { phase ->
+                    Note(
+                        when (phase) {
+                            io.github.farerworks.wifibest.measure.SpeedPhase.LATENCY -> stringResource(R.string.measuring_latency)
+                            io.github.farerworks.wifibest.measure.SpeedPhase.DOWNLOAD -> stringResource(R.string.measuring_download)
+                            io.github.farerworks.wifibest.measure.SpeedPhase.UPLOAD -> stringResource(R.string.measuring_upload)
+                        },
+                    )
+                }
             }
-            Note(stringResource(R.string.measure_note))
-            Spacer(Modifier.height(12.dp))
-            DataCompareBlock(network, state, onCompareData, onOpenWifiSettings)
         } else {
             PrimaryButton(stringResource(R.string.hero_switch), onConnect)
             Note(stringResource(R.string.connect_note))
@@ -193,7 +212,7 @@ fun recallText(recall: io.github.farerworks.wifibest.measure.SeatRecall?, nowMs:
         recall.seatName?.let { stringResource(R.string.recall_named_seat, it) }
             ?: stringResource(if (recall.similarSeat) R.string.recall_similar_seat else R.string.recall_same_place),
     )
-    r.downloadMbps?.let { parts += "${MeasurementText.mbps(it)} Mbps" }
+    r.downloadMbps?.let { parts += "${MeasurementText.mbps(it)} Mbps" }
     r.stability?.let { s ->
         parts += if (s.drops == 0) stringResource(R.string.recall_no_drops) else stringResource(R.string.recall_drops, s.drops)
     }

@@ -68,34 +68,19 @@ fun BadConnectionNotice(reason: String, connectedName: String, hasBetter: Boolea
 
 /** Detail-sheet block: test Wi-Fi against mobile data, then show the verdict and what to do. */
 @Composable
-fun DataCompareBlock(
+fun DataCompareResults(
     network: ScoredNetwork,
     state: MainUiState,
-    onCompare: (ScoredNetwork) -> Unit,
     onOpenWifiSettings: () -> Unit,
 ) {
-    val c = LocalWbColors.current
+    val result = state.dataComparison?.takeIf { it.first == network.group.key }?.second ?: return
     Column {
-        val result = state.dataComparison?.takeIf { it.first == network.group.key }?.second
-        if (result != null) {
-            DataCompareResult(result)
-            if (result.verdict == DataVerdict.DATA_BETTER) {
-                Spacer(Modifier.height(12.dp))
-                AvoidGuide(networkName(network.group), onOpenWifiSettings)
-            }
+        DataCompareResult(result)
+        if (result.verdict == DataVerdict.DATA_BETTER) {
             Spacer(Modifier.height(12.dp))
+            AvoidGuide(networkName(network.group), onOpenWifiSettings)
         }
-        SecondaryButton(
-            stringResource(if (state.comparingWithData) R.string.comparing_data else R.string.compare_data_button),
-            onClick = { onCompare(network) },
-            enabled = !state.comparingWithData,
-        )
-        Text(
-            stringResource(R.string.compare_data_note),
-            style = MaterialTheme.typography.bodySmall,
-            color = c.textTertiary,
-            modifier = Modifier.padding(top = 8.dp, start = 4.dp, end = 4.dp),
-        )
+        Spacer(Modifier.height(12.dp))
     }
 }
 
