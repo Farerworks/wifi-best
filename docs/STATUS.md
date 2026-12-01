@@ -11,7 +11,7 @@ Farerworks Studio의 첫 제품이에요. 오픈소스(GPL-3.0)이고, 광고와
 ## 지금 단계
 
 ```
-v0.9.0 (지금) → 이름·디자인·문구 적용 → 새 기능 4가지 → 1.0 → IzzyOnDroid·F-Droid 출시 → (나중) 구글 플레이
+v0.9.0 (지금) → 이름·디자인·문구 적용 → 새 기능 4가지 → 1.0 → 깃허브 출시·Obtainium → F-Droid 출시 → (나중) 구글 플레이
   ✅ 기능 완성      ✅ 적용 끝, 폰 확인 완료 ⬜            ⬜         ⬜                       ⬜ 테스터 12명·14일
 ```
 
@@ -28,7 +28,7 @@ v0.9.0 (지금) → 이름·디자인·문구 적용 → 새 기능 4가지 → 
 | 디자인 원칙 | 결론 먼저, 점수 숫자 크게, 색은 두 개만(코발트 파랑), 자세한 건 접어 두기 | [design/DIRECTION.md](design/DIRECTION.md) |
 | 앱 아이콘 | "다. 통통한 핀" (자리 핀 + 와이파이, 코발트 바탕) | [design/icon-concepts-v2.html](design/icon-concepts-v2.html) |
 | 참고한 앱 | WiFiman, NetSpot, WiFi Analyzer, Speedtest, 1.1.1.1, 토스 등 | [design/REFERENCES.md](design/REFERENCES.md) |
-| 배포 | 오픈소스 스토어 먼저(IzzyOnDroid → F-Droid), 구글 플레이는 나중에 | [references/STORE_AND_LAUNCH.md](references/STORE_AND_LAUNCH.md) |
+| 배포 | 깃허브 출시(+Obtainium) → F-Droid, 구글 플레이는 나중에. IzzyOnDroid는 인공지능 규칙 때문에 건너뜀 | [references/STORE_AND_LAUNCH.md](references/STORE_AND_LAUNCH.md) |
 | 문구 | 쉬운 말로 바꾸기 5가지를 디자인 적용 때 같이 해요 | [references/COPY_AND_PERMISSIONS.md](references/COPY_AND_PERMISSIONS.md) |
 | 다음 기능 | 업로드·응답 속도, 홈 화면 위젯, 기록 화면(+내보내기), 수상한 와이파이 경고 | [references/FEATURES.md](references/FEATURES.md) |
 | 개인정보 | 위치·계정·광고·추적 없음 | [privacy.md](privacy.md) |
@@ -71,9 +71,10 @@ Claude 앱 사이드바의 **"베스티파이"** 묶음 안에 있어요.
 4. ✅ 1.0.0 (versionCode 11): 가게용 세로 사진 6장과 대표 그림(한국어·영어), 바뀐 점, 스튜디오 열쇠로 서명한 설치 파일 (2026-11-30)
 5. ✅ 저장소와 개인정보 안내 공개 (2026-12-02). 공개 전에 처음 커밋 24개의 개인 이름을 스튜디오 이름으로 바꿨어요. 개인정보 안내 주소: https://github.com/Farerworks/wifi-best/blob/main/docs/privacy.md
 6. ✅ 깃허브에 1.0.0 출시 (2026-12-02): https://github.com/Farerworks/wifi-best/releases/tag/v1.0.0 (스튜디오 서명 설치 파일)
-7. IzzyOnDroid 신청 ← **지금 여기**
-8. F-Droid에 신청하고, 스레드·인스타·GeekNews·디스콰이엇에 소개하기
-9. (나중) 구글 플레이 비공개 테스트 (테스터 15~20명, 14일) → 정식 출시
+7. ⏭️ IzzyOnDroid는 건너뜀 (인공지능으로 만든 앱은 받지 않는 규칙). 대신 README에 Obtainium 설치 안내를 넣었어요
+8. F-Droid 신청 (사용자가 GitLab에서 직접): 설정 파일과 순서는 [launch/fdroid/](launch/fdroid/) ← **지금 여기**
+9. 스레드·인스타·GeekNews·디스콰이엇에 소개하기 (깃허브 출시 링크로 먼저 해도 돼요)
+10. (나중) 구글 플레이 비공개 테스트 (테스터 15~20명, 14일) → 정식 출시
 
 ## 문서 지도
 

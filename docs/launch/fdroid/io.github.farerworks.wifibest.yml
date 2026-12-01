@@ -1,0 +1,32 @@
+Categories:
+  - Connectivity
+  - Network Analyzer
+License: GPL-3.0-or-later
+AuthorName: Farerworks Studio
+AuthorEmail: farerworks@gmail.com
+SourceCode: https://github.com/Farerworks/wifi-best
+IssueTracker: https://github.com/Farerworks/wifi-best/issues
+Changelog: https://github.com/Farerworks/wifi-best/releases
+
+AutoName: BestiFi
+
+RepoType: git
+Repo: https://github.com/Farerworks/wifi-best.git
+
+AntiFeatures:
+  NonFreeNet:
+    en-US: The optional speed test downloads from and uploads to Cloudflare's public
+      speed test server (speed.cloudflare.com). It only runs when you tap it.
+
+Builds:
+  - versionName: 1.0.0
+    versionCode: 11
+    commit: 712ac590de57d4ac6fee1d1325dad77fd0fe95ac
+    subdir: app
+    gradle:
+      - yes
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: 1.0.0
+CurrentVersionCode: 11

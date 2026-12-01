@@ -16,6 +16,18 @@ score in plain words. No location, ads, accounts or tracking.
 - 온디바이스 전용: 서버, 계정, 광고, 추적 없음
 - License: GPL-3.0-or-later (글꼴 Pretendard는 SIL Open Font License 1.1, `third_party/pretendard/LICENSE.txt`)
 
+## 설치 / Install
+
+- **깃허브 출시**: [최신 출시](https://github.com/Farerworks/wifi-best/releases/latest)에서 `bestifi-x.y.z.apk`를 받아 설치하세요. 안드로이드 8.0 이상.
+  서명: Farerworks Studio, SHA-256 `d1:01:68:99:2e:d5:f4:b5:4a:c1:b9:6b:12:79:61:d1:4a:7f:36:70:23:de:3e:9c:49:a6:31:c5:0c:02:af:7b`
+- **Obtainium으로 자동 업데이트**: [Obtainium](https://github.com/ImranR98/Obtainium)을 설치한 뒤 앱에서 추가(+)를 누르고
+  `https://github.com/Farerworks/wifi-best`를 붙여 넣으세요. 새 버전이 나오면 알려 주고 바로 설치해 줍니다.
+  폰에 Obtainium이 있으면 이 주소를 눌러도 됩니다: `obtainium://add/https://github.com/Farerworks/wifi-best`
+- **F-Droid**: 신청 준비 중입니다.
+
+Download the APK from the [latest release](https://github.com/Farerworks/wifi-best/releases/latest), or add
+`https://github.com/Farerworks/wifi-best` to [Obtainium](https://github.com/ImranR98/Obtainium) to get updates automatically.
+
 ## 스크린샷 / Screenshots
 
 예시 데이터(가상의 카페)로 그린 화면입니다. `./gradlew :app:recordRoborazziDebug`로 다시 만들 수 있습니다.
@@ -151,8 +163,9 @@ docs/           SCAN_THROTTLING.md: 안드로이드 스캔 제한과 대응 방�
 - 구글 전용 SDK나 비자유 라이브러리를 쓰지 않습니다 (AndroidX, Kotlin, Room만 사용).
 - APK의 의존성 메타데이터 블록을 넣지 않도록 설정했습니다 (`dependenciesInfo`).
 - 속도 측정이 제3자 서비스(Cloudflare)에 기본으로 연결되므로 F-Droid에서
-  `NonFreeNet` 안티피처 표시가 붙을 수 있습니다.
-- 메타데이터(설명, 스크린샷)는 `fastlane/metadata/android/` 아래에 추가할 예정입니다.
+  `NonFreeNet` 안티피처 표시를 미리 밝혀 둡니다.
+- 메타데이터(설명, 스크린샷)는 `fastlane/metadata/android/` 아래에 있습니다 (한국어, 영어).
+- F-Droid용 빌드 설정 초안과 신청 순서: [docs/launch/fdroid/](docs/launch/fdroid/)
 
 ## License
 

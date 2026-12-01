@@ -19,6 +19,7 @@
 
 | 결정 | 이유 | 자세히 |
 |---|---|---|
+| **IzzyOnDroid는 건너뛰고 F-Droid로 가요.** 깃허브 출시에는 Obtainium(깃허브에서 바로 받아 자동 업데이트하는 앱) 설치 안내를 붙였어요. F-Droid 설정 파일 초안을 저장소에 두고, 신청은 사용자가 GitLab에서 직접 해요 | IzzyOnDroid 등록 규칙의 인공지능 정책이 "생성형 인공지능으로 전부 또는 일부 만든 앱"을 받지 않고, 숨기면 거절 처리한다고 해요. 베스티파이 코드는 인공지능과 함께 짰고 커밋에도 그렇게 적혀 있어요. F-Droid 등록 규칙에는 그런 조항이 없어요 (둘 다 2026-12-02 확인). 사용자 선택(가) | [launch/fdroid/](launch/fdroid/) |
 | **깃허브 저장소와 개인정보 안내를 공개**했어요. 그 전에 처음 이틀 동안의 커밋 24개에 남아 있던 개인 이름과 메일을 스튜디오 이름(farryoon @ Farerworks Studio)으로 바꾸고, 옛 버전 표시 7개를 덮어 올렸어요. 바꾸기 전 전체 기록은 저장소 밖에 묶음 파일로 보관했어요 | 사용자 허락(2026-12-02). 오픈소스라고 알리려면 공개돼 있어야 하고, 앱 장터에 낼 개인정보처리방침 주소가 필요해요. 공개 전 점검에서 비밀번호·서명 열쇠는 한 번도 올라간 적이 없었어요 | [privacy.md](privacy.md) |
 
 ## 2026-12-01
@@ -54,7 +55,7 @@
 | 앱 아이콘은 **C1 "자리 핀 + 와이파이"**: 코발트 바탕에 흰 지도 핀, 핀 머리 안에 와이파이 모양. 점수 링은 앱 안에서만 써요 | "내 자리에서 잡히는 최고의 와이파이"라는 앱의 뜻이 아이콘 하나로 바로 보여요 | [design/DIRECTION.md](design/DIRECTION.md) 7장, [design/icon-concept-c.html](design/icon-concept-c.html) |
 | 홍보는 **스튜디오 계정 하나**(Farerworks Studio)로 해요. 앱 전용 계정은 나중에 사용자가 많아지면 만들어요 | 과정을 보여 주는 홍보는 사람(스튜디오)을 따라오는 방식이라, 계정 하나에 모으는 게 유리해요. 앞으로 만들 앱들도 같은 계정에서 보여 줄 수 있어요 | [launch/PROMO.md](launch/PROMO.md) |
 | 문구 고치기 5가지(dBm·AP 숫자 빼기, 스캔 제한 설명, 문제 문구에 할 일 붙이기, "항상 허용" 안내, 개인정보 문장 통일)는 **디자인 적용 때 같이** 해요 | 같은 화면을 두 번 고치지 않고 한 번에 끝내려고요 | [references/COPY_AND_PERMISSIONS.md](references/COPY_AND_PERMISSIONS.md) 7장 |
-| 출시 순서는 **오픈소스 스토어 먼저**: IzzyOnDroid → F-Droid, 구글 플레이는 나중에 | 빨리 "써 볼 수 있는 링크"를 만들어서 GeekNews, 디스콰이엇에 소개하기 위해서예요 | [references/STORE_AND_LAUNCH.md](references/STORE_AND_LAUNCH.md) 7장 |
+| 출시 순서는 **오픈소스 스토어 먼저**: IzzyOnDroid → F-Droid, 구글 플레이는 나중에 (2026-12-02: IzzyOnDroid는 빠졌어요) | 빨리 "써 볼 수 있는 링크"를 만들어서 GeekNews, 디스콰이엇에 소개하기 위해서예요 | [references/STORE_AND_LAUNCH.md](references/STORE_AND_LAUNCH.md) 7장 |
 | 스크린샷은 9:16 비율로 다시 찍고, `featureGraphic.png`(1024×500)를 새로 만들어요 | 플레이 규격에 맞춰 두면 F-Droid에서도 그대로 써요 | [references/STORE_AND_LAUNCH.md](references/STORE_AND_LAUNCH.md) 8장 |
 | 다음에 넣을 기능 4가지: 업로드 속도와 응답 속도, 홈 화면 위젯, 기록 화면(+파일로 내보내기), 수상한 와이파이 경고. Wi-Fi 6/7 표시는 나중에 | 경쟁 앱 12개를 비교해 보니 우리에게 빠진 것 중 가장 쓸모 있는 것들이에요 | [references/FEATURES.md](references/FEATURES.md) 3·6장 |
 | 홍보 계정은 인스타그램을 먼저 만들고, 스레드는 그 계정으로 가입해요 | 스레드는 인스타 계정으로 가입하고 아이디도 같아져요 | [launch/PROMO.md](launch/PROMO.md) |
