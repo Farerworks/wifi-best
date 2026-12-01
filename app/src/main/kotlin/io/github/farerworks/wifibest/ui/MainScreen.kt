@@ -132,6 +132,9 @@ fun MainScreen(
             modifier = Modifier.weight(1f),
         ) {
             gapItem { ScanStatus(state) }
+            if (result != null && state.wifiEnabled && state.locationEnabled) {
+                gapItem(key = "connected") { ConnectedStrip(connected) { connected?.let { selectedKey = it.group.key } } }
+            }
             if (state.canNameSeat) {
                 gapItem { SeatChip(
                         state.currentSeat?.name,
@@ -206,6 +209,7 @@ fun MainScreen(
                             betterCandidateHint = network.group.isConnected && result.betterCandidateExists,
                             onClick = { selectedKey = network.group.key },
                             stability = stabilityNote(network, state),
+                            onSwitch = actions::openWifiPanel,
                             modifier = Modifier
                                 .animateItem()
                                 .clip(rowShape)

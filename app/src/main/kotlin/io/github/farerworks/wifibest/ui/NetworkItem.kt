@@ -1,6 +1,8 @@
 package io.github.farerworks.wifibest.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -59,6 +61,8 @@ fun NetworkRow(
     /** Stability status, shown for the connected network. */
     stability: Note? = null,
     modifier: Modifier = Modifier,
+    /** Opens the Wi-Fi panel; shown as a small "바꾸기" under the score of a network you are not on. */
+    onSwitch: (() -> Unit)? = null,
 ) {
     val c = LocalWbColors.current
     val group = network.group
@@ -116,7 +120,60 @@ fun NetworkRow(
             }
         }
         Spacer(Modifier.width(12.dp))
-        ScoreText(network.score)
+        Column(horizontalAlignment = Alignment.End) {
+            ScoreText(network.score)
+            // Never offered for a possible fake.
+            if (onSwitch != null && !group.isConnected && !group.lookalike) {
+                Text(
+                    stringResource(R.string.switch_short),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = c.accentText,
+                    modifier = Modifier
+                        .padding(top = 4.dp)
+                        .clip(androidx.compose.foundation.shape.CircleShape)
+                        .background(c.accentSoft)
+                        .clickable(onClick = onSwitch)
+                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                )
+            }
+        }
+    }
+}
+
+/**
+ * "지금 연결된 와이파이" with its name and score at the top of the list; tap for its details.
+ * Says so plainly when the phone is on no Wi-Fi.
+ */
+@Composable
+fun ConnectedStrip(connected: ScoredNetwork?, onOpen: () -> Unit) {
+    val c = LocalWbColors.current
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.large)
+            .background(c.card)
+            .clickable(enabled = connected != null, onClick = onOpen)
+            .padding(horizontal = 20.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        LineIcon(WifiIcon, tint = if (connected != null) c.accentText else c.textTertiary, size = 22.dp)
+        Spacer(Modifier.width(14.dp))
+        if (connected == null) {
+            Text(stringResource(R.string.not_connected), style = MaterialTheme.typography.bodyMedium, color = c.textSecondary)
+        } else {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.connected_now_label), style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
+                Text(
+                    networkName(connected.group),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = c.textPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Spacer(Modifier.width(12.dp))
+            ScoreText(connected.score)
+        }
     }
 }
 

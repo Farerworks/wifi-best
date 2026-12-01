@@ -330,4 +330,7 @@
     <string name="bad_short">Your current Wi-Fi is struggling</string>
     <string name="compare_data_short">Vs mobile data</string>
     <string name="comparing_short">Comparing…</string>
+    <string name="switch_short">Switch</string>
+    <string name="connected_now_label">Connected now</string>
+    <string name="not_connected">Not connected to any Wi-Fi</string>
 </resources>
