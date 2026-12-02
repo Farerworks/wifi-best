@@ -134,17 +134,12 @@ class MainActivity : ComponentActivity(), MainActions, AboutActions {
                             AppTab.TOOLS -> ToolsScreen(
                                 state,
                                 compare = {
-                                    val connected = state.result?.connected
-                                    if (connected == null) {
-                                        Text(stringResource(R.string.tools_not_connected))
-                                    } else {
-                                        io.github.farerworks.wifibest.ui.DataComparePage(
-                                            connected,
-                                            state,
-                                            onCompare = viewModel::compareWithData,
-                                            onOpenWifiSettings = ::openWifiSettings,
-                                        )
-                                    }
+                                    io.github.farerworks.wifibest.ui.DataComparePage(
+                                        state.result?.connected,
+                                        state,
+                                        carrier = carrierName(),
+                                        actions = compareActions,
+                                    )
                                 },
                             ) {
                                 val connected = state.result?.connected
@@ -264,6 +259,27 @@ class MainActivity : ComponentActivity(), MainActions, AboutActions {
     }
 
     override fun openWifiSettings() = startActivity(Intent(Settings.ACTION_WIFI_SETTINGS))
+
+    /** Android's internet panel (Wi-Fi and mobile data switches together), or [fallback] before Android 10. */
+    private fun openInternetPanel(fallback: String) {
+        val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) Intent(Settings.Panel.ACTION_INTERNET_CONNECTIVITY) else Intent(fallback)
+        runCatching { startActivity(intent) }.onFailure { startActivity(Intent(Settings.ACTION_WIRELESS_SETTINGS)) }
+    }
+
+    /** The mobile network's name as the phone reports it ("SKT"), or null when unknown. */
+    private fun carrierName(): String? =
+        runCatching { getSystemService(android.telephony.TelephonyManager::class.java)?.networkOperatorName }.getOrNull()?.takeIf { it.isNotBlank() }
+
+    private val compareActions = object : io.github.farerworks.wifibest.ui.CompareActions {
+        override fun compare(network: io.github.farerworks.wifibest.scoring.ScoredNetwork) = viewModel.compareWithData(network)
+        override fun stop() = viewModel.stopCompare()
+        override fun recheck() = viewModel.checkDataAvailability()
+        override fun useData() = openInternetPanel(Settings.ACTION_WIFI_SETTINGS)
+        override fun turnOnData() = openInternetPanel(Settings.ACTION_DATA_ROAMING_SETTINGS)
+        override fun openAirplaneSettings() = startActivity(Intent(Settings.ACTION_AIRPLANE_MODE_SETTINGS))
+        override fun connectWifi() = openWifiPanel()
+        override fun openWifiSettings() = this@MainActivity.openWifiSettings()
+    }
 
     override fun scan() = viewModel.requestScan()
 

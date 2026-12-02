@@ -2,12 +2,10 @@ package io.github.farerworks.wifibest.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -16,13 +14,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.farerworks.wifibest.MainUiState
 import io.github.farerworks.wifibest.R
-import io.github.farerworks.wifibest.measure.CompareStep
-import io.github.farerworks.wifibest.measure.DataComparison
-import io.github.farerworks.wifibest.measure.DataVerdict
-import io.github.farerworks.wifibest.measure.MeasurementText
-import io.github.farerworks.wifibest.measure.SpeedResult
 import io.github.farerworks.wifibest.scoring.InternetStatus
-import io.github.farerworks.wifibest.scoring.ScoredNetwork
 import io.github.farerworks.wifibest.scoring.ScoringResult
 import io.github.farerworks.wifibest.ui.theme.LocalWbColors
 import kotlin.math.roundToInt
@@ -64,120 +56,6 @@ fun BadConnectionNotice(reason: String, connectedName: String, hasBetter: Boolea
             Spacer(Modifier.height(8.dp))
         }
         SecondaryButton(stringResource(R.string.compare_data_button), onCompare)
-    }
-}
-
-/** Detail-sheet block: test Wi-Fi against mobile data, then show the verdict and what to do. */
-@Composable
-fun DataCompareResults(
-    network: ScoredNetwork,
-    state: MainUiState,
-    onOpenWifiSettings: () -> Unit,
-) {
-    val result = state.dataComparison?.takeIf { it.first == network.group.key }?.second ?: return
-    Column {
-        DataCompareResult(result)
-        if (result.verdict == DataVerdict.DATA_BETTER) {
-            Spacer(Modifier.height(12.dp))
-            AvoidGuide(networkName(network.group), onOpenWifiSettings)
-        }
-        Spacer(Modifier.height(12.dp))
-    }
-}
-
-@Composable
-private fun DataCompareResult(r: DataComparison) {
-    val c = LocalWbColors.current
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .background(c.page, MaterialTheme.shapes.medium)
-            .padding(16.dp),
-    ) {
-        Row {
-            Side(stringResource(R.string.side_wifi), r.wifi, Modifier.weight(1f))
-            Spacer(Modifier.width(12.dp))
-            Side(stringResource(R.string.side_data), r.data, Modifier.weight(1f))
-        }
-        Spacer(Modifier.height(10.dp))
-        val times = r.timesFaster?.let { String.format(java.util.Locale.ROOT, "%.1f", it) }
-        val (text, color) = when (r.verdict) {
-            DataVerdict.DATA_BETTER ->
-                (times?.let { stringResource(R.string.verdict_data_times, it) } ?: stringResource(R.string.verdict_data)) to c.poor
-            DataVerdict.WIFI_BETTER ->
-                (times?.let { stringResource(R.string.verdict_wifi_times, it) } ?: stringResource(R.string.verdict_wifi)) to c.good
-            DataVerdict.SIMILAR -> stringResource(R.string.verdict_similar) to c.textPrimary
-            DataVerdict.NO_DATA -> stringResource(R.string.verdict_no_data) to c.textSecondary
-            DataVerdict.BOTH_FAILED -> stringResource(R.string.verdict_both_failed) to c.poor
-        }
-        Text(text, style = MaterialTheme.typography.titleMedium, color = color)
-    }
-}
-
-@Composable
-private fun Side(label: String, r: SpeedResult?, modifier: Modifier) {
-    val c = LocalWbColors.current
-    Column(modifier) {
-        Text(label, style = MaterialTheme.typography.bodySmall, color = c.textSecondary)
-        val mbps = r?.downloadMbps
-        Row(verticalAlignment = androidx.compose.ui.Alignment.Bottom) {
-            Text(
-                mbps?.let { MeasurementText.mbps(it) } ?: "-",
-                style = MaterialTheme.typography.headlineSmall,
-                color = c.textPrimary,
-            )
-            Text(" Mbps", style = MaterialTheme.typography.bodySmall, color = c.textSecondary, modifier = Modifier.padding(bottom = 4.dp))
-        }
-        Text(
-            r?.uploadMbps?.let { stringResource(R.string.history_up, MeasurementText.mbps(it) + " Mbps") } ?: stringResource(R.string.compare_up_unknown),
-            style = MaterialTheme.typography.bodySmall,
-            color = c.textSecondary,
-        )
-        Text(
-            r?.pingMs?.let { stringResource(R.string.latency_short, it) } ?: stringResource(R.string.measure_unknown),
-            style = MaterialTheme.typography.bodySmall,
-            color = c.textTertiary,
-        )
-    }
-}
-
-/**
- * The tools tab's own comparison page: one button, a progress line naming the network being
- * tested, and the two results side by side with a one-line verdict.
- */
-@Composable
-fun DataComparePage(
-    network: ScoredNetwork,
-    state: MainUiState,
-    onCompare: (ScoredNetwork) -> Unit,
-    onOpenWifiSettings: () -> Unit,
-) {
-    val c = LocalWbColors.current
-    Column {
-        Text(stringResource(R.string.compare_page_intro, networkName(network.group)), style = MaterialTheme.typography.bodyMedium, color = c.textPrimary)
-        Spacer(Modifier.height(12.dp))
-        DataCompareResults(network, state, onOpenWifiSettings)
-        PrimaryButton(
-            stringResource(if (state.comparingWithData) R.string.comparing_short else R.string.compare_data_button),
-            onClick = { onCompare(network) },
-            enabled = !state.comparingWithData,
-        )
-        Text(stringResource(R.string.tool_data_sub), style = MaterialTheme.typography.bodySmall, color = c.textTertiary, modifier = Modifier.padding(top = 4.dp))
-        if (state.comparingWithData) {
-            androidx.compose.material3.LinearProgressIndicator(
-                color = c.accent,
-                trackColor = c.track,
-                modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-            )
-            state.compareStep?.let { step ->
-                Text(
-                    stringResource(if (step == CompareStep.WIFI) R.string.comparing_wifi else R.string.comparing_data),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = c.textSecondary,
-                    modifier = Modifier.padding(top = 4.dp),
-                )
-            }
-        }
     }
 }
 

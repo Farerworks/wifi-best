@@ -10,9 +10,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -318,7 +322,13 @@ private fun meterWord(rssi: Int) = when {
 
 /** The tools tab: four tools as cards; each opens its own page with a back button. */
 @Composable
-fun ToolsScreen(state: MainUiState, compare: @Composable () -> Unit = {}, measure: @Composable () -> Unit) {
+fun ToolsScreen(
+    state: MainUiState,
+    compare: @Composable () -> Unit = {},
+    // Tablets and phones without a SIM cannot compare, so the card is hidden there.
+    hasMobileData: Boolean = io.github.farerworks.wifibest.measure.DataComparer.hasMobileData(androidx.compose.ui.platform.LocalContext.current),
+    measure: @Composable () -> Unit,
+) {
     val c = LocalWbColors.current
     var tool by rememberSaveable { mutableStateOf<String?>(null) }
     if (tool != null) BackHandler { tool = null }
@@ -351,7 +361,7 @@ fun ToolsScreen(state: MainUiState, compare: @Composable () -> Unit = {}, measur
         ) {
             when (tool) {
                 "measure" -> WbCard { measure() }
-                "data" -> WbCard { compare() }
+                "data" -> compare()
                 "seat" -> {
                     // Walking around with the phone: keep the screen on while this page is open.
                     val view = androidx.compose.ui.platform.LocalView.current
@@ -375,17 +385,49 @@ fun ToolsScreen(state: MainUiState, compare: @Composable () -> Unit = {}, measur
                     connected?.let { io.github.farerworks.wifibest.ui.lastMeasurementText(state.lastMeasurements[it.group.key]) }?.let {
                         Text(it, style = MaterialTheme.typography.bodySmall, color = c.textTertiary, modifier = Modifier.padding(start = 4.dp))
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    // The showcase tool on top, full width; hidden on devices without mobile data.
+                    if (hasMobileData) {
+                        CompareToolCard(io.github.farerworks.wifibest.ui.compareCardLine(state)) { tool = "data" }
+                    }
+                    Row(Modifier.height(androidx.compose.foundation.layout.IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         ToolCard(io.github.farerworks.wifibest.ui.GaugeIcon, stringResource(R.string.tool_measure), stringResource(R.string.tool_measure_sub), Modifier.weight(1f)) { tool = "measure" }
-                        ToolCard(io.github.farerworks.wifibest.ui.UpDownIcon, stringResource(R.string.tool_data), stringResource(R.string.tool_data_sub), Modifier.weight(1f)) { tool = "data" }
+                        ToolCard(io.github.farerworks.wifibest.ui.PinIcon, stringResource(R.string.seat_finder_title), stringResource(R.string.tool_seat_sub), Modifier.weight(1f)) { tool = "seat" }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        ToolCard(io.github.farerworks.wifibest.ui.PinIcon, stringResource(R.string.seat_finder_title), stringResource(R.string.tool_seat_sub), Modifier.weight(1f)) { tool = "seat" }
                         ToolCard(io.github.farerworks.wifibest.ui.BarsIcon, stringResource(R.string.channel_graph_title), stringResource(R.string.tool_channel_sub), Modifier.weight(1f)) { tool = "channel" }
+                        Spacer(Modifier.weight(1f))
                     }
                 }
             }
         }
+    }
+}
+
+/** The comparison as one wide card: icon, title, and the last result or the question. */
+@Composable
+private fun CompareToolCard(line: String, onClick: () -> Unit) {
+    val c = LocalWbColors.current
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .height(120.dp)
+            .clip(MaterialTheme.shapes.large)
+            .background(c.card)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 20.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            Modifier.size(48.dp).clip(androidx.compose.foundation.shape.CircleShape).background(c.accentSoft),
+            contentAlignment = Alignment.Center,
+        ) { io.github.farerworks.wifibest.ui.LineIcon(io.github.farerworks.wifibest.ui.UpDownIcon, tint = c.accentText, size = 26.dp) }
+        Spacer(Modifier.width(16.dp))
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.tool_data), style = MaterialTheme.typography.titleMedium, color = c.textPrimary)
+            Spacer(Modifier.height(2.dp))
+            Text(line, style = MaterialTheme.typography.bodySmall, color = c.textSecondary, maxLines = 2)
+        }
+        io.github.farerworks.wifibest.ui.LineIcon(androidx.compose.material.icons.Icons.AutoMirrored.Rounded.KeyboardArrowRight, tint = c.textTertiary)
     }
 }
 
@@ -398,21 +440,25 @@ private fun ToolCard(
     onClick: () -> Unit,
 ) {
     val c = LocalWbColors.current
+    // At least 120 high, taller when large text needs it, so the second line is never cut.
     Column(
         modifier
-            .height(120.dp)
+            .fillMaxHeight()
+            .heightIn(min = 120.dp)
             .clip(MaterialTheme.shapes.large)
             .background(c.card)
             .clickable(onClick = onClick)
             .padding(16.dp),
+        verticalArrangement = Arrangement.SpaceBetween,
     ) {
         Box(
             Modifier.size(40.dp).clip(MaterialTheme.shapes.medium).background(c.accentSoft),
             contentAlignment = Alignment.Center,
         ) { io.github.farerworks.wifibest.ui.LineIcon(icon, tint = c.accentText, size = 22.dp) }
-        Spacer(Modifier.height(16.dp))
-        Spacer(Modifier.weight(1f))
-        Text(title, style = MaterialTheme.typography.titleSmall, color = c.textPrimary)
-        Text(sub, style = MaterialTheme.typography.bodySmall, color = c.textTertiary)
+        Column {
+            Spacer(Modifier.height(12.dp))
+            Text(title, style = MaterialTheme.typography.titleSmall, color = c.textPrimary)
+            Text(sub, style = MaterialTheme.typography.bodySmall, color = c.textTertiary)
+        }
     }
 }

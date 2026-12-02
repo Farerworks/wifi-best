@@ -40,6 +40,21 @@ data class DataComparison(val wifi: SpeedResult, val data: SpeedResult?, val ver
 /** Which network the comparison is testing right now, for the progress line. */
 enum class CompareStep { WIFI, DATA }
 
+/** Where a running comparison is: the network being tested, Wi-Fi's result once done, and the speed so far. */
+data class CompareProgress(val step: CompareStep, val wifi: SpeedResult? = null, val liveMbps: Double? = null)
+
+/** Whether mobile data can be compared at all, checked before the user starts. */
+enum class DataAvailability {
+    AVAILABLE,
+
+    /** Mobile data is turned off or has no signal. */
+    OFF,
+    AIRPLANE,
+
+    /** No SIM, or a device without mobile data (tablet). */
+    NONE,
+}
+
 /**
  * Decides between Wi-Fi and mobile data by download speed. One is better when it is at least
  * [MARGIN] times faster; a network whose download failed loses to one that worked.
@@ -68,36 +83,56 @@ object DataVerdictRule {
  * while Wi-Fi is connected by requesting a cellular network; that request is released right after.
  * Runs only when the user asks, and uses at most 8 MB of mobile data (5 MB down, 3 MB up).
  */
-class DataComparer(context: Context, private val tester: SpeedTester) {
+class DataComparer(private val context: Context, private val tester: SpeedTester) {
     private val connectivity = context.getSystemService(ConnectivityManager::class.java)
 
-    suspend fun run(onStep: (CompareStep) -> Unit = {}): DataComparison {
-        onStep(CompareStep.WIFI)
+    suspend fun run(onProgress: (CompareProgress) -> Unit = {}): DataComparison {
+        onProgress(CompareProgress(CompareStep.WIFI))
         val wifiNet = tester.wifiNetwork()
-        val wifi = if (wifiNet != null) measureOn(wifiNet) else SpeedResult(null, null)
-        onStep(CompareStep.DATA)
-        val data = withCellular { net -> measureOn(net) }
+        val wifi = if (wifiNet != null) {
+            measureOn(wifiNet) { onProgress(CompareProgress(CompareStep.WIFI, liveMbps = it)) }
+        } else {
+            SpeedResult(null, null)
+        }
+        onProgress(CompareProgress(CompareStep.DATA, wifi))
+        val data = withCellular(CELLULAR_WAIT_MS) { net ->
+            measureOn(net) { onProgress(CompareProgress(CompareStep.DATA, wifi, it)) }
+        }
         return DataComparison(wifi, data, DataVerdictRule.decide(wifi, data))
     }
 
+    /**
+     * Whether mobile data is usable right now, so the page can say so before the user taps.
+     * Asks for the mobile network for up to 3 seconds and lets it go at once; nothing is downloaded.
+     */
+    suspend fun availability(): DataAvailability {
+        if (!hasMobileData(context)) return DataAvailability.NONE
+        val airplane = android.provider.Settings.Global.getInt(context.contentResolver, android.provider.Settings.Global.AIRPLANE_MODE_ON, 0) != 0
+        if (airplane) return DataAvailability.AIRPLANE
+        val telephony = context.getSystemService(android.telephony.TelephonyManager::class.java)
+        if (telephony?.simState == android.telephony.TelephonyManager.SIM_STATE_ABSENT) return DataAvailability.NONE
+        return if (withCellular(CHECK_WAIT_MS) { true } == true) DataAvailability.AVAILABLE else DataAvailability.OFF
+    }
+
     /** The same short test on either network: latency, then up to 5 MB down and 3 MB up. */
-    private suspend fun measureOn(network: Network) = tester.measure(
+    private suspend fun measureOn(network: Network, onMbps: (Double) -> Unit) = tester.measure(
         network,
         SpeedTestConfig.COMPARE_DOWNLOAD_URL,
         SpeedTestConfig.COMPARE_MAX_MS,
         SpeedTestConfig.COMPARE_MAX_UPLOAD_BYTES,
         SpeedTestConfig.COMPARE_MAX_UPLOAD_MS,
+        onMbps,
     )
 
-    /** Runs [block] on a mobile data network, or returns null if none comes up within 8 seconds. */
-    private suspend fun <T> withCellular(block: suspend (Network) -> T): T? {
+    /** Runs [block] on a mobile data network, or returns null if none comes up within [waitMs]. */
+    private suspend fun <T> withCellular(waitMs: Long, block: suspend (Network) -> T): T? {
         val request = NetworkRequest.Builder()
             .addTransportType(NetworkCapabilities.TRANSPORT_CELLULAR)
             .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
             .build()
         var callback: ConnectivityManager.NetworkCallback? = null
         try {
-            val network = withTimeoutOrNull(CELLULAR_WAIT_MS) {
+            val network = withTimeoutOrNull(waitMs) {
                 suspendCancellableCoroutine<Network?> { cont ->
                     val cb = object : ConnectivityManager.NetworkCallback() {
                         override fun onAvailable(network: Network) {
@@ -120,5 +155,10 @@ class DataComparer(context: Context, private val tester: SpeedTester) {
 
     companion object {
         private const val CELLULAR_WAIT_MS = 8_000L
+        private const val CHECK_WAIT_MS = 3_000L
+
+        /** False on tablets and other devices without mobile data, where the comparison is hidden. */
+        fun hasMobileData(context: Context): Boolean =
+            context.packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_TELEPHONY)
     }
 }

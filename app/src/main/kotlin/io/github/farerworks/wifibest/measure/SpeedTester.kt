@@ -113,9 +113,10 @@ class SpeedTester(context: Context) {
         maxMs: Long,
         uploadBytes: Long = 0,
         uploadMs: Long = 0,
+        onDownloadMbps: (Double) -> Unit = {},
     ): SpeedResult = withContext(Dispatchers.IO) {
         val ping = runCatching { latency(network) }.getOrNull()
-        val download = runCatching { download(network, downloadUrl, maxMs) }.getOrNull()
+        val download = runCatching { download(network, downloadUrl, maxMs, onDownloadMbps) }.getOrNull()
         val upload = if (uploadBytes > 0) runCatching { upload(network, uploadBytes, uploadMs) }.getOrNull() else null
         SpeedResult(download, ping, upload)
     }
@@ -140,19 +141,28 @@ class SpeedTester(context: Context) {
         }
     }
 
-    /** Downloads for up to [maxMs] and returns megabits per second. */
-    private fun download(network: Network, url: String, maxMs: Long): Double {
+    /**
+     * Downloads for up to [maxMs] and returns megabits per second. [onMbps] gets the speed so far
+     * about five times a second, for a number that climbs while the test runs.
+     */
+    private fun download(network: Network, url: String, maxMs: Long, onMbps: (Double) -> Unit = {}): Double {
         val conn = open(network, URL(url))
         try {
             conn.inputStream.use { input ->
                 val buffer = ByteArray(64 * 1024)
                 val start = SystemClock.elapsedRealtime()
                 var bytes = 0L
+                var lastReport = start
                 while (true) {
                     val n = input.read(buffer)
                     if (n < 0) break
                     bytes += n
-                    if (SystemClock.elapsedRealtime() - start >= maxMs) break
+                    val now = SystemClock.elapsedRealtime()
+                    if (now - lastReport >= 200) {
+                        lastReport = now
+                        onMbps(bytes * 8 / ((now - start).coerceAtLeast(1) / 1000.0) / 1_000_000)
+                    }
+                    if (now - start >= maxMs) break
                 }
                 val seconds = (SystemClock.elapsedRealtime() - start).coerceAtLeast(1) / 1000.0
                 if (bytes == 0L) throw IOException("No data received")

@@ -65,10 +65,16 @@ data class MainUiState(
     /** Stability of the connected Wi-Fi so far; [StabilityStats.isReliable] is false for the first 30 s. */
     val stability: StabilityStats? = null,
     val comparingWithData: Boolean = false,
-    /** Which network the comparison is testing now, while [comparingWithData]. */
-    val compareStep: io.github.farerworks.wifibest.measure.CompareStep? = null,
+    /** Where the running comparison is (network, Wi-Fi result so far, live speed), while [comparingWithData]. */
+    val compareProgress: io.github.farerworks.wifibest.measure.CompareProgress? = null,
+    /** When the running comparison started (elapsed realtime), for the time left. */
+    val compareStartedAt: Long? = null,
     /** Wi-Fi vs mobile data result for the network with this key. */
     val dataComparison: Pair<String, DataComparison>? = null,
+    /** When [dataComparison] was measured (wall clock). */
+    val dataComparedAt: Long? = null,
+    /** Whether mobile data can be compared right now; null while checking. */
+    val dataAvailability: io.github.farerworks.wifibest.measure.DataAvailability? = null,
     /** Background alerts are on and have every permission they need. */
     val notifyEnabled: Boolean = false,
     /** The user tried to turn alerts on but a permission was refused. */
@@ -97,6 +103,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val speedTester = SpeedTester(app)
     private val monitor = ConnectionMonitor(app)
     private val dataComparer = DataComparer(app, speedTester)
+    private var compareJob: kotlinx.coroutines.Job? = null
 
     private val _state = MutableStateFlow(MainUiState())
     val state: StateFlow<MainUiState> = _state.asStateFlow()
@@ -343,10 +350,38 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     /** Tests the connected Wi-Fi against mobile data. Only on the user's request: it uses mobile data. */
     fun compareWithData(network: ScoredNetwork) {
         if (!network.group.isConnected || _state.value.comparingWithData) return
-        _state.update { it.copy(comparingWithData = true, dataComparison = null) }
+        _state.update {
+            it.copy(
+                comparingWithData = true,
+                dataComparison = null,
+                compareProgress = null,
+                compareStartedAt = android.os.SystemClock.elapsedRealtime(),
+            )
+        }
+        compareJob = viewModelScope.launch {
+            try {
+                val result = dataComparer.run { p -> _state.update { it.copy(compareProgress = p) } }
+                _state.update {
+                    it.copy(dataComparison = network.group.key to result, dataComparedAt = System.currentTimeMillis())
+                }
+            } finally {
+                _state.update { it.copy(comparingWithData = false, compareProgress = null, compareStartedAt = null) }
+            }
+        }
+    }
+
+    /** Stops a running comparison; nothing is kept. */
+    fun stopCompare() {
+        compareJob?.cancel()
+        compareJob = null
+    }
+
+    /** Checks, without downloading anything, whether mobile data can be compared right now. */
+    fun checkDataAvailability() {
+        if (_state.value.comparingWithData) return
         viewModelScope.launch {
-            val result = dataComparer.run { step -> _state.update { it.copy(compareStep = step) } }
-            _state.update { it.copy(comparingWithData = false, compareStep = null, dataComparison = network.group.key to result) }
+            val a = dataComparer.availability()
+            _state.update { it.copy(dataAvailability = a) }
         }
     }
 

@@ -90,7 +90,7 @@ class ScreenshotTest {
             when (t) {
                 io.github.farerworks.wifibest.ui.AppTab.NOW -> MainScreen(state = state, actions = noActions, permissionDenied = false)
                 io.github.farerworks.wifibest.ui.AppTab.HISTORY -> io.github.farerworks.wifibest.ui.HistoryScreen(state, onExport = {}, onMeasure = {})
-                io.github.farerworks.wifibest.ui.AppTab.TOOLS -> io.github.farerworks.wifibest.advanced.ToolsScreen(state) {}
+                io.github.farerworks.wifibest.ui.AppTab.TOOLS -> io.github.farerworks.wifibest.advanced.ToolsScreen(state, hasMobileData = true) {}
                 io.github.farerworks.wifibest.ui.AppTab.SETTINGS -> io.github.farerworks.wifibest.about.AboutScreen(state, noAbout, onBack = {}, asTab = true) {
                     io.github.farerworks.wifibest.ui.NotifyCard(false, false, {}, {})
                 }
