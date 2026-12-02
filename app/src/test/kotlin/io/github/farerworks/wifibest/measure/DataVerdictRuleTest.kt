@@ -22,4 +22,15 @@ class DataVerdictRuleTest {
     @Test fun `both failed`() = assertEquals(DataVerdict.BOTH_FAILED, decide(null, null))
 
     @Test fun `no mobile data`() = assertEquals(DataVerdict.NO_DATA, DataVerdictRule.decide(r(10.0), null))
+
+    private fun cmp(w: Double?, d: Double?) = DataComparison(r(w), r(d), DataVerdictRule.decide(r(w), r(d)))
+
+    @Test fun `times faster when data wins`() = assertEquals(8.0, cmp(5.0, 40.0).timesFaster!!, 0.001)
+
+    @Test fun `times faster when wifi wins`() = assertEquals(4.0, cmp(80.0, 20.0).timesFaster!!, 0.001)
+
+    @Test fun `no times when similar or one failed`() {
+        assertEquals(null, cmp(30.0, 40.0).timesFaster)
+        assertEquals(null, cmp(null, 3.0).timesFaster)
+    }
 }

@@ -22,7 +22,23 @@ enum class DataVerdict {
     BOTH_FAILED,
 }
 
-data class DataComparison(val wifi: SpeedResult, val data: SpeedResult?, val verdict: DataVerdict)
+data class DataComparison(val wifi: SpeedResult, val data: SpeedResult?, val verdict: DataVerdict) {
+    /** How many times faster the winner downloads, for "2.3x faster". Null unless one side clearly won. */
+    val timesFaster: Double?
+        get() {
+            val w = wifi.downloadMbps ?: return null
+            val d = data?.downloadMbps ?: return null
+            if (w <= 0 || d <= 0) return null
+            return when (verdict) {
+                DataVerdict.DATA_BETTER -> d / w
+                DataVerdict.WIFI_BETTER -> w / d
+                else -> null
+            }
+        }
+}
+
+/** Which network the comparison is testing right now, for the progress line. */
+enum class CompareStep { WIFI, DATA }
 
 /**
  * Decides between Wi-Fi and mobile data by download speed. One is better when it is at least
@@ -50,23 +66,28 @@ object DataVerdictRule {
  * Tests the connected Wi-Fi and mobile data one after the other with the same small download,
  * so the user can see whether this Wi-Fi is worth staying on. Android lets an app use mobile data
  * while Wi-Fi is connected by requesting a cellular network; that request is released right after.
- * Runs only when the user asks, and uses at most a few MB of mobile data.
+ * Runs only when the user asks, and uses at most 8 MB of mobile data (5 MB down, 3 MB up).
  */
 class DataComparer(context: Context, private val tester: SpeedTester) {
     private val connectivity = context.getSystemService(ConnectivityManager::class.java)
 
-    suspend fun run(): DataComparison {
+    suspend fun run(onStep: (CompareStep) -> Unit = {}): DataComparison {
+        onStep(CompareStep.WIFI)
         val wifiNet = tester.wifiNetwork()
-        val wifi = if (wifiNet != null) {
-            tester.measure(wifiNet, SpeedTestConfig.COMPARE_DOWNLOAD_URL, SpeedTestConfig.COMPARE_MAX_MS)
-        } else {
-            SpeedResult(null, null)
-        }
-        val data = withCellular { net ->
-            tester.measure(net, SpeedTestConfig.COMPARE_DOWNLOAD_URL, SpeedTestConfig.COMPARE_MAX_MS)
-        }
+        val wifi = if (wifiNet != null) measureOn(wifiNet) else SpeedResult(null, null)
+        onStep(CompareStep.DATA)
+        val data = withCellular { net -> measureOn(net) }
         return DataComparison(wifi, data, DataVerdictRule.decide(wifi, data))
     }
+
+    /** The same short test on either network: latency, then up to 5 MB down and 3 MB up. */
+    private suspend fun measureOn(network: Network) = tester.measure(
+        network,
+        SpeedTestConfig.COMPARE_DOWNLOAD_URL,
+        SpeedTestConfig.COMPARE_MAX_MS,
+        SpeedTestConfig.COMPARE_MAX_UPLOAD_BYTES,
+        SpeedTestConfig.COMPARE_MAX_UPLOAD_MS,
+    )
 
     /** Runs [block] on a mobile data network, or returns null if none comes up within 8 seconds. */
     private suspend fun <T> withCellular(block: suspend (Network) -> T): T? {

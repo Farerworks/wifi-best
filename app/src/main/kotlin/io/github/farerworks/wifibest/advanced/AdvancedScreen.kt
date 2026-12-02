@@ -318,7 +318,7 @@ private fun meterWord(rssi: Int) = when {
 
 /** The tools tab: four tools as cards; each opens its own page with a back button. */
 @Composable
-fun ToolsScreen(state: MainUiState, measure: @Composable () -> Unit) {
+fun ToolsScreen(state: MainUiState, compare: @Composable () -> Unit = {}, measure: @Composable () -> Unit) {
     val c = LocalWbColors.current
     var tool by rememberSaveable { mutableStateOf<String?>(null) }
     if (tool != null) BackHandler { tool = null }
@@ -331,6 +331,7 @@ fun ToolsScreen(state: MainUiState, measure: @Composable () -> Unit) {
     ) {
         val title = when (tool) {
             "measure" -> R.string.tool_measure
+            "data" -> R.string.tool_data
             "seat" -> R.string.seat_finder_title
             "channel" -> R.string.channel_graph_title
             else -> R.string.tab_tools
@@ -350,6 +351,7 @@ fun ToolsScreen(state: MainUiState, measure: @Composable () -> Unit) {
         ) {
             when (tool) {
                 "measure" -> WbCard { measure() }
+                "data" -> WbCard { compare() }
                 "seat" -> {
                     // Walking around with the phone: keep the screen on while this page is open.
                     val view = androidx.compose.ui.platform.LocalView.current
@@ -375,7 +377,7 @@ fun ToolsScreen(state: MainUiState, measure: @Composable () -> Unit) {
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         ToolCard(io.github.farerworks.wifibest.ui.GaugeIcon, stringResource(R.string.tool_measure), stringResource(R.string.tool_measure_sub), Modifier.weight(1f)) { tool = "measure" }
-                        ToolCard(io.github.farerworks.wifibest.ui.UpDownIcon, stringResource(R.string.tool_data), stringResource(R.string.tool_data_sub), Modifier.weight(1f)) { tool = "measure" }
+                        ToolCard(io.github.farerworks.wifibest.ui.UpDownIcon, stringResource(R.string.tool_data), stringResource(R.string.tool_data_sub), Modifier.weight(1f)) { tool = "data" }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         ToolCard(io.github.farerworks.wifibest.ui.PinIcon, stringResource(R.string.seat_finder_title), stringResource(R.string.tool_seat_sub), Modifier.weight(1f)) { tool = "seat" }

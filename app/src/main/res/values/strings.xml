@@ -117,6 +117,12 @@
     <string name="verdict_similar">둘이 비슷해요</string>
     <string name="verdict_no_data">모바일 데이터를 쓸 수 없어서 비교하지 못했어요 (꺼져 있거나 신호 없음)</string>
     <string name="verdict_both_failed">둘 다 인터넷에 연결되지 않았어요</string>
+    <string name="verdict_data_times">지금은 모바일 데이터가 %1$s배 빨라요</string>
+    <string name="verdict_wifi_times">와이파이가 %1$s배 빨라요. 그대로 쓰세요</string>
+    <string name="compare_up_unknown">보내기 -</string>
+    <string name="compare_page_intro">지금 붙은 와이파이(%1$s)와 모바일 데이터를 같은 조건으로 차례로 재서, 어느 쪽이 빠른지 알려 드려요.</string>
+    <string name="comparing_wifi">와이파이 재는 중… (1/2)</string>
+    <string name="comparing_data">모바일 데이터 재는 중… (2/2)</string>
     <string name="avoid_title">%1$s에 다시 자동으로 붙지 않게 하려면</string>
     <string name="avoid_steps">와이파이 설정에서 %1$s 옆 톱니바퀴를 누르고 “자동으로 다시 연결”을 끄세요. 앱이 대신 끌 수는 없어요.</string>
     <string name="open_wifi_settings_full">와이파이 설정 열기</string>
@@ -323,7 +329,7 @@
     <string name="tool_measure">속도 재기</string>
     <string name="tool_measure_sub">20초 · 최대 35MB</string>
     <string name="tool_data">모바일 데이터와 비교</string>
-    <string name="tool_data_sub">10초 · 최대 5MB</string>
+    <string name="tool_data_sub">20초 · 데이터 최대 8MB</string>
     <string name="tool_seat_sub">걸으며 신호 보기</string>
     <string name="tool_channel_sub">추천 채널 보기</string>
     <string name="tools_connected">지금 연결: %1$s (%2$s)</string>

@@ -131,7 +131,22 @@ class MainActivity : ComponentActivity(), MainActions, AboutActions {
                                 onExport = { exportLauncher.launch("bestifi-records.csv") },
                                 onMeasure = { current = AppTab.TOOLS },
                             )
-                            AppTab.TOOLS -> ToolsScreen(state) {
+                            AppTab.TOOLS -> ToolsScreen(
+                                state,
+                                compare = {
+                                    val connected = state.result?.connected
+                                    if (connected == null) {
+                                        Text(stringResource(R.string.tools_not_connected))
+                                    } else {
+                                        io.github.farerworks.wifibest.ui.DataComparePage(
+                                            connected,
+                                            state,
+                                            onCompare = viewModel::compareWithData,
+                                            onOpenWifiSettings = ::openWifiSettings,
+                                        )
+                                    }
+                                },
+                            ) {
                                 val connected = state.result?.connected
                                 if (connected == null) {
                                     Text(stringResource(R.string.tools_not_connected))

@@ -31,6 +31,10 @@ object SpeedTestConfig {
     const val COMPARE_DOWNLOAD_URL = "https://speed.cloudflare.com/__down?bytes=5000000"
     const val COMPARE_MAX_MS = 4_000L
 
+    /** Upload part of the comparison: at most 3 MB or 3 s per network. */
+    const val COMPARE_MAX_UPLOAD_BYTES = 3_000_000L
+    const val COMPARE_MAX_UPLOAD_MS = 3_000L
+
     /** Upload: random bytes sent to Cloudflare, which throws them away. At most 10 MB or 6 s. */
     const val UPLOAD_URL = "https://speed.cloudflare.com/__up"
     const val MAX_UPLOAD_BYTES = 10_000_000L
@@ -95,15 +99,25 @@ class SpeedTester(context: Context) {
         }
         val loadedPing = loaded.toList().sorted().takeIf { it.size >= 3 }?.let { it[it.size / 2].toInt() }
         onPhase(SpeedPhase.UPLOAD)
-        val upload = runCatching { upload(network) }.getOrNull()
+        val upload = runCatching { upload(network, SpeedTestConfig.MAX_UPLOAD_BYTES, SpeedTestConfig.MAX_UPLOAD_MS) }.getOrNull()
         SpeedResult(download, ping, upload, loadedPing)
     }
 
-    /** Latency and download over [network], downloading from [downloadUrl] for at most [maxMs]. */
-    suspend fun measure(network: Network, downloadUrl: String, maxMs: Long): SpeedResult = withContext(Dispatchers.IO) {
+    /**
+     * Latency, download and upload over [network]: downloads from [downloadUrl] for at most [maxMs],
+     * then uploads at most [uploadBytes] or for [uploadMs]. No upload when [uploadBytes] is 0.
+     */
+    suspend fun measure(
+        network: Network,
+        downloadUrl: String,
+        maxMs: Long,
+        uploadBytes: Long = 0,
+        uploadMs: Long = 0,
+    ): SpeedResult = withContext(Dispatchers.IO) {
         val ping = runCatching { latency(network) }.getOrNull()
         val download = runCatching { download(network, downloadUrl, maxMs) }.getOrNull()
-        SpeedResult(download, ping)
+        val upload = if (uploadBytes > 0) runCatching { upload(network, uploadBytes, uploadMs) }.getOrNull() else null
+        SpeedResult(download, ping, upload)
     }
 
     private fun latency(network: Network): Int {
@@ -149,8 +163,8 @@ class SpeedTester(context: Context) {
         }
     }
 
-    /** Sends random bytes for up to [SpeedTestConfig.MAX_UPLOAD_MS] and returns megabits per second. */
-    private fun upload(network: Network): Double {
+    /** Sends random bytes, at most [maxBytes] or for [maxMs], and returns megabits per second. */
+    private fun upload(network: Network, maxBytes: Long, maxMs: Long): Double {
         val conn = open(network, URL(SpeedTestConfig.UPLOAD_URL)).apply {
             requestMethod = "POST"
             doOutput = true
@@ -162,7 +176,7 @@ class SpeedTester(context: Context) {
             val start = SystemClock.elapsedRealtime()
             var bytes = 0L
             conn.outputStream.use { out ->
-                while (bytes < SpeedTestConfig.MAX_UPLOAD_BYTES && SystemClock.elapsedRealtime() - start < SpeedTestConfig.MAX_UPLOAD_MS) {
+                while (bytes < maxBytes && SystemClock.elapsedRealtime() - start < maxMs) {
                     out.write(buffer)
                     bytes += buffer.size
                 }

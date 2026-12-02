@@ -16,6 +16,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.farerworks.wifibest.MainUiState
 import io.github.farerworks.wifibest.R
+import io.github.farerworks.wifibest.measure.CompareStep
 import io.github.farerworks.wifibest.measure.DataComparison
 import io.github.farerworks.wifibest.measure.DataVerdict
 import io.github.farerworks.wifibest.measure.MeasurementText
@@ -99,14 +100,17 @@ private fun DataCompareResult(r: DataComparison) {
             Side(stringResource(R.string.side_data), r.data, Modifier.weight(1f))
         }
         Spacer(Modifier.height(10.dp))
+        val times = r.timesFaster?.let { String.format(java.util.Locale.ROOT, "%.1f", it) }
         val (text, color) = when (r.verdict) {
-            DataVerdict.DATA_BETTER -> stringResource(R.string.verdict_data) to c.poor
-            DataVerdict.WIFI_BETTER -> stringResource(R.string.verdict_wifi) to c.good
+            DataVerdict.DATA_BETTER ->
+                (times?.let { stringResource(R.string.verdict_data_times, it) } ?: stringResource(R.string.verdict_data)) to c.poor
+            DataVerdict.WIFI_BETTER ->
+                (times?.let { stringResource(R.string.verdict_wifi_times, it) } ?: stringResource(R.string.verdict_wifi)) to c.good
             DataVerdict.SIMILAR -> stringResource(R.string.verdict_similar) to c.textPrimary
             DataVerdict.NO_DATA -> stringResource(R.string.verdict_no_data) to c.textSecondary
             DataVerdict.BOTH_FAILED -> stringResource(R.string.verdict_both_failed) to c.poor
         }
-        Text(text, style = MaterialTheme.typography.titleSmall, color = color)
+        Text(text, style = MaterialTheme.typography.titleMedium, color = color)
     }
 }
 
@@ -125,10 +129,55 @@ private fun Side(label: String, r: SpeedResult?, modifier: Modifier) {
             Text(" Mbps", style = MaterialTheme.typography.bodySmall, color = c.textSecondary, modifier = Modifier.padding(bottom = 4.dp))
         }
         Text(
+            r?.uploadMbps?.let { stringResource(R.string.history_up, MeasurementText.mbps(it) + " Mbps") } ?: stringResource(R.string.compare_up_unknown),
+            style = MaterialTheme.typography.bodySmall,
+            color = c.textSecondary,
+        )
+        Text(
             r?.pingMs?.let { stringResource(R.string.latency_short, it) } ?: stringResource(R.string.measure_unknown),
             style = MaterialTheme.typography.bodySmall,
             color = c.textTertiary,
         )
+    }
+}
+
+/**
+ * The tools tab's own comparison page: one button, a progress line naming the network being
+ * tested, and the two results side by side with a one-line verdict.
+ */
+@Composable
+fun DataComparePage(
+    network: ScoredNetwork,
+    state: MainUiState,
+    onCompare: (ScoredNetwork) -> Unit,
+    onOpenWifiSettings: () -> Unit,
+) {
+    val c = LocalWbColors.current
+    Column {
+        Text(stringResource(R.string.compare_page_intro, networkName(network.group)), style = MaterialTheme.typography.bodyMedium, color = c.textPrimary)
+        Spacer(Modifier.height(12.dp))
+        DataCompareResults(network, state, onOpenWifiSettings)
+        PrimaryButton(
+            stringResource(if (state.comparingWithData) R.string.comparing_short else R.string.compare_data_button),
+            onClick = { onCompare(network) },
+            enabled = !state.comparingWithData,
+        )
+        Text(stringResource(R.string.tool_data_sub), style = MaterialTheme.typography.bodySmall, color = c.textTertiary, modifier = Modifier.padding(top = 4.dp))
+        if (state.comparingWithData) {
+            androidx.compose.material3.LinearProgressIndicator(
+                color = c.accent,
+                trackColor = c.track,
+                modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+            )
+            state.compareStep?.let { step ->
+                Text(
+                    stringResource(if (step == CompareStep.WIFI) R.string.comparing_wifi else R.string.comparing_data),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = c.textSecondary,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+            }
+        }
     }
 }
 

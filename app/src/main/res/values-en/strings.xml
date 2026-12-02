@@ -116,6 +116,12 @@
     <string name="verdict_similar">About the same</string>
     <string name="verdict_no_data">Could not compare: mobile data is off or has no signal</string>
     <string name="verdict_both_failed">Neither reached the internet</string>
+    <string name="verdict_data_times">Mobile data is %1$sx faster right now</string>
+    <string name="verdict_wifi_times">Wi-Fi is %1$sx faster. Stay on it</string>
+    <string name="compare_up_unknown">Upload -</string>
+    <string name="compare_page_intro">Tests the connected Wi-Fi (%1$s) and mobile data one after the other, the same way, and tells you which is faster.</string>
+    <string name="comparing_wifi">Testing Wi-Fi… (1/2)</string>
+    <string name="comparing_data">Testing mobile data… (2/2)</string>
     <string name="avoid_title">To stop joining %1$s automatically</string>
     <string name="avoid_steps">In Wi-Fi settings, tap the gear next to %1$s and turn off auto-reconnect. Apps cannot do this for you.</string>
     <string name="open_wifi_settings_full">Open Wi-Fi settings</string>
@@ -322,7 +328,7 @@
     <string name="tool_measure">Speed test</string>
     <string name="tool_measure_sub">20 s · up to 35 MB</string>
     <string name="tool_data">Compare with mobile data</string>
-    <string name="tool_data_sub">10 s · up to 5 MB</string>
+    <string name="tool_data_sub">20 s · up to 8 MB of data</string>
     <string name="tool_seat_sub">Watch the signal as you walk</string>
     <string name="tool_channel_sub">See the best channel</string>
     <string name="tools_connected">Connected: %1$s (%2$s)</string>

@@ -65,6 +65,8 @@ data class MainUiState(
     /** Stability of the connected Wi-Fi so far; [StabilityStats.isReliable] is false for the first 30 s. */
     val stability: StabilityStats? = null,
     val comparingWithData: Boolean = false,
+    /** Which network the comparison is testing now, while [comparingWithData]. */
+    val compareStep: io.github.farerworks.wifibest.measure.CompareStep? = null,
     /** Wi-Fi vs mobile data result for the network with this key. */
     val dataComparison: Pair<String, DataComparison>? = null,
     /** Background alerts are on and have every permission they need. */
@@ -343,8 +345,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         if (!network.group.isConnected || _state.value.comparingWithData) return
         _state.update { it.copy(comparingWithData = true, dataComparison = null) }
         viewModelScope.launch {
-            val result = dataComparer.run()
-            _state.update { it.copy(comparingWithData = false, dataComparison = network.group.key to result) }
+            val result = dataComparer.run { step -> _state.update { it.copy(compareStep = step) } }
+            _state.update { it.copy(comparingWithData = false, compareStep = null, dataComparison = network.group.key to result) }
         }
     }
 
