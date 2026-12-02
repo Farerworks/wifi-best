@@ -320,7 +320,7 @@ private fun meterWord(rssi: Int) = when {
     else -> R.string.meter_poor
 }
 
-/** The tools tab: four tools as cards; each opens its own page with a back button. */
+/** The tools tab: the connected Wi-Fi on top, then the tools as cards; each opens its own page with a back button. */
 @Composable
 fun ToolsScreen(
     state: MainUiState,
@@ -344,6 +344,8 @@ fun ToolsScreen(
             "data" -> R.string.tool_data
             "seat" -> R.string.seat_finder_title
             "channel" -> R.string.channel_graph_title
+            "line" -> R.string.tool_line
+            "info" -> R.string.info_title
             else -> R.string.tab_tools
         }
         val back: (() -> Unit)? = if (tool != null) {
@@ -372,18 +374,25 @@ fun ToolsScreen(
                     SeatFinder(state)
                 }
                 "channel" -> ChannelSection(state)
+                "line" -> io.github.farerworks.wifibest.ui.LineCheckPage(state)
+                "info" -> io.github.farerworks.wifibest.ui.ConnectionInfoPage(state)
                 else -> {
                     val connected = state.result?.connected
-                    Text(
-                        if (connected != null) stringResource(R.string.tools_connected, io.github.farerworks.wifibest.ui.networkName(connected.group), connected.bestAccessPoint.band.label)
-                        else stringResource(R.string.tools_not_connected),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = c.textSecondary,
-                        modifier = Modifier.padding(start = 4.dp),
-                    )
-                    // The last speed test of this Wi-Fi, so the tab answers "how fast was it" at a glance.
-                    connected?.let { io.github.farerworks.wifibest.ui.lastMeasurementText(state.lastMeasurements[it.group.key]) }?.let {
-                        Text(it, style = MaterialTheme.typography.bodySmall, color = c.textTertiary, modifier = Modifier.padding(start = 4.dp))
+                    // The connected Wi-Fi as a card that opens its details, with the last speed test
+                    // of it, so the tab answers "what am I on and how fast was it" at a glance.
+                    if (connected != null) {
+                        io.github.farerworks.wifibest.ui.ConnectionCard(
+                            name = io.github.farerworks.wifibest.ui.networkName(connected.group),
+                            band = (connected.group.accessPoints.firstOrNull { it.isConnected } ?: connected.bestAccessPoint).band.label,
+                            sub = io.github.farerworks.wifibest.ui.lastMeasurementText(state.lastMeasurements[connected.group.key]),
+                        ) { tool = "info" }
+                    } else {
+                        Text(
+                            stringResource(R.string.tools_not_connected),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = c.textSecondary,
+                            modifier = Modifier.padding(start = 4.dp),
+                        )
                     }
                     // The showcase tool on top, full width; hidden on devices without mobile data.
                     if (hasMobileData) {
@@ -391,11 +400,11 @@ fun ToolsScreen(
                     }
                     Row(Modifier.height(androidx.compose.foundation.layout.IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         ToolCard(io.github.farerworks.wifibest.ui.GaugeIcon, stringResource(R.string.tool_measure), stringResource(R.string.tool_measure_sub), Modifier.weight(1f)) { tool = "measure" }
-                        ToolCard(io.github.farerworks.wifibest.ui.PinIcon, stringResource(R.string.seat_finder_title), stringResource(R.string.tool_seat_sub), Modifier.weight(1f)) { tool = "seat" }
+                        ToolCard(io.github.farerworks.wifibest.ui.PulseIcon, stringResource(R.string.tool_line), stringResource(R.string.tool_line_sub), Modifier.weight(1f)) { tool = "line" }
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(Modifier.height(androidx.compose.foundation.layout.IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        ToolCard(io.github.farerworks.wifibest.ui.PinIcon, stringResource(R.string.seat_finder_title), stringResource(R.string.tool_seat_sub), Modifier.weight(1f)) { tool = "seat" }
                         ToolCard(io.github.farerworks.wifibest.ui.BarsIcon, stringResource(R.string.channel_graph_title), stringResource(R.string.tool_channel_sub), Modifier.weight(1f)) { tool = "channel" }
-                        Spacer(Modifier.weight(1f))
                     }
                 }
             }

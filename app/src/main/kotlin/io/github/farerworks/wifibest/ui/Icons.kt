@@ -90,6 +90,14 @@ val UpDownIcon: ImageVector = lineIcon("UpDown") {
     }
 }
 
+/** Steadiness: a pulse line, flat with one beat. */
+val PulseIcon: ImageVector = lineIcon("Pulse") {
+    val stroke = SolidColor(Color.Black)
+    path(stroke = stroke, strokeLineWidth = 8f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
+        moveTo(10f, 54f); lineTo(32f, 54f); lineTo(42f, 30f); lineTo(56f, 76f); lineTo(66f, 54f); lineTo(90f, 54f)
+    }
+}
+
 /** Channels: three bars of different heights on a base line. */
 val BarsIcon: ImageVector = lineIcon("Bars") {
     val stroke = SolidColor(Color.Black)
