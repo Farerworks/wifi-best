@@ -38,6 +38,7 @@ v0.9.0 (지금) → 이름·디자인·문구 적용 → 새 기능 4가지 → 
 - [ ] 도메인 `bestifi.app` 사기
 - [ ] 저장소 이름을 바꿀지 (지금 공개 `Farerworks/wifi-best`)
 - [ ] 구글 플레이 개발자 등록 (25달러, 한 번만 내요. 출시 순서상 나중)
+- [ ] 주간 숫자 점검을 시작할지, 어디에 적을지 (가: 저장소 `docs/metrics.md` / 나: 구글 시트). 오늘 숫자: 1.0 받은 횟수 3, 전체 17, 별 0 → [references/GROWTH.md](references/GROWTH.md) 3장
 - [ ] 후원 링크 (GitHub Sponsors 추천). 오픈소스 준비물 5가지 중 4가지는 했어요(SECURITY.md 서명 지문, 이슈 양식, CONTRIBUTING.md, 변경 기록 형식). 후원 파일만 남았어요
 
 ## 진행 중인 일과 담당 세션
@@ -48,7 +49,7 @@ Claude 앱 사이드바의 **"베스티파이"** 묶음 안에 있어요.
 |---|---|---|
 | **1 본부실 [BF]** | 본부: 전략 총괄, 앱 코드 수정, 빌드, 출시 | 디자인 적용과 폰 확인 끝, 새 기능 4가지 차례 |
 | 2 디자인실 [BF] | 디자인 방향 정하기 | 화면 다듬기 기준 끝 → [design/POLISH.md](design/POLISH.md) (위쪽 바 모양만 사용자 결정 남음). 로고 "다. 통통한 핀" 적용. 메뉴 구성 검토 끝 → [design/NAVIGATION.md](design/NAVIGATION.md) (사용자 결정 7개 남음). 이전 결과: [design/DIRECTION.md](design/DIRECTION.md) |
-| 3 자료실 [BF] | 잘 만든 앱, 경쟁 기능, 문구, 스토어, 오픈소스 운영 조사 | 끝남 → [design/REFERENCES.md](design/REFERENCES.md), [references/](references/) |
+| 3 자료실 [BF] | 잘 만든 앱, 경쟁 기능, 문구, 스토어, 오픈소스 운영 조사. 2026-12-02부터 시장·성장 조사도 맡아요 | 성장 조사 끝남 → [references/GROWTH.md](references/GROWTH.md) |
 | 4 홍보실 [BF] | 계정 소개 글, 첫 글 초안, 출시 체크리스트 | 초안 완성 (글 ③의 이름 후보 목록만 비어 있음) → [launch/PROMO.md](launch/PROMO.md), [launch/LAUNCH.md](launch/LAUNCH.md) |
 | 5 작명실 [BF] | 이름 후보와 상표·도메인 확인 | 끝남 → [NAMING.md](NAMING.md) |
 
@@ -98,6 +99,7 @@ Claude 앱 사이드바의 **"베스티파이"** 묶음 안에 있어요.
 | [references/FEATURES.md](references/FEATURES.md) | 경쟁 앱 12개 비교, 우리에게 없는 기능 13가지 |
 | [references/COPY_AND_PERMISSIONS.md](references/COPY_AND_PERMISSIONS.md) | 말투 원칙, 권한 묻는 법, 우리 문구 17개 점검 |
 | [references/STORE_AND_LAUNCH.md](references/STORE_AND_LAUNCH.md) | F-Droid·플레이 등록 방법, 스크린샷 계획, 홍보 채널 |
+| [references/GROWTH.md](references/GROWTH.md) | 성장 조사: 비슷한 앱 규모·돈 버는 방식, 필요한 사람 무리, 추적 없이 숫자 재기, 키울 방향과 추천 순서 (2026-12-02) |
 | [references/OPEN_SOURCE.md](references/OPEN_SOURCE.md) | 오픈소스 운영: README, 번역, 참여 안내, 출시, 후원, 라이선스 |
 | [references/APPS_IN_TOSS.md](references/APPS_IN_TOSS.md) | 앱인토스(토스 안 작은 앱) 검토: 주변 와이파이를 볼 수 없어 핵심 기능은 불가 |
 | [design/icon-concepts-v2.html](design/icon-concepts-v2.html) | 로고 두 번째 시안 ("다" 확정) |
