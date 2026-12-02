@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>와이파이 vs 데이터 시안</title>
+<style>
+:root{--page:#F3F4F6;--card:#fff;--t1:#141C2E;--t2:#5B6470;--t3:#6E7681;--track:#E3E6EA;--accent:#2150D8;--at:#2150D8;--soft:#E8EEFC;--poor:#E5483B;
+--font:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:#DADDE2;font-family:var(--font);color:var(--t1);word-break:keep-all}
+h1{font-size:20px;margin:20px 16px 4px}
+p.note{margin:0 16px 16px;color:#4A525C;font-size:14px;line-height:1.5}
+.wrap{display:flex;flex-wrap:wrap;gap:20px;padding:0 16px 32px;align-items:flex-start}
+.item{width:360px}
+.cap{font-weight:800;font-size:15px;margin:0 0 8px}
+.phone{width:360px;background:var(--page);border-radius:28px;overflow:hidden;border:1px solid #C9CDD3}
+.status{height:24px}
+.top{height:56px;display:flex;align-items:center;gap:8px;padding:0 8px 0 4px;font:700 22px/28px var(--font)}
+.top .back{width:48px;height:48px;display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--t2)}
+.body{padding:4px 16px 20px;display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border-radius:20px;padding:20px}
+.hero{padding:24px;position:relative;overflow:hidden}
+.prog{position:absolute;left:0;top:0;height:4px;background:var(--accent)}
+.vs{display:grid;grid-template-columns:1fr 1px 1fr;gap:16px}
+.vline{background:var(--track);margin:8px 0}
+.ic{width:40px;height:40px;border-radius:50%;background:var(--soft);display:flex;align-items:center;justify-content:center}
+.ic svg{width:24px;height:24px}
+.lab{font:400 13px/18px var(--font);color:var(--t2);margin-top:12px}
+.nm{font:400 13px/18px var(--font);color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.num{font:700 32px/40px var(--font);font-variant-numeric:tabular-nums;margin-top:8px;white-space:nowrap}
+.num small{font:400 13px/18px var(--font);color:var(--t2)}
+.num.q{color:var(--t3)}
+.num.bad{font:600 15px/40px var(--font);color:var(--poor)}
+.num.off{font:600 15px/40px var(--font);color:var(--t2)}
+.bar{height:8px;border-radius:99px;background:var(--track);margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--t3)}
+.bar i.win{background:var(--accent)}
+.chip{display:inline-block;height:22px;line-height:22px;padding:0 8px;border-radius:99px;background:var(--soft);color:var(--at);font:600 12px/22px var(--font);margin-top:8px}
+.chipwrap{height:30px;text-align:right}
+.dim{opacity:.45}
+.verdict{border-top:1px solid var(--track);margin-top:16px;padding-top:16px}
+.v1{font:700 22px/28px var(--font)}
+.v1 b{color:var(--at)}
+.v2{font:400 15px/22px var(--font);color:var(--t2);margin-top:4px}
+.time{font:400 13px/18px var(--font);color:var(--t3);margin-top:12px}
+.rows .r{height:56px;display:grid;grid-template-columns:64px 1fr 1fr;align-items:center;font:400 15px/22px var(--font);font-variant-numeric:tabular-nums}
+.rows .r span{color:var(--t2)}
+.rows .r .w{color:var(--at);font-weight:600}
+.rows .h{font:600 12px/16px var(--font);color:var(--t2);display:grid;grid-template-columns:64px 1fr 1fr;padding-bottom:4px}
+.rows .foot{font:400 13px/18px var(--font);color:var(--t2);margin-top:4px}
+.btn{height:56px;border-radius:16px;background:var(--accent);color:#fff;font:600 16px/24px var(--font);display:flex;align-items:center;justify-content:center}
+.btn2{height:48px;border-radius:14px;background:var(--soft);color:var(--at);font:600 16px/24px var(--font);display:flex;align-items:center;justify-content:center}
+.under{text-align:center;font:400 13px/18px var(--font);color:var(--t2);height:48px;display:flex;align-items:center;justify-content:center;gap:6px}
+.under a{color:var(--at);font-weight:600;text-decoration:none}
+.fold{height:48px;display:flex;align-items:center;justify-content:space-between;font:400 15px/22px var(--font);color:var(--t1);padding:0 4px}
+.step{display:inline-block;margin-left:6px;height:22px;padding:0 8px;border-radius:99px;background:var(--soft);color:var(--at);font:600 12px/22px var(--font);vertical-align:middle}
+.left{display:flex;justify-content:space-between;font:400 13px/18px var(--font);color:var(--t2);margin-bottom:12px}
+.pulse{animation:p 1s ease-in-out infinite alternate}@keyframes p{from{opacity:1}to{opacity:.45}}
+/* main-tab entry */
+.mini{background:var(--card);border-radius:20px;padding:20px}
+.mini .t{font:700 24px/32px var(--font)}
+.row56{background:var(--card);border-radius:20px;min-height:56px;display:flex;align-items:center;gap:12px;padding:12px 16px 12px 20px}
+.row56 .tx{flex:1}
+.row56 .a{font:600 17px/24px var(--font)}
+.row56 .b{font:400 13px/18px var(--font);color:var(--t2)}
+.chev{color:var(--t3);font-size:20px}
+.strip{height:48px;border-radius:12px;background:var(--page);display:flex;align-items:center;gap:8px;padding:0 4px 0 12px;font:400 13px/18px var(--font);color:var(--poor);margin-top:12px}
+.strip span{flex:1}.strip a{color:var(--at);font:600 15px/22px var(--font);padding:0 12px}
+.sec{font:600 17px/24px var(--font);margin-top:12px}
+.lrow{background:var(--card);border-radius:20px;height:72px;display:flex;align-items:center;padding:0 20px;justify-content:space-between}
+.tabs{height:64px;background:#fff;border-top:1px solid var(--track);display:grid;grid-template-columns:repeat(4,1fr);text-align:center;font:600 12px/16px var(--font);color:var(--t2);align-items:center}
+.tabs .on{color:var(--t1)}.tabs .on i{background:var(--soft)}
+.tabs i{display:block;width:56px;height:32px;border-radius:99px;margin:0 auto 4px}
+/* share */
+.share{width:360px;height:450px;background:var(--page);padding:20px;border-radius:8px;border:1px solid #C9CDD3}
+.share .in{background:#fff;border-radius:19px;height:100%;padding:22px 20px 0;display:flex;flex-direction:column}
+.share .k{font:600 12px/16px var(--font);color:var(--t2)}
+.share .big{font:700 29px/36px var(--font);margin-top:10px}
+.share .big b{color:var(--at)}
+.share .sr{display:grid;grid-template-columns:58px 72px 1fr;align-items:center;gap:8px;margin-top:12px;font:600 13px/18px var(--font);font-variant-numeric:tabular-nums}
+.share .sr .bar{margin:0}
+.share .meta{font:400 11px/16px var(--font);color:var(--t2);margin-top:14px}
+.share .ft{margin-top:auto;border-top:1px solid var(--track);display:flex;gap:10px;align-items:center;padding:12px 0}
+.share .ft b{font:700 14px/18px var(--font)} .share .ft span{display:block;font:400 11px/14px var(--font);color:var(--t2)}
+</style></head><body>
+<h1>와이파이 vs 데이터 — 대결 화면 시안</h1>
+<p class="note">설명은 같은 폴더의 COMPARE.md에 있어요. 두 칸의 막대는 같은 기준이라, 숫자를 읽기 전에 누가 빠른지 보여요. 이긴 쪽만 파랑, 결론 글씨는 검정이에요(빨강은 "인터넷 안 됨"에만 써요).</p>
+<div class="wrap" id="w"></div>
+<script>
+const WIFI='<svg viewBox="0 0 24 24" fill="none" stroke="#2150D8" stroke-width="2.2" stroke-linecap="round"><path d="M4.5 9.5a10.6 10.6 0 0 1 15 0"/><path d="M7.6 12.6a6.2 6.2 0 0 1 8.8 0"/><path d="M10.6 15.6a1.9 1.9 0 0 1 2.8 0"/><circle cx="12" cy="18.6" r="1.2" fill="#2150D8" stroke="none"/></svg>';
+const CELL='<svg viewBox="0 0 24 24" fill="#2150D8"><rect x="4" y="15" width="3" height="5" rx="1.2"/><rect x="9" y="11.5" width="3" height="8.5" rx="1.2"/><rect x="14" y="8" width="3" height="12" rx="1.2"/><rect x="19" y="4.5" width="3" height="15.5" rx="1.2" opacity=".35"/></svg>';
+const CELLOFF='<svg viewBox="0 0 24 24" fill="#6E7681"><rect x="4" y="15" width="3" height="5" rx="1.2"/><rect x="9" y="11.5" width="3" height="8.5" rx="1.2"/><rect x="14" y="8" width="3" height="12" rx="1.2"/><path d="M3 4l18 17" stroke="#6E7681" stroke-width="2.2" stroke-linecap="round"/></svg>';
+const UD='<svg viewBox="0 0 24 24" fill="none" stroke="#2150D8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 19V5M4.5 8.5 8 5l3.5 3.5"/><path d="M16 5v14M12.5 15.5 16 19l3.5-3.5"/></svg>';
+
+function side(o){
+ return `<div class="${o.dim?'dim':''}"><div class="ic ${o.pulse?'pulse':''}">${o.icon}</div>
+ <div class="lab">${o.lab}</div><div class="nm">${o.nm}</div>
+ ${o.num==='?'?`<div class="num q">?</div>`:o.num==='bad'?`<div class="num bad">안 됨</div>`:o.num==='off'?`<div class="num off">꺼짐</div>`:`<div class="num">${o.num}<small>&nbsp;Mbps</small></div>`}
+ <div class="bar"><i class="${o.win?'win':''}" style="width:${o.w||0}%"></i></div>
+ <div class="chipwrap">${o.win&&o.chip!==false?'<span class="chip">더 빨라요</span>':''}</div></div>`;}
+function hero(a,b,v,extra=''){return `<div class="card hero">${extra}<div class="vs">${side(a)}<div class="vline"></div>${side(b)}</div><div class="verdict">${v}</div></div>`;}
+const W=(x)=>({icon:WIFI,lab:'와이파이',nm:'MoonCafe_5G',...x});
+const D=(x)=>({icon:CELL,lab:'모바일 데이터',nm:'SKT 5G',...x});
+function rows(a){return `<div class="card rows"><div class="h"><span></span><span>와이파이</span><span>데이터</span></div>${a.map(r=>`<div class="r"><span>${r[0]}</span><div class="${r[3]==1?'w':''}">${r[1]}${r[3]==1?' ✓':''}</div><div class="${r[3]==2?'w':''}">${r[2]}${r[3]==2?' ✓':''}</div></div>`).join('')}<div class="foot">응답은 짧을수록 좋아요</div></div>`;}
+const phone=(title,body)=>`<div class="phone"><div class="status"></div><div class="top"><span class="back">←</span>${title}</div><div class="body">${body}</div></div>`;
+const T='와이파이 vs 데이터';
+const S=[
+ ['1. 결과 — 데이터가 빠를 때', phone(T,
+   hero(W({num:'18',w:43}),D({num:'42',w:100,win:1}),`<div class="v1">지금은 모바일 데이터가 <b>2.3배</b> 빨라요</div><div class="v2">와이파이를 끄면 더 빨라져요</div><div class="time">방금 잰 결과 · 오후 3:12</div>`)
+   + rows([['받기','18 Mbps','42 Mbps',2],['보내기','4 Mbps','11 Mbps',2],['응답','120ms','38ms',2]])
+   + `<div class="btn">와이파이 끄고 데이터 쓰기</div><div class="btn2">결과 이미지 공유</div><div class="fold">이 와이파이에 다시 안 붙게 하려면 <span class="chev">›</span></div><div class="under"><a>다시 재기</a> · 20초 · 최대 8MB</div>`)],
+ ['2. 결과 — 와이파이가 빠를 때', phone(T,
+   hero(W({num:'96',w:100,win:1}),D({num:'31',w:32}),`<div class="v1">와이파이가 <b>3.1배</b> 빨라요</div><div class="v2">그대로 쓰면 돼요. 데이터도 아껴요</div><div class="time">방금 잰 결과 · 오후 3:12</div>`)
+   + rows([['받기','96 Mbps','31 Mbps',1],['보내기','22 Mbps','9 Mbps',1],['응답','14ms','41ms',1]])
+   + `<div class="btn2">결과 이미지 공유</div><div class="under"><a>다시 재기</a> · 20초 · 최대 8MB</div>`)],
+ ['3. 결과 — 비슷할 때', phone(T,
+   hero(W({num:'48',w:100}),D({num:'41',w:85}),`<div class="v1">둘이 비슷해요</div><div class="v2">데이터를 아끼려면 와이파이를 쓰세요</div><div class="time">방금 잰 결과 · 오후 3:12</div>`)
+   + `<div class="under"><a>다시 재기</a> · 20초 · 최대 8MB</div>`)],
+ ['4. 시작 전', phone(T,
+   hero(W({num:'?'}),D({num:'?'}),`<div class="v1">어느 쪽이 더 빠를까요?</div><div class="v2">두 쪽을 같은 방법으로 차례로 재요</div>`)
+   + `<div class="btn">비교 시작</div><div class="under">20초 · 데이터 최대 8MB</div>`)],
+ ['5. 재는 중 (1/2)', phone(T,
+   hero(W({num:'23',w:100,pulse:1}),D({num:'?',dim:1}),`<div class="v1">와이파이 재는 중…<span class="step">1/2</span></div><div class="v2">숫자가 멈추면 다음은 데이터예요</div>`,
+   `<div class="prog" style="width:34%"></div><div class="left"><span>재는 중</span><span>약 14초</span></div>`)
+   + `<div class="btn2">그만두기</div><div class="under">20초 · 데이터 최대 8MB</div>`)],
+ ['6. 재는 중 (2/2) — 막대가 다시 맞춰져요', phone(T,
+   hero(W({num:'18',w:58}),D({num:'31',w:100,pulse:1}),`<div class="v1">모바일 데이터 재는 중…<span class="step">2/2</span></div><div class="v2">거의 다 됐어요</div>`,
+   `<div class="prog" style="width:78%"></div><div class="left"><span>재는 중</span><span>약 5초</span></div>`)
+   + `<div class="btn2">그만두기</div><div class="under">20초 · 데이터 최대 8MB</div>`)],
+ ['7. 데이터가 꺼져 있을 때 (시작 전에 미리 알려요)', phone(T,
+   hero(W({num:'?'}),{icon:CELLOFF,lab:'모바일 데이터',nm:'꺼져 있음',num:'off',dim:1},`<div class="v1">모바일 데이터가 꺼져 있어요</div><div class="v2">켜면 바로 비교할 수 있어요. 앱이 대신 켤 수는 없어요</div>`)
+   + `<div class="btn">데이터 켜러 가기</div><div class="under">돌아오면 자동으로 다시 확인해요</div>`)],
+ ['8. 와이파이가 인터넷이 안 될 때', phone(T,
+   hero(W({num:'bad'}),D({num:'38',w:100,win:1}),`<div class="v1">와이파이는 인터넷이 안 돼요</div><div class="v2">연결은 됐지만 인터넷이 안 통해요. 데이터를 쓰세요</div>`)
+   + `<div class="btn">와이파이 끄고 데이터 쓰기</div><div class="under"><a>다시 재기</a></div>`)],
+];
+const MAIN=`<div class="phone"><div class="status"></div><div class="top" style="padding-left:20px">베스티파이</div><div class="body">
+ <div class="mini"><div class="k" style="font:400 13px/18px var(--font);color:var(--t2)">지금 이 자리 베스트</div><div class="t">BookStore_WiFi</div>
+  <div class="strip">⚠ <span>5분간 2번 끊겼어요</span><a>데이터와 비교</a></div>
+  <div class="btn" style="margin-top:12px">이 와이파이로 바꾸기</div></div>
+ <div class="row56"><div class="ic">${UD}</div><div class="tx"><div class="a">와이파이 vs 데이터</div><div class="b">12분 전 · 데이터가 2.3배 빨랐어요</div></div><span class="chev">›</span></div>
+ <div class="sec">다른 와이파이 12개</div>
+ <div class="lrow"><span>2&nbsp;&nbsp;MoonCafe_5G</span><b>73</b></div>
+ </div><div class="tabs"><div class="on"><i></i>지금</div><div><i></i>기록</div><div><i></i>도구</div><div><i></i>설정</div></div></div>`;
+const SHARE=`<div class="share"><div class="in"><div class="k">와이파이 vs 데이터</div><div class="big">지금은 모바일 데이터가<br><b>2.3배</b> 빨라요</div>
+ <div class="sr" style="margin-top:22px"><span>와이파이</span><span>18 Mbps</span><div class="bar"><i style="width:43%"></i></div></div>
+ <div class="sr"><span>데이터</span><span style="color:#2150D8">42 Mbps ✓</span><div class="bar"><i class="win" style="width:100%"></i></div></div>
+ <div class="meta">보내기 4 · 11 Mbps &nbsp; 응답 120 · 38ms<br>2026. 12. 2. 오후 3:12</div>
+ <div class="ft"><svg width="32" height="32" viewBox="18 18 72 72"><rect x="18" y="18" width="72" height="72" rx="17" fill="#2150D8"/><g transform="translate(21 21) scale(.66)"><path fill="#fff" fill-rule="evenodd" d="M50 93 C37.5 79.03 14.5 63.88 14.5 42 A35.5 35.5 0 0 1 85.5 42 C85.5 63.88 62.5 79.03 50 93Z M38.83 45.83 A15.8 15.8 0 0 1 61.17 45.83 A3.8 3.8 0 0 1 55.8 51.2 A8.2 8.2 0 0 0 44.2 51.2 A3.8 3.8 0 0 1 38.83 45.83Z M31.58 38.58 A26.05 26.05 0 0 1 68.42 38.58 A3.8 3.8 0 0 1 63.05 43.95 A18.45 18.45 0 0 0 36.95 43.95 A3.8 3.8 0 0 1 31.58 38.58Z M24.33 31.33 A36.3 36.3 0 0 1 75.67 31.33 A3.8 3.8 0 0 1 70.29 36.71 A28.7 28.7 0 0 0 29.71 36.71 A3.8 3.8 0 0 1 24.33 31.33Z M50 51.2 A5.8 5.8 0 1 1 50 62.8 A5.8 5.8 0 1 1 50 51.2Z"/></g></svg><div><b>베스티파이 BestiFi</b><span>광고 없는 무료 와이파이 앱</span></div></div></div></div>`;
+const w=document.getElementById('w');
+for(const [c,h] of S) w.insertAdjacentHTML('beforeend',`<div class="item"><div class="cap">${c}</div>${h}</div>`);
+w.insertAdjacentHTML('beforeend',`<div class="item"><div class="cap">9. 지금 탭 입구 — 1위 카드 아래 한 줄 카드</div>${MAIN}</div>`);
+w.insertAdjacentHTML('beforeend',`<div class="item"><div class="cap">10. 공유용 결과 이미지 (실제 1080×1350, 와이파이 이름은 기본으로 빼요)</div>${SHARE}</div>`);
+</script>
+</body></html>
