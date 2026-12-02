@@ -50,6 +50,7 @@ congestion and security, and explains every score in plain words.
 - Fastlane metadata (en-US, ko-KR) is in the repo.
 - NonFreeNet: the optional speed test uses speed.cloudflare.com, only when the user taps it.
 - Releases are tagged (v1.0.0). Builds without any signing config.
+- Built with AI assistance (Claude). I review, test on real devices and maintain it.
 ```
 
 ## 다음 버전부터
