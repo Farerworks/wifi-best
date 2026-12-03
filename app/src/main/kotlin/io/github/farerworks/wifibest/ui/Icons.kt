@@ -1,5 +1,6 @@
 package io.github.farerworks.wifibest.ui
 
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
@@ -157,19 +158,9 @@ val SlidersIcon: ImageVector = lineIcon("Sliders") {
     }
 }
 
-/** Refresh: an open circle with an arrow head. */
-val RefreshIcon: ImageVector = lineIcon("Refresh") {
-    val stroke = SolidColor(Color.Black)
-    path(stroke = stroke, strokeLineWidth = 8f, strokeLineCap = StrokeCap.Round) {
-        // A circle open at the top right: from the right, clockwise most of the way round.
-        moveTo(80f, 50f)
-        arcTo(30f, 30f, 0f, isMoreThanHalf = true, isPositiveArc = true, x1 = 65f, y1 = 24f)
-    }
-    path(stroke = stroke, strokeLineWidth = 8f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
-        // Arrowhead at the open end, pointing on round the circle.
-        moveTo(62f, 9f); lineTo(66f, 25f); lineTo(50f, 29f)
-    }
-}
+/** Refresh: Android's own refresh symbol, so it reads at a glance (a hand-drawn one looked odd small). */
+val RefreshIcon: ImageVector get() = androidx.compose.material.icons.Icons.Rounded.Refresh
+
 
 /** A 20dp line icon in the secondary text colour unless told otherwise. */
 @Composable
