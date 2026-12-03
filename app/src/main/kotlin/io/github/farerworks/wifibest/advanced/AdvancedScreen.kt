@@ -384,8 +384,9 @@ fun ToolsScreen(
                         io.github.farerworks.wifibest.ui.ConnectionCard(
                             name = io.github.farerworks.wifibest.ui.networkName(connected.group),
                             band = (connected.group.accessPoints.firstOrNull { it.isConnected } ?: connected.bestAccessPoint).band.label,
-                            sub = io.github.farerworks.wifibest.ui.lastMeasurementText(state.lastMeasurements[connected.group.key]),
-                        ) { tool = "info" }
+                            last = state.lastMeasurements[connected.group.key],
+                            onClick = { tool = "info" },
+                        )
                     } else {
                         Text(
                             stringResource(R.string.tools_not_connected),
@@ -419,11 +420,11 @@ private fun CompareToolCard(line: String, onClick: () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
-            .height(120.dp)
+            .heightIn(min = 112.dp)
             .clip(MaterialTheme.shapes.large)
             .background(c.card)
             .clickable(onClick = onClick)
-            .padding(horizontal = 20.dp),
+            .padding(horizontal = 20.dp, vertical = 20.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
@@ -453,20 +454,21 @@ private fun ToolCard(
     Column(
         modifier
             .fillMaxHeight()
-            .heightIn(min = 120.dp)
+            .heightIn(min = 148.dp)
             .clip(MaterialTheme.shapes.large)
             .background(c.card)
             .clickable(onClick = onClick)
-            .padding(16.dp),
+            .padding(18.dp),
         verticalArrangement = Arrangement.SpaceBetween,
     ) {
         Box(
-            Modifier.size(40.dp).clip(MaterialTheme.shapes.medium).background(c.accentSoft),
+            Modifier.size(44.dp).clip(MaterialTheme.shapes.medium).background(c.accentSoft),
             contentAlignment = Alignment.Center,
-        ) { io.github.farerworks.wifibest.ui.LineIcon(icon, tint = c.accentText, size = 22.dp) }
+        ) { io.github.farerworks.wifibest.ui.LineIcon(icon, tint = c.accentText, size = 24.dp) }
         Column {
             Spacer(Modifier.height(12.dp))
-            Text(title, style = MaterialTheme.typography.titleSmall, color = c.textPrimary)
+            Text(title, style = MaterialTheme.typography.titleMedium, color = c.textPrimary)
+            Spacer(Modifier.height(2.dp))
             Text(sub, style = MaterialTheme.typography.bodySmall, color = c.textTertiary)
         }
     }

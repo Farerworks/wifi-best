@@ -351,29 +351,54 @@ fun securityText(s: Security): String = stringResource(
     },
 )
 
-/** The connected network as a tappable card on top of the tools tab; opens the info page. */
+/**
+ * The connected network as the tools tab's lead card: name and band on top, then the last speed
+ * test of this Wi-Fi as three numbers. Tapping opens the connection info page.
+ */
 @Composable
-fun ConnectionCard(name: String, band: String, sub: String?, onClick: () -> Unit) {
+fun ConnectionCard(name: String, band: String, last: io.github.farerworks.wifibest.history.Measurement?, onClick: () -> Unit, nowMs: Long = System.currentTimeMillis()) {
     val c = LocalWbColors.current
-    Row(
+    Column(
         Modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.large)
             .background(c.card)
             .clickable(onClick = onClick)
-            .padding(horizontal = 20.dp, vertical = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
+            .padding(20.dp),
     ) {
-        Box(Modifier.size(40.dp).background(c.accentSoft, CircleShape), contentAlignment = Alignment.Center) {
-            LineIcon(WifiIcon, tint = c.accentText, size = 22.dp)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(48.dp).background(c.accentSoft, CircleShape), contentAlignment = Alignment.Center) {
+                LineIcon(WifiIcon, tint = c.accentText, size = 26.dp)
+            }
+            Spacer(Modifier.padding(start = 16.dp))
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.info_card_label, band), style = MaterialTheme.typography.bodySmall, color = c.textTertiary)
+                Text(name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = c.textPrimary, maxLines = 1)
+            }
+            LineIcon(androidx.compose.material.icons.Icons.AutoMirrored.Rounded.KeyboardArrowRight, tint = c.textTertiary)
         }
-        Spacer(Modifier.padding(start = 14.dp))
-        Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.info_card_label, band), style = MaterialTheme.typography.bodySmall, color = c.textTertiary)
-            Text(name, style = MaterialTheme.typography.titleMedium, color = c.textPrimary, maxLines = 1)
-            Text(sub ?: stringResource(R.string.info_card_sub), style = MaterialTheme.typography.bodySmall, color = c.textSecondary, maxLines = 2)
+        Spacer(Modifier.height(16.dp))
+        HorizontalDivider(color = c.track)
+        Spacer(Modifier.height(16.dp))
+        Row(Modifier.fillMaxWidth()) {
+            val dash = "–"
+            Stat(stringResource(R.string.tools_stat_down), last?.downloadMbps?.let { "${io.github.farerworks.wifibest.measure.MeasurementText.mbps(it)} Mbps" } ?: dash, Modifier.weight(1f))
+            Stat(stringResource(R.string.tools_stat_up), last?.uploadMbps?.let { "${io.github.farerworks.wifibest.measure.MeasurementText.mbps(it)} Mbps" } ?: dash, Modifier.weight(1f))
+            Stat(stringResource(R.string.tools_stat_ping), last?.pingMs?.let { "$it ms" } ?: dash, Modifier.weight(1f))
         }
-        LineIcon(androidx.compose.material.icons.Icons.AutoMirrored.Rounded.KeyboardArrowRight, tint = c.textTertiary)
+        Spacer(Modifier.height(12.dp))
+        val caption = if (last == null) {
+            stringResource(R.string.tools_never)
+        } else {
+            val age = io.github.farerworks.wifibest.measure.MeasurementText.age(nowMs, last.measuredAtEpochMs)
+            val ago = when (age.unit) {
+                io.github.farerworks.wifibest.measure.MeasurementText.AgeUnit.JUST_NOW -> stringResource(R.string.ago_just_now)
+                io.github.farerworks.wifibest.measure.MeasurementText.AgeUnit.MINUTES -> stringResource(R.string.ago_minutes, age.value)
+                io.github.farerworks.wifibest.measure.MeasurementText.AgeUnit.HOURS -> stringResource(R.string.ago_hours, age.value)
+                io.github.farerworks.wifibest.measure.MeasurementText.AgeUnit.DAYS -> stringResource(R.string.ago_days, age.value)
+            }
+            stringResource(R.string.tools_last_ago, ago)
+        }
+        Text(caption, style = MaterialTheme.typography.bodySmall, color = c.textTertiary, modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
-

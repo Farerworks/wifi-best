@@ -450,4 +450,9 @@
     <string name="sec_wpa2_wpa3">WPA2/WPA3</string>
     <string name="sec_wpa3">WPA3</string>
     <string name="sec_wpa3_ent">WPA3 Enterprise</string>
+    <string name="tools_stat_down">Down</string>
+    <string name="tools_stat_up">Up</string>
+    <string name="tools_stat_ping">Response</string>
+    <string name="tools_last_ago">Last speed test · %1$s</string>
+    <string name="tools_never">No speed test on this Wi-Fi yet</string>
 </resources>

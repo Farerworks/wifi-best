@@ -360,7 +360,7 @@ private fun measuredAtText(at: Long, now: Long): String {
 fun compareCardLine(state: MainUiState, now: Long = System.currentTimeMillis()): String {
     val r = state.dataComparison?.second
     val at = state.dataComparedAt
-    if (r == null || at == null) return stringResource(R.string.compare_ask) + " · " + stringResource(R.string.tool_data_sub)
+    if (r == null || at == null) return stringResource(R.string.compare_ask) + "\n" + stringResource(R.string.tool_data_sub)
     val minutes = ((now - at) / 60_000).toInt()
     val ago = if (minutes < 1) stringResource(R.string.compare_ago_now) else stringResource(R.string.compare_ago_min, minutes)
     val times = r.timesFaster?.let { formatTimes(it) }

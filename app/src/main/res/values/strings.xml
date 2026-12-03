@@ -451,4 +451,9 @@
     <string name="sec_wpa2_wpa3">WPA2/WPA3</string>
     <string name="sec_wpa3">WPA3</string>
     <string name="sec_wpa3_ent">WPA3 회사용</string>
+    <string name="tools_stat_down">받기</string>
+    <string name="tools_stat_up">보내기</string>
+    <string name="tools_stat_ping">응답</string>
+    <string name="tools_last_ago">지난 속도 재기 · %1$s</string>
+    <string name="tools_never">아직 이 와이파이 속도를 잰 적 없어요</string>
 </resources>
