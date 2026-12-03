@@ -73,10 +73,25 @@ import kotlin.math.roundToInt
  */
 
 /** What one comparison means for the user, a finer split than [DataVerdict]. */
-enum class CompareOutcome { DATA_WINS, WIFI_NO_INTERNET, WIFI_WINS, DATA_FAILED, SIMILAR, NO_DATA, BOTH_FAILED }
+enum class CompareOutcome {
+    DATA_WINS,
+    WIFI_NO_INTERNET,
+
+    /** Wi-Fi test failed although Android says the Wi-Fi reaches the internet: say "could not measure", not "no internet". */
+    WIFI_NOT_MEASURED,
+    WIFI_WINS,
+    DATA_FAILED,
+    SIMILAR,
+    NO_DATA,
+    BOTH_FAILED,
+}
 
 fun DataComparison.outcome(): CompareOutcome = when (verdict) {
-    DataVerdict.DATA_BETTER -> if (wifi.downloadMbps == null) CompareOutcome.WIFI_NO_INTERNET else CompareOutcome.DATA_WINS
+    DataVerdict.DATA_BETTER -> when {
+        wifi.downloadMbps != null -> CompareOutcome.DATA_WINS
+        wifiValidated -> CompareOutcome.WIFI_NOT_MEASURED
+        else -> CompareOutcome.WIFI_NO_INTERNET
+    }
     DataVerdict.WIFI_BETTER -> if (data?.downloadMbps == null) CompareOutcome.DATA_FAILED else CompareOutcome.WIFI_WINS
     DataVerdict.SIMILAR -> CompareOutcome.SIMILAR
     DataVerdict.NO_DATA -> CompareOutcome.NO_DATA
@@ -260,7 +275,8 @@ private fun plain(text: String) = AnnotatedString(text)
 @Composable
 private fun resultSides(r: DataComparison, wifiName: String?, carrier: String?): Pair<SideState, SideState> {
     val failed = SideValue.Word(R.string.compare_failed, bad = true)
-    val wifi = SideState(stringResource(R.string.side_wifi), wifiName, r.wifi.downloadMbps?.let { SideValue.Speed(it) } ?: failed)
+    val wifiFailed = if (r.outcome() == CompareOutcome.WIFI_NOT_MEASURED) SideValue.Word(R.string.compare_not_measured) else failed
+    val wifi = SideState(stringResource(R.string.side_wifi), wifiName, r.wifi.downloadMbps?.let { SideValue.Speed(it) } ?: wifiFailed)
     val data = SideState(stringResource(R.string.side_data), carrier, r.data?.downloadMbps?.let { SideValue.Speed(it) } ?: failed)
     return wifi to data
 }
@@ -280,6 +296,7 @@ private fun ResultConclusion(r: DataComparison) {
             stringResource(R.string.compare_do_data),
         )
         CompareOutcome.WIFI_NO_INTERNET -> Conclusion(plain(stringResource(R.string.compare_wifi_failed)), stringResource(R.string.compare_wifi_failed_do))
+        CompareOutcome.WIFI_NOT_MEASURED -> Conclusion(plain(stringResource(R.string.compare_wifi_not_measured)), stringResource(R.string.compare_wifi_not_measured_do))
         CompareOutcome.WIFI_WINS -> Conclusion(
             times?.let { highlighted(R.string.verdict_wifi_times, it) } ?: plain(stringResource(R.string.compare_do_wifi)),
             stringResource(R.string.compare_do_wifi),
@@ -289,6 +306,24 @@ private fun ResultConclusion(r: DataComparison) {
         CompareOutcome.NO_DATA -> Conclusion(plain(stringResource(R.string.verdict_no_data)), stringResource(R.string.compare_no_data_do))
         CompareOutcome.BOTH_FAILED -> Conclusion(plain(stringResource(R.string.verdict_both_failed)), stringResource(R.string.compare_both_do))
     }
+    // Why the Wi-Fi test failed, so "no answer in time" and "address not found" can be told apart.
+    r.wifi.failure?.let { f ->
+        Spacer(Modifier.height(6.dp))
+        Text(
+            stringResource(R.string.compare_failure_reason, stringResource(failureText(f))),
+            style = MaterialTheme.typography.bodySmall,
+            color = LocalWbColors.current.textTertiary,
+        )
+    }
+}
+
+@StringRes
+fun failureText(f: io.github.farerworks.wifibest.measure.MeasureFailure): Int = when (f) {
+    io.github.farerworks.wifibest.measure.MeasureFailure.DNS -> R.string.failure_dns
+    io.github.farerworks.wifibest.measure.MeasureFailure.TIMEOUT -> R.string.failure_timeout
+    io.github.farerworks.wifibest.measure.MeasureFailure.SECURE -> R.string.failure_secure
+    io.github.farerworks.wifibest.measure.MeasureFailure.REFUSED -> R.string.failure_refused
+    io.github.farerworks.wifibest.measure.MeasureFailure.OTHER -> R.string.failure_other
 }
 
 /** A finished result on its own, for the detail sheet: the card and, when data won, how to avoid this Wi-Fi. */
@@ -369,6 +404,7 @@ fun compareCardLine(state: MainUiState, now: Long = System.currentTimeMillis()):
         CompareOutcome.WIFI_WINS -> times?.let { stringResource(R.string.compare_card_wifi, it) } ?: stringResource(R.string.compare_do_wifi)
         CompareOutcome.SIMILAR -> stringResource(R.string.compare_card_similar)
         CompareOutcome.WIFI_NO_INTERNET -> stringResource(R.string.compare_wifi_failed)
+        CompareOutcome.WIFI_NOT_MEASURED -> stringResource(R.string.compare_wifi_not_measured)
         else -> stringResource(R.string.compare_card_failed)
     }
     return "$ago · $what"
@@ -437,7 +473,7 @@ fun DataComparePage(
                             }
                         }
                     }
-                    CompareOutcome.BOTH_FAILED -> {
+                    CompareOutcome.BOTH_FAILED, CompareOutcome.WIFI_NOT_MEASURED -> {
                         PrimaryButton(stringResource(R.string.compare_again), { actions.compare(network) })
                         Note(stringResource(R.string.tool_data_sub))
                     }

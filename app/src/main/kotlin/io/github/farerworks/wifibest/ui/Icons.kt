@@ -161,12 +161,13 @@ val SlidersIcon: ImageVector = lineIcon("Sliders") {
 val RefreshIcon: ImageVector = lineIcon("Refresh") {
     val stroke = SolidColor(Color.Black)
     path(stroke = stroke, strokeLineWidth = 8f, strokeLineCap = StrokeCap.Round) {
-        // From the top right, clockwise round to the top.
-        moveTo(76f, 30f)
-        arcTo(32f, 32f, 0f, isMoreThanHalf = true, isPositiveArc = true, x1 = 50f, y1 = 18f)
+        // A circle open at the top right: from the right, clockwise most of the way round.
+        moveTo(80f, 50f)
+        arcTo(30f, 30f, 0f, isMoreThanHalf = true, isPositiveArc = true, x1 = 65f, y1 = 24f)
     }
     path(stroke = stroke, strokeLineWidth = 8f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
-        moveTo(78f, 12f); lineTo(78f, 32f); lineTo(58f, 32f)
+        // Arrowhead at the open end, pointing on round the circle.
+        moveTo(62f, 9f); lineTo(66f, 25f); lineTo(50f, 29f)
     }
 }
 

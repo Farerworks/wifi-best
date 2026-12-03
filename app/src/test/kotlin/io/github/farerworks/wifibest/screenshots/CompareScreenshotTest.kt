@@ -76,6 +76,12 @@ class CompareScreenshotTest {
         )
     }
 
+    @Test fun wifiNotMeasured() = captureRoboImage(path("5b_wifi_not_measured")) {
+        val w = SpeedResult(null, null, failure = io.github.farerworks.wifibest.measure.MeasureFailure.TIMEOUT)
+        val d = SpeedResult(61.0, 69, 32.0)
+        Page(base.copy(dataComparison = connected.group.key to DataComparison(w, d, DataVerdictRule.decide(w, d), wifiValidated = true), dataComparedAt = now - 60_000))
+    }
+
     @Test fun dataWins() = captureRoboImage(path("3_data_wins")) { Page(dataWins) }
 
     @Test fun wifiWins() = captureRoboImage(path("4_wifi_wins")) { Page(wifiWins) }

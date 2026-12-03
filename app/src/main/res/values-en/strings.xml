@@ -455,4 +455,15 @@
     <string name="tools_stat_ping">Response</string>
     <string name="tools_last_ago">Last speed test · %1$s</string>
     <string name="tools_never">No speed test on this Wi-Fi yet</string>
+    <string name="compare_not_measured">Not measured</string>
+    <string name="compare_wifi_not_measured">Could not measure the Wi-Fi</string>
+    <string name="compare_wifi_not_measured_do">The phone says this Wi-Fi reaches the internet. Try again in a moment.</string>
+    <string name="compare_failure_reason">Reason: %1$s</string>
+    <string name="failure_dns">address not found (DNS)</string>
+    <string name="failure_timeout">no answer in time</string>
+    <string name="failure_secure">secure connection failed</string>
+    <string name="failure_refused">connection refused</string>
+    <string name="failure_other">unknown error</string>
+    <string name="hidden_show">Show %1$d hidden networks</string>
+    <string name="hidden_fold">Hide %1$d hidden networks</string>
 </resources>

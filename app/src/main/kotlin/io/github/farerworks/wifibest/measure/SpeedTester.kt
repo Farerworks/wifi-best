@@ -50,7 +50,24 @@ data class SpeedResult(
     val uploadMbps: Double? = null,
     /** Median response time while the download ran; much higher than [pingMs] means lag when busy. */
     val loadedPingMs: Int? = null,
+    /** Why the download failed, when it did; shown so a failure can be told apart from "no internet". */
+    val failure: MeasureFailure? = null,
 )
+
+/** The kind of error behind a failed test, in words people can act on. */
+enum class MeasureFailure {
+    DNS, TIMEOUT, SECURE, REFUSED, OTHER;
+
+    companion object {
+        fun of(e: Throwable): MeasureFailure = when (e) {
+            is java.net.UnknownHostException -> DNS
+            is java.net.SocketTimeoutException -> TIMEOUT
+            is javax.net.ssl.SSLException -> SECURE
+            is java.net.ConnectException -> REFUSED
+            else -> OTHER
+        }
+    }
+}
 
 /** Which part of the speed test is running, for the progress line. */
 enum class SpeedPhase { LATENCY, DOWNLOAD, UPLOAD }
@@ -69,9 +86,24 @@ const val LAG_UNDER_LOAD_MS = 100
 class SpeedTester(context: Context) {
     private val connectivity = context.getSystemService(ConnectivityManager::class.java)
 
-    fun wifiNetwork(): Network? = connectivity.allNetworksCompat().firstOrNull { net ->
-        connectivity.getNetworkCapabilities(net)?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true
+    /**
+     * The Wi-Fi network to test. Some phones hold more than one Wi-Fi network (a second
+     * connection, a local-only one), so the one Android has confirmed reaches the internet wins.
+     */
+    fun wifiNetwork(): Network? {
+        val wifi = connectivity.allNetworksCompat().mapNotNull { net ->
+            connectivity.getNetworkCapabilities(net)?.takeIf { it.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) }?.let { net to it }
+        }
+        return (
+            wifi.firstOrNull { it.second.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) && it.second.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) }
+                ?: wifi.firstOrNull { it.second.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) }
+                ?: wifi.firstOrNull()
+            )?.first
     }
+
+    /** Whether Android itself has confirmed that [network] reaches the internet. */
+    fun isValidated(network: Network): Boolean =
+        connectivity.getNetworkCapabilities(network)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true
 
     /**
      * The full test: idle latency, then download while timing small requests alongside it
@@ -115,10 +147,12 @@ class SpeedTester(context: Context) {
         uploadMs: Long = 0,
         onDownloadMbps: (Double) -> Unit = {},
     ): SpeedResult = withContext(Dispatchers.IO) {
-        val ping = runCatching { latency(network) }.getOrNull()
-        val download = runCatching { download(network, downloadUrl, maxMs, onDownloadMbps) }.getOrNull()
-        val upload = if (uploadBytes > 0) runCatching { upload(network, uploadBytes, uploadMs) }.getOrNull() else null
-        SpeedResult(download, ping, upload)
+        var firstError: Throwable? = null
+        fun <T> attempt(block: () -> T): T? = runCatching(block).onFailure { if (firstError == null) firstError = it }.getOrNull()
+        val ping = attempt { latency(network) }
+        val download = attempt { download(network, downloadUrl, maxMs, onDownloadMbps) }
+        val upload = if (uploadBytes > 0) attempt { upload(network, uploadBytes, uploadMs) } else null
+        SpeedResult(download, ping, upload, failure = if (download == null) firstError?.let(MeasureFailure::of) ?: MeasureFailure.OTHER else null)
     }
 
     private fun latency(network: Network): Int {

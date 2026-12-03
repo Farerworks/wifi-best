@@ -100,4 +100,11 @@ class NetworkScorerTest {
         assertEquals("Cafe", result.networks.first().group.ssid)
         assertTrue(!result.networks.first().group.lookalike)
     }
+
+    @Test fun `hidden networks go last, unless connected`() {
+        val result = scorer.score(listOf(ap(null, -40, channel = 149), ap("Cafe", -75, channel = 36), ap(null, -45, channel = 44, connected = true)))
+        assertEquals(listOf<String?>(null, "Cafe", null), result.networks.map { it.group.ssid })
+        assertTrue(result.networks.first().group.isConnected)
+        assertFalse(result.networks.last().group.isConnected)
+    }
 }

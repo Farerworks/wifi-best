@@ -18,6 +18,12 @@ class CompareOutcomeTest {
 
     @Test fun `wifi without internet is its own case`() = assertEquals(CompareOutcome.WIFI_NO_INTERNET, outcome(null, 3.0))
 
+    @Test fun `failed wifi test is not called no internet when android says it works`() {
+        val w = SpeedResult(null, null, failure = io.github.farerworks.wifibest.measure.MeasureFailure.TIMEOUT)
+        val d = r(40.0)
+        assertEquals(CompareOutcome.WIFI_NOT_MEASURED, DataComparison(w, d, DataVerdictRule.decide(w, d), wifiValidated = true).outcome())
+    }
+
     @Test fun `wifi wins`() = assertEquals(CompareOutcome.WIFI_WINS, outcome(80.0, 20.0))
 
     @Test fun `data failed is its own case`() = assertEquals(CompareOutcome.DATA_FAILED, outcome(3.0, null))

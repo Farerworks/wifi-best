@@ -22,7 +22,13 @@ enum class DataVerdict {
     BOTH_FAILED,
 }
 
-data class DataComparison(val wifi: SpeedResult, val data: SpeedResult?, val verdict: DataVerdict) {
+data class DataComparison(
+    val wifi: SpeedResult,
+    val data: SpeedResult?,
+    val verdict: DataVerdict,
+    /** Android had confirmed the Wi-Fi reaches the internet: a failed Wi-Fi test is then our failure, not the Wi-Fi's. */
+    val wifiValidated: Boolean = false,
+) {
     /** How many times faster the winner downloads, for "2.3x faster". Null unless one side clearly won. */
     val timesFaster: Double?
         get() {
@@ -88,17 +94,23 @@ class DataComparer(private val context: Context, private val tester: SpeedTester
 
     suspend fun run(onProgress: (CompareProgress) -> Unit = {}): DataComparison {
         onProgress(CompareProgress(CompareStep.WIFI))
-        val wifiNet = tester.wifiNetwork()
-        val wifi = if (wifiNet != null) {
-            measureOn(wifiNet) { onProgress(CompareProgress(CompareStep.WIFI, liveMbps = it)) }
-        } else {
-            SpeedResult(null, null)
+        suspend fun testWifi(): SpeedResult {
+            val net = tester.wifiNetwork() ?: return SpeedResult(null, null)
+            return measureOn(net) { onProgress(CompareProgress(CompareStep.WIFI, liveMbps = it)) }
+        }
+        var wifi = testWifi()
+        // When Android says this Wi-Fi works but the test failed, try once more: the first
+        // connection after joining a network sometimes fails while the route settles.
+        val validated = tester.wifiNetwork()?.let(tester::isValidated) == true
+        if (wifi.downloadMbps == null && validated) {
+            kotlinx.coroutines.delay(1_000)
+            wifi = testWifi()
         }
         onProgress(CompareProgress(CompareStep.DATA, wifi))
         val data = withCellular(CELLULAR_WAIT_MS) { net ->
             measureOn(net) { onProgress(CompareProgress(CompareStep.DATA, wifi, it)) }
         }
-        return DataComparison(wifi, data, DataVerdictRule.decide(wifi, data))
+        return DataComparison(wifi, data, DataVerdictRule.decide(wifi, data), wifiValidated = validated)
     }
 
     /**

@@ -97,8 +97,11 @@ class NetworkScorer(
             Triple(group, bestAp, breakdown)
         }
 
+        // Hidden networks go last: without knowing the name nobody can join one, so it is never
+        // the recommendation (mesh backhaul and set-top boxes often run several of them).
         val ordered = scored.sortedWith(
-            compareByDescending<Triple<NetworkGroup, AccessPoint, ScoreBreakdown>> { it.third.total }
+            compareBy<Triple<NetworkGroup, AccessPoint, ScoreBreakdown>> { it.first.isHidden && !it.first.isConnected }
+                .thenByDescending { it.third.total }
                 .thenByDescending { it.first.strongest.rssiDbm }
                 .thenBy { it.first.ssid ?: "￿" },
         )

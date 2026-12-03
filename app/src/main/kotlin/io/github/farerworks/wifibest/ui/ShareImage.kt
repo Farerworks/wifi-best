@@ -167,6 +167,7 @@ object CompareShareImage {
             CompareOutcome.WIFI_WINS -> R.string.verdict_wifi_times
             CompareOutcome.SIMILAR -> return context.getString(R.string.verdict_similar)
             CompareOutcome.WIFI_NO_INTERNET -> return context.getString(R.string.compare_wifi_failed)
+            CompareOutcome.WIFI_NOT_MEASURED -> return context.getString(R.string.compare_wifi_not_measured)
             CompareOutcome.DATA_FAILED -> return context.getString(R.string.compare_data_failed)
             CompareOutcome.NO_DATA -> return context.getString(R.string.verdict_no_data)
             CompareOutcome.BOTH_FAILED -> return context.getString(R.string.verdict_both_failed)

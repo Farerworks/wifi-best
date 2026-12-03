@@ -99,7 +99,11 @@ fun MainScreen(
         }
         val result = state.result
         val best = result?.networks?.firstOrNull()
-        val others = result?.networks?.drop(1).orEmpty()
+        // Hidden networks nobody can join are folded away at the end of the list.
+        var showHidden by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+        val rest = result?.networks?.drop(1).orEmpty()
+        val hiddenCount = rest.count { it.group.isHidden && !it.group.isConnected }
+        val others = if (showHidden) rest else rest.filterNot { it.group.isHidden && !it.group.isConnected }
         val connected = result?.connected
         val badReason = badConnectionReason(state)
 
@@ -214,6 +218,16 @@ fun MainScreen(
                     }
                 }
                 item { Spacer(Modifier.height(12.dp)) }
+            }
+            if (hiddenCount > 0) {
+                gapItem {
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        BlueTextButton(
+                            stringResource(if (showHidden) R.string.hidden_fold else R.string.hidden_show, hiddenCount),
+                            { showHidden = !showHidden },
+                        )
+                    }
+                }
             }
             gapItem {
                 // The detailed tools moved to their own tab; point there from the end of the list.
