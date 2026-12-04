@@ -180,13 +180,32 @@ fun AboutScreen(
                     }
                 }
             }
-            Text(
-                stringResource(R.string.about_footer, AppInfo.MAKER),
-                style = MaterialTheme.typography.bodySmall,
-                color = c.textTertiary,
-                modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp),
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-            )
+            // Who made it: the studio logo (keeps its own colours; drawable-night holds the dark one) over the copyright line.
+            // The whole block is one link, so the tap area is well over 48dp instead of the 20dp logo alone.
+            // 12dp list gap + 4dp + 8dp inner padding = 24dp from the last card, the design system's section gap.
+            Box(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 16.dp), contentAlignment = Alignment.Center) {
+                Column(
+                    Modifier
+                        .clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
+                        .clickable(role = androidx.compose.ui.semantics.Role.Button) { actions.openUrl(AppInfo.STUDIO_URL) }
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Image(
+                        painter = painterResource(R.drawable.farerworks_logo),
+                        contentDescription = AppInfo.MAKER,
+                        modifier = Modifier.height(20.dp),
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        stringResource(R.string.about_footer, AppInfo.MAKER),
+                        style = MaterialTheme.typography.bodySmall,
+                        // 13sp text uses textSecondary: textTertiary is under 4.5:1 on the page colour in both themes.
+                        color = c.textSecondary,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    )
+                }
+            }
         }
     }
 
