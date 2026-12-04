@@ -15,6 +15,13 @@
 | 후원 링크 | GitHub Sponsors 추천 | 본부 |
 | 오픈소스 준비물 중 남은 하나: 후원 파일 (나머지 4가지는 2026-11-29에 했어요) | 후원 링크를 정하면 바로 넣어요 | 본부 → [references/OPEN_SOURCE.md](references/OPEN_SOURCE.md) 8장 |
 
+## 2026-12-04
+
+| 결정 | 이유 | 자세히 |
+|---|---|---|
+| **설정 탭 맨 아래, 저작권 줄 위에 Farerworks Studio 로고를 넣어요.** 밝은 화면과 어두운 화면에 맞는 색이 따로 있어요. 로고와 저작권 줄을 한 덩어리로 묶어 누르는 영역을 48 이상으로 했어요 | 스튜디오 이름을 앱 안에서도 알리기. 디자인 논의 방이 만들고 본부가 합침 (사용자 결정 "합쳐 줘") | [PR #1](https://github.com/Farerworks/wifi-best/pull/1), [screenshots/14f_settings_footer_light_dark.png](screenshots/14f_settings_footer_light_dark.png) |
+| **사업 메모를 비공개 저장소로 옮길지는 나중에 정해요** | 유료 기능 가격이나 상표를 정하기 전에 다시 이야기하기로 함 | [STATUS.md](STATUS.md) |
+
 ## 2026-12-03
 
 | 결정 | 이유 | 자세히 |

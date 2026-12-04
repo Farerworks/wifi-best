@@ -48,7 +48,7 @@ Claude 앱 사이드바의 **"베스티파이"** 묶음 안에 있어요.
 | 세션 | 역할 | 상태 |
 |---|---|---|
 | **1 본부실 [BF]** | 본부: 전략 총괄, 앱 코드 수정, 빌드, 출시 | 디자인 적용과 폰 확인 끝, 새 기능 4가지 차례 |
-| 2 디자인실 [BF] | 디자인 방향 정하기 | 화면 다듬기 기준 끝 → [design/POLISH.md](design/POLISH.md) (위쪽 바 모양만 사용자 결정 남음). 로고 "다. 통통한 핀" 적용. 메뉴 구성 검토 끝 → [design/NAVIGATION.md](design/NAVIGATION.md) (사용자 결정 7개 남음). 이전 결과: [design/DIRECTION.md](design/DIRECTION.md) |
+| 2 디자인실 [BF] | 디자인 방향 정하기 | 화면 다듬기 기준 끝 → [design/POLISH.md](design/POLISH.md) (위쪽 바 모양만 사용자 결정 남음). 로고 "다. 통통한 핀" 적용. 설정 탭 맨 아래 스튜디오 로고 합침 (2026-12-04, PR #1). 메뉴 구성 검토 끝 → [design/NAVIGATION.md](design/NAVIGATION.md) (사용자 결정 7개 남음). 이전 결과: [design/DIRECTION.md](design/DIRECTION.md) |
 | 3 자료실 [BF] | 잘 만든 앱, 경쟁 기능, 문구, 스토어, 오픈소스 운영 조사. 2026-12-02부터 시장·성장 조사도 맡아요 | 성장 조사 끝남 → [references/GROWTH.md](references/GROWTH.md) |
 | 4 홍보실 [BF] | 계정 소개 글, 첫 글 초안, 출시 체크리스트 | 초안 완성 (글 ③의 이름 후보 목록만 비어 있음) → [launch/PROMO.md](launch/PROMO.md), [launch/LAUNCH.md](launch/LAUNCH.md) |
 | 5 작명실 [BF] | 이름 후보와 상표·도메인 확인 | 끝남 → [NAMING.md](NAMING.md) |
