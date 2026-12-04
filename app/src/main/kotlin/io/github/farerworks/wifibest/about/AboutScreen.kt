@@ -180,13 +180,24 @@ fun AboutScreen(
                     }
                 }
             }
-            Text(
-                stringResource(R.string.about_footer, AppInfo.MAKER),
-                style = MaterialTheme.typography.bodySmall,
-                color = c.textTertiary,
-                modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp),
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-            )
+            // Who made it: the studio logo (keeps its own colours; drawable-night holds the dark one) over the copyright line.
+            Column(
+                Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Image(
+                    painter = painterResource(R.drawable.farerworks_logo),
+                    contentDescription = AppInfo.MAKER,
+                    modifier = Modifier.height(20.dp).clickable { actions.openUrl(AppInfo.STUDIO_URL) },
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    stringResource(R.string.about_footer, AppInfo.MAKER),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = c.textTertiary,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                )
+            }
         }
     }
 
