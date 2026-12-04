@@ -182,15 +182,3 @@ PARTICULAR PURPOSE. See the GNU General Public License for more details.
 ```
 
 전문은 [LICENSE](LICENSE)를 보세요.
-
-<br>
-<p align="center">
-  <a href="https://github.com/Farerworks">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="docs/brand/farerworks_dark.svg">
-      <img src="docs/brand/farerworks.svg" alt="Farerworks Studio" height="28">
-    </picture>
-  </a>
-  <br>
-  <sub>© 2026 Farerworks Studio</sub>
-</p>
