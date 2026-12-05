@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>속도 측정·자리 찾기 시안</title>
+<style>
+.ph{--page:#F3F4F6;--card:#fff;--t1:#141C2E;--t2:#5B6470;--t3:#6E7681;--track:#E3E6EA;--accent:#2150D8;--at:#2150D8;--soft:#E8EEFC;--good:#12A150;--fair:#E07A00;--poor:#E5483B}
+.ph.dk{--page:#0F1013;--card:#1B1D21;--t1:#F1F3F5;--t2:#A3ABB5;--t3:#6B737D;--track:#2D3036;--accent:#3D6BEB;--at:#7FA2F7;--soft:#1A2747;--good:#3DD68C;--fair:#FFA940;--poor:#FF6B5E}
+*{box-sizing:border-box}
+body{margin:0;background:#C9CDD3;font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;color:#141C2E}
+h1{font-size:20px;margin:20px 16px 4px} h2{font-size:18px;margin:28px 16px 4px}
+p.note{margin:0 16px 12px;color:#3B434C;font-size:14px;line-height:1.5}
+.row{display:flex;flex-wrap:wrap;gap:16px;padding:0 16px 8px;align-items:flex-start}
+.pair{display:flex;flex-direction:column;gap:6px}
+.cap{font-weight:800;font-size:14px}
+.two{display:flex;gap:10px}
+.ph{width:340px;background:var(--page);color:var(--t1);border-radius:26px;overflow:hidden;border:1px solid rgba(0,0,0,.15);position:relative}
+.top{height:56px;display:flex;align-items:center;gap:4px;padding:0 8px 0 4px;font:700 22px/28px inherit;font-family:inherit;margin-top:20px}
+.top .b{width:44px;text-align:center;color:var(--t2);font-size:20px}
+.bd{padding:4px 16px 18px;display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border-radius:20px;padding:24px;position:relative;overflow:hidden}
+.prog{position:absolute;left:0;top:0;height:4px;background:var(--accent)}
+.meta{display:flex;justify-content:space-between;font-size:13px;line-height:18px;color:var(--t2)}
+.ring{display:flex;justify-content:center;margin:12px 0 4px;position:relative}
+.ring .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .l{font-size:13px;color:var(--t2);font-weight:600}
+.ring .n{font-weight:700;font-size:56px;line-height:60px;font-variant-numeric:tabular-nums;letter-spacing:-1px}
+.ring .n.sm{font-size:17px;line-height:24px;font-weight:600;letter-spacing:0}
+.ring .n.q{color:var(--t3)}
+.ring .u{font-size:13px;color:var(--t2)}
+.wave{height:40px;margin-top:4px}
+.cells{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.cell{background:var(--page);border-radius:12px;padding:10px 12px}
+.cell .k{font-size:12px;line-height:16px;font-weight:600;color:var(--t2)}
+.cell .v{font-size:17px;line-height:24px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cell .v small{font-size:12px;color:var(--t2);font-weight:400}
+.cell.on{outline:2px solid var(--accent);outline-offset:-2px}
+.cell.wait .v{color:var(--t3)}
+.blink{animation:bk 1s ease-in-out infinite alternate}@keyframes bk{to{opacity:.45}}
+.hr{border-top:1px solid var(--track);margin:16px 0}
+.v1{font-weight:700;font-size:22px;line-height:28px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{height:22px;line-height:22px;padding:0 8px;border-radius:99px;font-size:12px;font-weight:600;background:var(--soft);color:var(--at)}
+.chip.mid{background:var(--page);color:var(--t2)}
+.cmp{font-weight:600;font-size:17px;line-height:24px}
+.br{display:grid;grid-template-columns:96px 1fr;align-items:center;gap:8px;margin-top:8px;font-size:13px;color:var(--t2);font-variant-numeric:tabular-nums}
+.bar{height:8px;border-radius:99px;background:var(--track);overflow:hidden}.bar i{display:block;height:100%;border-radius:99px;background:var(--t3)}.bar i.w{background:var(--accent)}
+.small{font-size:13px;line-height:18px;color:var(--t2);margin-top:8px}
+.btn{height:56px;border-radius:16px;background:var(--accent);color:#fff;font-weight:600;font-size:16px;display:flex;align-items:center;justify-content:center}
+.btn2{height:48px;border-radius:14px;background:var(--soft);color:var(--at);font-weight:600;font-size:16px;display:flex;align-items:center;justify-content:center}
+.under{text-align:center;font-size:13px;color:var(--t2)}
+.fold{display:flex;justify-content:space-between;align-items:center;height:48px;background:var(--card);border-radius:20px;padding:0 20px;font-size:15px}
+.fold span:last-child{color:var(--t3)}
+/* seat */
+.tint{position:absolute;inset:0;pointer-events:none}
+.seat{text-align:center;padding:28px 24px 24px}
+.bars5{display:flex;gap:10px;justify-content:center;align-items:flex-end;height:96px;margin:16px 0 14px}
+.bars5 i{width:28px;border-radius:8px;background:var(--track);display:block}
+.word{font-weight:700;font-size:32px;line-height:40px}
+.dir{font-weight:600;font-size:17px;line-height:24px;margin-top:8px}
+.track{position:relative;height:8px;border-radius:99px;background:linear-gradient(90deg,var(--poor),var(--fair) 50%,var(--good));margin:28px 4px 8px;opacity:.9}
+.dot{position:absolute;top:50%;width:18px;height:18px;border-radius:50%;background:var(--card);border:4px solid var(--t1);transform:translate(-50%,-50%)}
+.star{position:absolute;top:-22px;transform:translateX(-50%);font-size:16px;color:var(--at)}
+.ends{display:flex;justify-content:space-between;font-size:12px;color:var(--t2)}
+.lrow{display:grid;grid-template-columns:1fr auto;align-items:center;min-height:64px;padding:8px 0;border-bottom:1px solid var(--track)}
+.lrow:last-child{border-bottom:0}
+.lrow b{font-size:17px;font-weight:600}.lrow .s{font-size:13px;color:var(--t2)}
+.mini{display:inline-flex;gap:3px;align-items:flex-end;height:16px;vertical-align:middle;margin-right:6px}.mini i{width:5px;border-radius:2px;background:var(--track)}
+</style></head><body>
+<h1>속도 측정 · 좋은 자리 찾기 — 시안</h1>
+<p class="note">설명은 같은 폴더의 SPEED_AND_SEAT.md. 화면마다 왼쪽이 밝은 화면, 오른쪽이 어두운 화면이에요. 속도는 바늘 없는 둥근 고리(점수 링과 같은 모양), 자리 찾기는 큰 막대 5칸 + 쉬운 말 + 방향 화살표예요.</p>
+<h2>1. 속도 측정</h2><div class="row" id="speed"></div>
+<h2>2. 좋은 자리 찾기</h2><div class="row" id="seat"></div>
+<script>
+// log scale 1..1000 Mbps -> 0..1
+const frac=m=>m<=0?0:Math.min(1,Math.max(0,Math.log10(m)/3));
+function ring(v){const R=86,C=2*Math.PI*R,f=v.f??0;
+ const ticks=[1,10,100,1000].map((t,i)=>{const a=-Math.PI/2+frac(t)*2*Math.PI*.999;return `<circle cx="${100+(R+14)*Math.cos(a)}" cy="${100+(R+14)*Math.sin(a)}" r="1.6" fill="var(--t3)"/>`}).join('');
+ const arc=f>0?`<circle cx="100" cy="100" r="${R}" fill="none" stroke="${v.col||'var(--accent)'}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C*f} ${C}" transform="rotate(-90 100 100)" opacity="${v.op||1}"/>`:'';
+ const spin=v.spin?`<circle cx="100" cy="14" r="7" fill="var(--accent)"/>`:'';
+ return `<div class="ring"><svg width="200" height="200" viewBox="0 0 200 200"><circle cx="100" cy="100" r="${R}" fill="none" stroke="var(--track)" stroke-width="14"/>${arc}${spin}${ticks}</svg>
+ <div class="c">${v.l?`<div class="l">${v.l}</div>`:''}<div class="n ${v.cls||''}">${v.n}</div>${v.u?`<div class="u">${v.u}</div>`:''}</div></div>`;}
+function wave(pts,col){const w=292,h=40,max=Math.max(...pts)*1.15;const d=pts.map((p,i)=>`${i?'L':'M'}${(i/(pts.length-1)*w).toFixed(1)} ${(h-p/max*h).toFixed(1)}`).join(' ');
+ return `<svg class="wave" width="100%" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><path d="${d} L${w} ${h} L0 ${h}Z" fill="${col}" opacity=".12"/><path d="${d}" fill="none" stroke="${col}" stroke-width="2"/></svg>`;}
+const cells=(a)=>`<div class="cells">${a.map(c=>`<div class="cell ${c[2]||''}"><div class="k">${c[0]}</div><div class="v">${c[1]}</div></div>`).join('')}</div>`;
+const shell=(t,b,dk)=>`<div class="ph ${dk?'dk':''}"><div class="top"><span class="b">←</span>${t}</div><div class="bd">${b}</div></div>`;
+const pair=(cap,html,id)=>document.getElementById(id).insertAdjacentHTML('beforeend',`<div class="pair"><div class="cap">${cap}</div><div class="two">${shell(html[0],html[1],0)}${shell(html[0],html[1],1)}</div></div>`);
+const META=`<div class="meta"><span>MoonCafe_5G · 5GHz</span><span>%R%</span></div>`;
+const T='속도 측정';
+pair('① 시작 전',[T,`<div class="card">${META.replace('%R%','지난번 77 Mbps')}${ring({n:'–',cls:'q',u:'Mbps'})}${cells([['응답','–','wait'],['받기','–','wait'],['보내기','–','wait']])}</div>
+ <div class="btn">측정 시작</div><div class="under">약 15초 · 데이터 최대 35MB</div>`],'speed');
+pair('② 받기 재는 중 — 숫자가 실시간으로 올라가요',[T,`<div class="card"><div class="prog" style="width:42%"></div>${META.replace('%R%','약 9초')}${ring({l:'받기 ↓',n:'64',u:'Mbps',f:frac(64)})}${wave([5,18,31,44,52,57,60,63,61,64],'var(--accent)')}${cells([['응답','23 <small>ms</small>'],['받기','<span class="blink">64</span> <small>Mbps</small>','on'],['보내기','–','wait']])}</div>
+ <div class="btn2">그만두기</div>`],'speed');
+pair('③ 보내기 재는 중 — 같은 자리에서 바뀌어요',[T,`<div class="card"><div class="prog" style="width:80%"></div>${META.replace('%R%','약 3초')}${ring({l:'보내기 ↑',n:'27',u:'Mbps',f:frac(27),col:'var(--at)',op:.6})}${wave([4,11,19,24,26,27,28,27],'var(--at)')}${cells([['응답','23 <small>ms</small>'],['받기','89 <small>Mbps</small>'],['보내기','<span class="blink">27</span> <small>Mbps</small>','on']])}</div>
+ <div class="btn2">그만두기</div>`],'speed');
+pair('④ 결과',[T,`<div class="card">${META.replace('%R%','방금 · 오후 3:12')}${ring({l:'받기 ↓',n:'89',u:'Mbps',f:frac(89)})}${cells([['응답','23 <small>ms</small>'],['받기','89 <small>Mbps</small>'],['보내기','31 <small>Mbps</small>']])}
+ <div class="hr"></div><div class="v1">4K 영상과 영상통화도 OK예요</div>
+ <div class="chips"><span class="chip">✓ 메신저·웹</span><span class="chip">✓ HD 영상</span><span class="chip">✓ 영상통화</span><span class="chip">✓ 4K 영상</span><span class="chip mid">△ 온라인 게임</span></div>
+ <div class="hr"></div><div class="cmp">지난번보다 12 Mbps 빨라요</div>
+ <div class="br"><span>어제 오후 7:40</span><div class="bar"><i style="width:86%"></i></div></div>
+ <div class="br"><span style="color:var(--at);font-weight:600">지금</span><div class="bar"><i class="w" style="width:100%"></i></div></div>
+ <div class="small">이 와이파이 기록 6번 중 가장 빨라요</div></div>
+ <div class="fold"><span>자세히 · 많이 쓸 때 응답 48 ms</span><span>›</span></div><div class="btn2">다시 재기</div>`],'speed');
+
+// seat
+const COLS={5:'var(--good)',4:'var(--good)',3:'var(--fair)',2:'var(--poor)',1:'var(--poor)'};
+function bars(n){const hs=[30,48,64,80,96];return `<div class="bars5">${hs.map((h,i)=>`<i style="height:${h}px;${i<n?`background:${COLS[n]}`:''}"></i>`).join('')}</div>`;}
+function seat(o){return `<div class="card seat"><div class="tint" style="background:${COLS[o.n]};opacity:.10"></div>
+ <div class="meta" style="justify-content:center">MoonCafe_5G</div>${bars(o.n)}<div class="word">${o.w}</div>
+ <div class="dir" style="color:${o.dc}">${o.d}</div>
+ <div class="track"><span class="star" style="left:${o.best}%">★</span><span class="dot" style="left:${o.now}%"></span></div>
+ <div class="ends"><span>약함</span><span>아주 좋음</span></div>
+ <div class="small">${o.s}</div></div>
+ <div class="fold"><span>신호 숫자와 지난 2분 그래프</span><span>›</span></div>`;}
+const S='좋은 자리 찾기';
+pair('① 좋아지고 있어요',[S,seat({n:4,w:'좋아요',d:'▲ 좋아지고 있어요',dc:'var(--at)',now:66,best:80,s:'지금까지 최고는 "아주 좋아요"였어요 · 12초 전'})+`<div class="btn2">여기 재기</div>`],'seat');
+pair('② 나빠지고 있어요',[S,seat({n:2,w:'약해요',d:'▼ 나빠지고 있어요',dc:'var(--t2)',now:28,best:80,s:'아까 그쪽이 더 좋았어요 · 최고 "아주 좋아요"'})+`<div class="btn2">여기 재기</div>`],'seat');
+pair('③ 새 최고 — 짧게 두 번 진동',[S,seat({n:5,w:'아주 좋아요',d:'★ 여기가 지금까지 최고예요',dc:'var(--at)',now:88,best:88,s:'이 자리를 저장해 두면 다음에 알려 드려요'})+`<div class="btn2">여기 재기</div>`],'seat');
+const mini=n=>`<span class="mini">${[6,9,12,16].map((h,i)=>`<i style="height:${h}px;${i<n?'background:var(--at)':''}"></i>`).join('')}</span>`;
+pair('④ (선택) 멈춰서 재기 — 잰 자리 목록',[S,`<div class="card" style="padding:20px"><div class="v1" style="font-size:17px;line-height:24px">창가가 제일 빨라요 · 89 Mbps</div><div class="small" style="margin-top:2px">3곳을 쟀어요 · 신호가 강해도 느린 곳이 있어요</div>
+ <div class="hr" style="margin:12px 0 4px"></div>
+ <div class="lrow"><div><b>${mini(4)}창가</b><div class="s">89 Mbps · 응답 23 ms</div></div><span class="chip">★ 제일 빨라요</span></div>
+ <div class="lrow"><div><b>${mini(4)}입구 쪽</b><div class="s">12 Mbps · 응답 61 ms · 신호는 강한데 느려요</div></div><span></span></div>
+ <div class="lrow"><div><b>${mini(3)}안쪽 소파</b><div class="s">41 Mbps · 응답 30 ms</div></div><span></span></div></div>
+ <div class="btn2">여기 재기 (약 4초 · 최대 5MB)</div>`],'seat');
+</script></body></html>
