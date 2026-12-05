@@ -141,18 +141,18 @@ class MainActivity : ComponentActivity(), MainActions, AboutActions {
                                         actions = compareActions,
                                     )
                                 },
+                                onSpotCheck = viewModel::spotCheck,
+                                onNameSpot = viewModel::nameSpot,
                             ) {
                                 val connected = state.result?.connected
                                 if (connected == null) {
-                                    Text(stringResource(R.string.tools_not_connected))
+                                    io.github.farerworks.wifibest.ui.WbCard { Text(stringResource(R.string.tools_not_connected)) }
                                 } else {
-                                    DetailActions(
-                                        connected,
+                                    io.github.farerworks.wifibest.ui.SpeedTestPage(
                                         state,
-                                        onConnect = ::openWifiPanel,
-                                        onMeasure = viewModel::measure,
-                                        onCompareData = viewModel::compareWithData,
-                                        onOpenWifiSettings = ::openWifiSettings,
+                                        connected,
+                                        onStart = { viewModel.measure(connected) },
+                                        onStop = viewModel::stopMeasure,
                                     )
                                 }
                             }

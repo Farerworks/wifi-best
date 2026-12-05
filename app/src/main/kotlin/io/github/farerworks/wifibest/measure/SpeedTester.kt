@@ -72,6 +72,14 @@ enum class MeasureFailure {
 /** Which part of the speed test is running, for the progress line. */
 enum class SpeedPhase { LATENCY, DOWNLOAD, UPLOAD }
 
+/** Where a running speed test is: the part, its live speed, and the parts already done. */
+data class SpeedProgress(
+    val phase: SpeedPhase,
+    val liveMbps: Double? = null,
+    val pingMs: Int? = null,
+    val downloadMbps: Double? = null,
+)
+
 /** Loaded latency this much above idle latency feels like lag in calls and games. */
 const val LAG_UNDER_LOAD_MS = 100
 
@@ -109,11 +117,11 @@ class SpeedTester(context: Context) {
      * The full test: idle latency, then download while timing small requests alongside it
      * (latency under load), then upload.
      */
-    suspend fun run(onPhase: (SpeedPhase) -> Unit = {}): SpeedResult = withContext(Dispatchers.IO) {
+    suspend fun run(onProgress: (SpeedProgress) -> Unit = {}): SpeedResult = withContext(Dispatchers.IO) {
         val network = wifiNetwork() ?: return@withContext SpeedResult(null, null)
-        onPhase(SpeedPhase.LATENCY)
+        onProgress(SpeedProgress(SpeedPhase.LATENCY))
         val ping = runCatching { latency(network) }.getOrNull()
-        onPhase(SpeedPhase.DOWNLOAD)
+        onProgress(SpeedProgress(SpeedPhase.DOWNLOAD, pingMs = ping))
         val loaded = java.util.Collections.synchronizedList(mutableListOf<Long>())
         val download = coroutineScope {
             val pinger = launch(Dispatchers.IO) {
@@ -125,13 +133,21 @@ class SpeedTester(context: Context) {
                     delay(SpeedTestConfig.LOADED_PING_INTERVAL_MS)
                 }
             }
-            val mbps = runCatching { download(network, SpeedTestConfig.DOWNLOAD_URL, SpeedTestConfig.MAX_DOWNLOAD_MS) }.getOrNull()
+            val mbps = runCatching {
+                download(network, SpeedTestConfig.DOWNLOAD_URL, SpeedTestConfig.MAX_DOWNLOAD_MS) {
+                    onProgress(SpeedProgress(SpeedPhase.DOWNLOAD, it, ping))
+                }
+            }.getOrNull()
             pinger.cancel()
             mbps
         }
         val loadedPing = loaded.toList().sorted().takeIf { it.size >= 3 }?.let { it[it.size / 2].toInt() }
-        onPhase(SpeedPhase.UPLOAD)
-        val upload = runCatching { upload(network, SpeedTestConfig.MAX_UPLOAD_BYTES, SpeedTestConfig.MAX_UPLOAD_MS) }.getOrNull()
+        onProgress(SpeedProgress(SpeedPhase.UPLOAD, pingMs = ping, downloadMbps = download))
+        val upload = runCatching {
+            upload(network, SpeedTestConfig.MAX_UPLOAD_BYTES, SpeedTestConfig.MAX_UPLOAD_MS) {
+                onProgress(SpeedProgress(SpeedPhase.UPLOAD, it, ping, download))
+            }
+        }.getOrNull()
         SpeedResult(download, ping, upload, loadedPing)
     }
 
@@ -207,8 +223,11 @@ class SpeedTester(context: Context) {
         }
     }
 
-    /** Sends random bytes, at most [maxBytes] or for [maxMs], and returns megabits per second. */
-    private fun upload(network: Network, maxBytes: Long, maxMs: Long): Double {
+    /**
+     * Sends random bytes, at most [maxBytes] or for [maxMs], and returns megabits per second.
+     * [onMbps] gets the rate written so far about five times a second.
+     */
+    private fun upload(network: Network, maxBytes: Long, maxMs: Long, onMbps: (Double) -> Unit = {}): Double {
         val conn = open(network, URL(SpeedTestConfig.UPLOAD_URL)).apply {
             requestMethod = "POST"
             doOutput = true
@@ -219,10 +238,16 @@ class SpeedTester(context: Context) {
             val buffer = ByteArray(64 * 1024).also { kotlin.random.Random.nextBytes(it) }
             val start = SystemClock.elapsedRealtime()
             var bytes = 0L
+            var lastReport = start
             conn.outputStream.use { out ->
                 while (bytes < maxBytes && SystemClock.elapsedRealtime() - start < maxMs) {
                     out.write(buffer)
                     bytes += buffer.size
+                    val now = SystemClock.elapsedRealtime()
+                    if (now - lastReport >= 200) {
+                        lastReport = now
+                        onMbps(bytes * 8 / ((now - start).coerceAtLeast(1) / 1000.0) / 1_000_000)
+                    }
                 }
             }
             val code = conn.responseCode // Waits until the server has the last byte.

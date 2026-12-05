@@ -74,6 +74,7 @@ Claude 앱 사이드바의 **"베스티파이"** 묶음 안에 있어요.
 5. ✅ 저장소와 개인정보 안내 공개 (2026-12-02). 공개 전에 처음 커밋 24개의 개인 이름을 스튜디오 이름으로 바꿨어요. 개인정보 안내 주소: https://github.com/Farerworks/wifi-best/blob/main/docs/privacy.md
 6. ✅ 깃허브에 1.0.0 출시 (2026-12-02): https://github.com/Farerworks/wifi-best/releases/tag/v1.0.0 (스튜디오 서명 설치 파일)
 6-1. ✅ 깃허브에 1.1.0 출시 (2026-12-05, versionCode 18): https://github.com/Farerworks/wifi-best/releases/tag/v1.1.0 (스튜디오 서명). F-Droid 설정 파일도 1.1.0으로 바꿨어요. 앞으로 시험판은 versionCode 19부터, 스튜디오 서명으로 만들어요
+6-2. 속도 측정 링 미터, 좋은 자리 찾기 새 모양, 멈춰서 재기 코드 완성 (2026-12-05, [screenshots/speed/](screenshots/speed/)). 폰 확인이 남았어요. 상세 화면(와이파이 눌렀을 때)의 속도 결과는 아직 예전 모양이에요
 7. ⏭️ IzzyOnDroid는 건너뜀 (인공지능으로 만든 앱은 받지 않는 규칙). 대신 README에 Obtainium 설치 안내를 넣었어요
 8. F-Droid 신청 (사용자가 GitLab에서 직접): 설정 파일과 순서는 [launch/fdroid/](launch/fdroid/). 준비는 끝났어요. 사용자가 "F-Droid 먼저"로 정했어요 (2026-12-02) ← **지금 여기**
 9. 스레드·인스타·GeekNews·디스콰이엇에 소개하기 (깃허브 출시 링크로 먼저 해도 돼요). **세계 시장도 함께** 봐요: 홍보실 계획: [launch/GLOBAL.md](launch/GLOBAL.md) (2026-12-02)

@@ -60,6 +60,16 @@ data class MainUiState(
     val previousMbps: Double? = null,
     /** Which part of the running speed test is in progress, or null when none is. */
     val measurePhase: io.github.farerworks.wifibest.measure.SpeedPhase? = null,
+    /** The running test's live numbers, and the speeds of its current part so far (for the wave). */
+    val measureProgress: io.github.farerworks.wifibest.measure.SpeedProgress? = null,
+    val measureWave: List<Float> = emptyList(),
+    /** elapsedRealtime when the running test started, for "about 9 s left". */
+    val measureStartedAt: Long? = null,
+    /** When the stored speed in [previousMbps] was measured. */
+    val previousAtMs: Long? = null,
+    /** Seat finder "test here" results of this visit, newest last. */
+    val spotChecks: List<SpotCheck> = emptyList(),
+    val spotChecking: Boolean = false,
     /** Live record of the connected Wi-Fi. */
     val monitor: MonitorState = MonitorState(),
     /** Stability of the connected Wi-Fi so far; [StabilityStats.isReliable] is false for the first 30 s. */
@@ -256,10 +266,25 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun measure(network: ScoredNetwork) {
         val connectedAp = network.group.accessPoints.firstOrNull { it.isConnected } ?: return
         if (_state.value.measuring) return
-        val before = _state.value.lastMeasurements[network.group.key]?.downloadMbps
-        _state.update { it.copy(measuring = true, sessionResult = null, previousMbps = before) }
-        viewModelScope.launch {
-            val result = speedTester.run { phase -> _state.update { it.copy(measurePhase = phase) } }
+        val last = _state.value.lastMeasurements[network.group.key]
+        _state.update {
+            it.copy(
+                measuring = true, sessionResult = null, previousMbps = last?.downloadMbps, previousAtMs = last?.measuredAtEpochMs,
+                measureProgress = null, measureWave = emptyList(), measureStartedAt = android.os.SystemClock.elapsedRealtime(),
+            )
+        }
+        measureJob = viewModelScope.launch {
+            val result = speedTester.run { p ->
+                _state.update {
+                    val samePart = it.measureProgress?.phase == p.phase
+                    val wave = if (samePart) it.measureWave else emptyList()
+                    it.copy(
+                        measurePhase = p.phase,
+                        measureProgress = p,
+                        measureWave = if (p.liveMbps != null) (wave + p.liveMbps.toFloat()).takeLast(60) else wave,
+                    )
+                }
+            }
             if (result.downloadMbps != null || result.pingMs != null) {
                 history.record(
                     Measurement(
@@ -275,8 +300,62 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     ),
                 )
             }
-            _state.update { it.copy(measuring = false, measurePhase = null, sessionResult = network.group.key to result) }
+            _state.update { it.copy(measuring = false, measurePhase = null, measureProgress = null, sessionResult = network.group.key to result) }
         }
+    }
+
+    private var measureJob: kotlinx.coroutines.Job? = null
+
+    /** "그만두기": stops the running speed test; nothing is stored. */
+    fun stopMeasure() {
+        measureJob?.cancel()
+        measureJob = null
+        _state.update { it.copy(measuring = false, measurePhase = null, measureProgress = null, measureWave = emptyList()) }
+    }
+
+    /**
+     * Seat finder "test here": a short test (response time, then at most 3 s or 5 MB of download)
+     * at the spot the user is standing on, kept in a list for this visit and stored like any test.
+     */
+    fun spotCheck() {
+        val st = _state.value
+        if (st.spotChecking || st.measuring) return
+        val key = st.monitor.key ?: return
+        val rssi = io.github.farerworks.wifibest.measure.SeatSignal.smoothed(st.monitor.samples.mapNotNull { it.rssiDbm })
+        val fp = currentFingerprint
+        val seatName = st.currentSeat?.name
+        _state.update { it.copy(spotChecking = true) }
+        viewModelScope.launch {
+            val network = speedTester.wifiNetwork()
+            val result = if (network == null) null else speedTester.measure(network, io.github.farerworks.wifibest.measure.SpeedTestConfig.COMPARE_DOWNLOAD_URL, 3_000L)
+            if (result?.downloadMbps != null) {
+                val bssid = _state.value.result?.connected?.group?.accessPoints?.firstOrNull { it.isConnected }?.bssid
+                if (bssid != null) {
+                    history.record(
+                        Measurement(
+                            ssid = key, bssid = bssid, measuredAtEpochMs = System.currentTimeMillis(),
+                            downloadMbps = result.downloadMbps, pingMs = result.pingMs, fingerprint = fp?.encode(),
+                        ),
+                    )
+                }
+            }
+            _state.update {
+                val n = (it.spotChecks.maxOfOrNull { s -> s.number } ?: 0) + 1
+                it.copy(
+                    spotChecking = false,
+                    spotChecks = it.spotChecks + SpotCheck(n, seatName, rssi, result?.downloadMbps, result?.pingMs, fp?.encode()),
+                )
+            }
+        }
+    }
+
+    /** Names a "test here" spot; the name is also saved as a seat, so the app knows the spot next time. */
+    fun nameSpot(number: Int, name: String) {
+        val trimmed = name.trim().take(30)
+        if (trimmed.isEmpty()) return
+        val spot = _state.value.spotChecks.firstOrNull { it.number == number } ?: return
+        _state.update { st -> st.copy(spotChecks = st.spotChecks.map { if (it.number == number) it.copy(name = trimmed) else it }) }
+        spot.fingerprint?.let { fp -> viewModelScope.launch { history.addSeatLabel(trimmed, fp) } }
     }
 
     /** Re-reads whether background alerts are on; re-arms the Wi-Fi trigger if they are. */
@@ -437,3 +516,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun ScoringResult?.isNullOrEmpty() = this == null || networks.isEmpty()
 }
+
+/** One "test here" result in the seat finder: the spot's number, name, signal and speed. */
+data class SpotCheck(
+    val number: Int,
+    val name: String?,
+    val rssiDbm: Int?,
+    val downloadMbps: Double?,
+    val pingMs: Int?,
+    /** The spot's nearby signals, so naming it can save it as a seat. */
+    val fingerprint: String?,
+)

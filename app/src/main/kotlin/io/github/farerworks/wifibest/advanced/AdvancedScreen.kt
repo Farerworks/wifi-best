@@ -82,7 +82,7 @@ fun AdvancedScreen(state: MainUiState, onBack: () -> Unit) {
             BlueTextButton(stringResource(R.string.back), onBack, icon = Icons.AutoMirrored.Rounded.ArrowBack)
             Text(stringResource(R.string.advanced_title), style = MaterialTheme.typography.headlineSmall, color = c.textPrimary)
 
-            SeatFinder(state)
+            io.github.farerworks.wifibest.ui.SeatFinderPage(state, {}, { _, _ -> })
 
             SectionTitle(stringResource(R.string.channel_graph_title))
             ChannelSection(state)
@@ -228,98 +228,6 @@ private fun ChannelGraph(aps: List<AccessPoint>, band: Band) {
     }
 }
 
-/**
- * "Find a better seat": the connected network's signal, big and live (read every 2 seconds
- * without scanning), with its recent trend. Walk around and watch the number.
- */
-@Composable
-private fun SeatFinder(state: MainUiState) {
-    val c = LocalWbColors.current
-    SectionTitle(stringResource(R.string.seat_finder_title))
-    val samples = state.monitor.samples.filter { it.rssiDbm != null }
-    val now = samples.lastOrNull()?.rssiDbm
-    val level = now?.let { meterLevel(it) }
-    val haptics = LocalHapticFeedback.current
-    var lastLevel by remember { mutableStateOf<Int?>(null) }
-    LaunchedEffect(level) {
-        val before = lastLevel
-        if (level != null && before != null && level > before) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-        lastLevel = level
-    }
-    val tint by animateColorAsState(
-        if (now == null) c.card else meterColor(now).copy(alpha = 0.12f).compositeOver(c.card),
-        tween(300),
-        label = "seat",
-    )
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .background(tint, MaterialTheme.shapes.large)
-            .padding(20.dp),
-    ) {
-        if (state.monitor.key == null || now == null) {
-            Text(stringResource(R.string.seat_finder_need_wifi), style = MaterialTheme.typography.bodyMedium, color = c.textSecondary)
-            return@Column
-        }
-        val best = samples.takeLast(60).maxOf { it.rssiDbm!! }
-        Text(state.monitor.key, style = MaterialTheme.typography.titleSmall, color = c.textSecondary)
-        Row(verticalAlignment = Alignment.Bottom) {
-            Text("$now", style = MaterialTheme.typography.displaySmall.copy(fontSize = 56.sp), color = meterColor(now))
-            Text(" dBm", style = MaterialTheme.typography.titleMedium, color = c.textSecondary, modifier = Modifier.padding(bottom = 10.dp))
-        }
-        Text(stringResource(meterWord(now)), style = MaterialTheme.typography.titleMedium, color = meterColor(now))
-        Text(stringResource(R.string.seat_finder_best, best), style = MaterialTheme.typography.bodySmall, color = c.textTertiary)
-        Spacer(Modifier.height(12.dp))
-        val recent = samples.takeLast(60)
-        Canvas(
-            Modifier
-                .fillMaxWidth()
-                .height(60.dp)
-                .background(c.page, MaterialTheme.shapes.small),
-        ) {
-            if (recent.size < 2) return@Canvas
-            fun y(r: Int) = size.height * (1f - ((r + 90).coerceIn(0, 60) / 60f))
-            val path = Path()
-            recent.forEachIndexed { i, s ->
-                val x = size.width * i / (recent.size - 1).toFloat()
-                if (i == 0) path.moveTo(x, y(s.rssiDbm!!)) else path.lineTo(x, y(s.rssiDbm!!))
-            }
-            drawPath(path, c.accentText, style = Stroke(width = 4f))
-        }
-        Text(
-            stringResource(R.string.seat_finder_note),
-            style = MaterialTheme.typography.bodySmall,
-            color = c.textTertiary,
-            modifier = Modifier.padding(top = 8.dp),
-        )
-    }
-}
-
-@Composable
-private fun meterColor(rssi: Int): Color {
-    val c = LocalWbColors.current
-    return when {
-        rssi >= -55 -> c.good
-        rssi >= -70 -> c.fair
-        else -> c.poor
-    }
-}
-
-/** 0 (weak) to 3 (great), the same steps as [meterWord]. */
-private fun meterLevel(rssi: Int) = when {
-    rssi >= -55 -> 3
-    rssi >= -67 -> 2
-    rssi >= -75 -> 1
-    else -> 0
-}
-
-private fun meterWord(rssi: Int) = when {
-    rssi >= -55 -> R.string.meter_great
-    rssi >= -67 -> R.string.meter_good
-    rssi >= -75 -> R.string.meter_fair
-    else -> R.string.meter_poor
-}
-
 /** The tools tab: the connected Wi-Fi on top, then the tools as cards; each opens its own page with a back button. */
 @Composable
 fun ToolsScreen(
@@ -327,6 +235,8 @@ fun ToolsScreen(
     compare: @Composable () -> Unit = {},
     // Tablets and phones without a SIM cannot compare, so the card is hidden there.
     hasMobileData: Boolean = io.github.farerworks.wifibest.measure.DataComparer.hasMobileData(androidx.compose.ui.platform.LocalContext.current),
+    onSpotCheck: () -> Unit = {},
+    onNameSpot: (Int, String) -> Unit = { _, _ -> },
     measure: @Composable () -> Unit,
 ) {
     val c = LocalWbColors.current
@@ -362,7 +272,7 @@ fun ToolsScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             when (tool) {
-                "measure" -> WbCard { measure() }
+                "measure" -> measure()
                 "data" -> compare()
                 "seat" -> {
                     // Walking around with the phone: keep the screen on while this page is open.
@@ -371,7 +281,7 @@ fun ToolsScreen(
                         view.keepScreenOn = true
                         onDispose { view.keepScreenOn = false }
                     }
-                    SeatFinder(state)
+                    io.github.farerworks.wifibest.ui.SeatFinderPage(state, onSpotCheck, onNameSpot)
                 }
                 "channel" -> ChannelSection(state)
                 "line" -> io.github.farerworks.wifibest.ui.LineCheckPage(state)
