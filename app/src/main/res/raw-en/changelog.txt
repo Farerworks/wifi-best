@@ -1,3 +1,20 @@
+1.1.0
+- Wi-Fi vs mobile data: tests download, upload and response time on both and shows the winner on a versus card. Share the result as an image
+- Steadiness check: 30 seconds of tiny requests show drops and jitter, and whether calls, games and video will be fine
+- My connection: Wi-Fi generation, band, signal, link speed and addresses, with a button to open your router settings
+- New Tools tab: your current Wi-Fi and its last speed test at the top
+- If the Wi-Fi test fails for a moment during a comparison, the app no longer says "no internet": it retries and tells you why
+- Hidden networks are never recommended and are folded at the end of the list
+- Standard Android refresh icon, studio logo at the bottom of Settings
+
+1.0.0
+- Four tabs (Now / History / Tools / Settings) and a new design
+- Now called BestiFi, with a new icon
+- History tab: by spot and by day, CSV export
+- Warning for possible fake Wi-Fi
+- Speed test: upload speed and response time under load
+- Seat memory: yes / no check
+
 0.9.0
 - More: channel graph and a live signal meter to find a better seat
 - Share the result

@@ -168,7 +168,7 @@
     <string name="about_privacy_title">Privacy</string>
     <string name="privacy_1">Your location is never read or stored. Android only requires the location permission because it protects the Wi-Fi list with it.</string>
     <string name="privacy_2">Measurements and seat fingerprints (nearby router signals) stay on this phone. Nothing is uploaded.</string>
-    <string name="privacy_3">Only “Test speed” and “Compare with mobile data” contact the Cloudflare speed test server. The upload test sends meaningless random data.</string>
+    <string name="privacy_3">Only “Test speed”, “Compare with mobile data” and “Steadiness check” contact the Cloudflare speed test server. The upload test sends meaningless random data.</string>
     <string name="privacy_4">Stability checks only reach your router, never the internet.</string>
     <string name="privacy_5">No ads, no analytics, no accounts.</string>
     <string name="clear_history">Delete all records</string>

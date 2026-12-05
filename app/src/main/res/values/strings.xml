@@ -169,7 +169,7 @@
     <string name="about_privacy_title">개인정보</string>
     <string name="privacy_1">위치는 읽지도, 저장하지도 않아요. 안드로이드가 와이파이 목록을 위치 권한으로 보호해서 권한이 필요할 뿐이에요.</string>
     <string name="privacy_2">측정 기록과 자리 지문(주변 공유기 신호)은 이 폰 안에만 저장돼요. 어디로도 보내지 않아요.</string>
-    <string name="privacy_3">“속도 측정”과 “모바일 데이터와 비교”를 누를 때만 Cloudflare 속도 측정 서버에 접속해요. 보내기 측정에는 아무 의미 없는 무작위 데이터만 보내요.</string>
+    <string name="privacy_3">“속도 측정”, “모바일 데이터와 비교”, “끊김 검사”를 누를 때만 Cloudflare 속도 측정 서버에 접속해요. 보내기 측정에는 아무 의미 없는 무작위 데이터만 보내요.</string>
     <string name="privacy_4">연결 안정성 확인은 공유기까지만 작은 연결을 보내요. 인터넷으로 나가지 않아요.</string>
     <string name="privacy_5">광고, 분석 도구, 계정이 없어요.</string>
     <string name="clear_history">기록 모두 지우기</string>

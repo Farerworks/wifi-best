@@ -1,6 +1,6 @@
 # 개인정보 처리방침 — 베스트 와이파이
 
-최종 수정일: 2026-11-29 · 만든 곳: Farerworks Studio · 문의: farerworks@gmail.com
+최종 수정일: 2026-12-05 · 만든 곳: Farerworks Studio · 문의: farerworks@gmail.com
 
 베스트 와이파이(이하 "앱")는 주변 와이파이를 점수로 비교해 주는 안드로이드 앱입니다. 앱은 개인정보를 수집하지 않도록 만들었습니다.
 
@@ -17,7 +17,7 @@
 - **인터넷**: 아래 3번의 속도 측정에만 씁니다.
 
 ## 3. 외부로 나가는 통신
-- **속도 측정**과 **모바일 데이터와 비교**를 사용자가 누를 때만 Cloudflare의 공개 속도 측정 서버(`speed.cloudflare.com`)에서 파일을 내려받고, 무작위 데이터를 올려 보내 속도를 잽니다. 올려 보내는 데이터는 아무 의미 없는 무작위 바이트예요. 이때 Cloudflare는 일반적인 웹 접속처럼 사용자의 IP 주소를 볼 수 있습니다. 앱은 Cloudflare에 다른 정보를 보내지 않습니다.
+- **속도 측정**과 **모바일 데이터와 비교**를 사용자가 누를 때만 Cloudflare의 공개 속도 측정 서버(`speed.cloudflare.com`)에서 파일을 내려받고, 무작위 데이터를 올려 보내 속도를 잽니다. **끊김 검사**를 누르면 30초 동안 같은 서버에 내용 없는 아주 작은 요청을 0.5초마다 보내 응답 시간을 잽니다. 올려 보내는 데이터는 아무 의미 없는 무작위 바이트예요. 이때 Cloudflare는 일반적인 웹 접속처럼 사용자의 IP 주소를 볼 수 있습니다. 앱은 Cloudflare에 다른 정보를 보내지 않습니다.
 - **연결 안정성 확인**은 사용자의 공유기(같은 네트워크 안)까지만 작은 연결을 보내며, 인터넷으로 나가지 않습니다.
 - 그 밖에 앱이 스스로 외부로 보내는 정보는 없습니다.
 
@@ -46,10 +46,10 @@
 
 # Privacy Policy — Wi-Fi Best
 
-Last updated: 2026-11-29 · Made by Farerworks Studio · Contact: farerworks@gmail.com
+Last updated: 2026-12-05 · Made by Farerworks Studio · Contact: farerworks@gmail.com
 
 - **No location is read or stored.** No accounts, no ads, no analytics.
 - The location permission (and, on Android 13+, nearby devices) is needed only because Android protects the Wi-Fi list with it. "Allow all the time" and notifications are asked only if you turn on background alerts.
-- The app contacts Cloudflare's public speed test server (`speed.cloudflare.com`) only when you start a speed test or a mobile data comparison (it downloads a test file and uploads meaningless random bytes); Cloudflare sees your IP address as with any web request. Stability checks only reach your own router.
+- The app contacts Cloudflare's public speed test server (`speed.cloudflare.com`) only when you start a speed test or a mobile data comparison (it downloads a test file and uploads meaningless random bytes) or a steadiness check (30 seconds of empty requests, one every half second); Cloudflare sees your IP address as with any web request. Stability checks only reach your own router.
 - Speed tests, stability records, seat fingerprints (up to 12 nearby router addresses and signals), seat names and the last crash (types and stack frames only) are stored on the phone only. "Delete all records" removes them; uninstalling removes everything. The app is excluded from device backups.
 - "Report a problem" opens your email app with diagnostics that contain no network names or addresses; nothing is sent unless you send it. "Share result" sends the top networks and scores only to the app you choose.
