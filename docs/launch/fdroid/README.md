@@ -15,7 +15,7 @@
 | 오픈소스 사용권 | ✅ GPL-3.0-or-later |
 | 비자유 라이브러리·구글 서비스 없음 | ✅ AndroidX, Kotlin만 사용 |
 | 앱 설명·아이콘·스크린샷 (`fastlane/metadata/android/`) | ✅ 한국어·영어 |
-| 버전 표시 | ✅ `v1.0.0` (커밋 712ac59) |
+| 버전 표시 | ✅ `v1.1.0` (커밋 ae02cae) |
 | 서명 파일 없이 빌드 | ✅ 깨끗한 복사본에서 확인 (2026-12-02) |
 | F-Droid용 설정 파일 | ✅ 이 폴더의 [`io.github.farerworks.wifibest.yml`](io.github.farerworks.wifibest.yml) |
 
@@ -49,7 +49,7 @@ congestion and security, and explains every score in plain words.
   the location permission is only needed because Android protects Wi-Fi scan results with it.
 - Fastlane metadata (en-US, ko-KR) is in the repo.
 - NonFreeNet: the optional speed test uses speed.cloudflare.com, only when the user taps it.
-- Releases are tagged (v1.0.0). Builds without any signing config.
+- Releases are tagged (v1.0.0, v1.1.0). Builds without any signing config.
 - Built with AI assistance (Claude). I review, test on real devices and maintain it.
 ```
 

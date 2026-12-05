@@ -19,14 +19,14 @@ AntiFeatures:
       speed test server (speed.cloudflare.com). It only runs when you tap it.
 
 Builds:
-  - versionName: 1.0.0
-    versionCode: 11
-    commit: 712ac590de57d4ac6fee1d1325dad77fd0fe95ac
+  - versionName: 1.1.0
+    versionCode: 18
+    commit: ae02cae2f16f6a21aab1f8a1f814f24423b9f00c
     subdir: app
     gradle:
       - yes
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
-CurrentVersion: 1.0.0
-CurrentVersionCode: 11
+CurrentVersion: 1.1.0
+CurrentVersionCode: 18
