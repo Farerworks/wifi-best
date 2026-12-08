@@ -1,0 +1,1 @@
+Wi-Fi vs mobile data comparison (versus card, shareable image), a steadiness check for calls, games and video, and a My connection page (Wi-Fi generation, signal, link speed, open router settings). New Tools tab. A brief Wi-Fi test failure no longer shows as "no internet". Hidden networks are folded at the end of the list.

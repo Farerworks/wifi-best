@@ -1,0 +1,1 @@
+About screen (maker, contact, open-source licences), problem reports, privacy notice and a button to delete all records.

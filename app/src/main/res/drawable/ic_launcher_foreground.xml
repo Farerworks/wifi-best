@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "다. 통통한 핀" (docs/design/DIRECTION.md 7): a white map pin with the Wi-Fi fan cut out, so the cobalt background shows through. Drawn in a 100-unit box that fits the 66dp safe circle. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="0.66"
+        android:scaleY="0.66"
+        android:translateX="21"
+        android:translateY="21">
+        <path
+            android:fillColor="#FFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M50 93 C37.5 79.03 14.5 63.88 14.5 42 A35.5 35.5 0 0 1 85.5 42 C85.5 63.88 62.5 79.03 50 93Z M38.83 45.83 A15.8 15.8 0 0 1 61.17 45.83 A3.8 3.8 0 0 1 55.8 51.2 A8.2 8.2 0 0 0 44.2 51.2 A3.8 3.8 0 0 1 38.83 45.83Z M31.58 38.58 A26.05 26.05 0 0 1 68.42 38.58 A3.8 3.8 0 0 1 63.05 43.95 A18.45 18.45 0 0 0 36.95 43.95 A3.8 3.8 0 0 1 31.58 38.58Z M24.33 31.33 A36.3 36.3 0 0 1 75.67 31.33 A3.8 3.8 0 0 1 70.29 36.71 A28.7 28.7 0 0 0 29.71 36.71 A3.8 3.8 0 0 1 24.33 31.33Z M50 51.2 A5.8 5.8 0 1 1 50 62.8 A5.8 5.8 0 1 1 50 51.2Z" />
+    </group>
+</vector>

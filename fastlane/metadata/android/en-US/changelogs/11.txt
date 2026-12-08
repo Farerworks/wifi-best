@@ -1,0 +1,1 @@
+Version 1.0. Now called BestiFi. New design with four tabs (Now, History, Tools, Settings), records per spot with CSV export, warnings for possible fake Wi-Fi, upload speed and response time, and a seat yes/no check.

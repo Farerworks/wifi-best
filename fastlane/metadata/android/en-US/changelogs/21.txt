@@ -1,0 +1,1 @@
+A new speed test: a ring fills as the number climbs live, and the result says in plain words what the line is good for ("4K video and video calls are fine"), compared with last time. The seat finder shows big bars, "getting better / worse" and a now / best strip you can read while walking. "Test here" measures each spot and points out the fastest.

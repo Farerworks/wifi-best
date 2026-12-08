@@ -1,0 +1,61 @@
+1.2.0
+- New speed test: a ring fills and the number climbs live; response, download and upload fill in turn, and you can stop at any time
+- Results in plain words: "4K video and video calls are fine", marks for messaging, HD, calls, 4K and games, a comparison with last time and a rank among this Wi-Fi's tests
+- New seat finder: five big bars and plain words, "getting better / worse", a strip with now and best so far, a buzz on a new best
+- Test here: stand still and tap for a 4-second speed test; tested spots are listed with the fastest marked, and a name saves the spot as a seat
+
+1.1.0
+- Wi-Fi vs mobile data: tests download, upload and response time on both and shows the winner on a versus card. Share the result as an image
+- Steadiness check: 30 seconds of tiny requests show drops and jitter, and whether calls, games and video will be fine
+- My connection: Wi-Fi generation, band, signal, link speed and addresses, with a button to open your router settings
+- New Tools tab: your current Wi-Fi and its last speed test at the top
+- If the Wi-Fi test fails for a moment during a comparison, the app no longer says "no internet": it retries and tells you why
+- Hidden networks are never recommended and are folded at the end of the list
+- Standard Android refresh icon, studio logo at the bottom of Settings
+
+1.0.0
+- Four tabs (Now / History / Tools / Settings) and a new design
+- Now called BestiFi, with a new icon
+- History tab: by spot and by day, CSV export
+- Warning for possible fake Wi-Fi
+- Speed test: upload speed and response time under load
+- Seat memory: yes / no check
+
+0.9.0
+- More: channel graph and a live signal meter to find a better seat
+- Share the result
+- Three-page intro on first launch
+- Problem reports include the last crash
+- Signed by Farerworks Studio, privacy policy
+
+0.8.0
+- Quick Settings tile: see "Now 68 · best 81" from the pull-down panel
+- Name a seat: records made near it show that name, such as "by the window"
+
+0.7.0
+- About screen: made by Farerworks Studio, contact email, source code, open-source licences
+- Report a problem: email diagnostics with nothing personal in them
+- Privacy notice and a button to delete all records
+
+0.6.0
+- Seat memory: recognises the same place and a nearby seat from nearby routers, without GPS
+- Networks that dropped often at a nearby seat last time score lower
+- Router check: quieter channel, the same router's 5 GHz network, distance
+
+0.5.0
+- Alerts while the app is closed (opt-in, off by default)
+
+0.4.0
+- Detects Wi-Fi with no internet or a sign-in page
+- Bad-connection warning, Wi-Fi vs mobile data speed comparison
+- Seoul public Wi-Fi tip (SEOUL_Secure)
+
+0.3.0 - 0.3.1
+- Connection stability (drops, unanswered checks, signal swings) with charts
+- Why the top network beats your current one
+
+0.2.0
+- New design, Pretendard font, app icon
+
+0.1.0
+- First version: scores and ranking, penalty reasons, speed test
